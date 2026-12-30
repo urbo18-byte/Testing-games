@@ -31,12 +31,14 @@ h1{margin:0;font-size:clamp(34px,8vw,52px);line-height:1;color:#ffcf5c}p{margin:
 i.d{display:inline-block;width:10px;height:10px;transform:rotate(45deg);border:2px solid #ff8fa3;margin-left:7px}i.d.y{background:#ff8fa3}
 .r{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 #hp{font-size:14px;color:#9fd8cb}
-</style></head><body>
+</style><link rel="stylesheet" href="../etichetta.css"><script src="../etichetta.js"></script></head><body>
+<div id="gioco">
 <canvas id="c" aria-label="Pista"></canvas>
 <div id="top"><div><b id="tm">0.0</b><small id="nm"></small></div><div><button id="re">Riprova</button><button id="pa">Pausa</button><button id="mu">Audio sì</button></div></div>
 <div id="say" hidden></div><div class="pad" id="pl">Indietro</div><div id="pb">Insieme: freno</div><div class="pad" id="pr">Avanti</div>
 <div id="ov"><h1 id="ti">Ultima fuga</h1><p id="tx"></p><div class="r" id="bt"></div><div id="mo"></div><div id="li"></div>
 <p id="hp">Il gas è automatico. Lato sinistro dello schermo (o freccia sinistra): peso indietro. Lato destro (o freccia destra): peso avanti. Tutti e due insieme (o freccia giù): freno. Non battere la testa. Dalla pista 3 lo sciame ti insegue: frena poco.</p></div>
+</div>
 <script>{
 const $=i=>document.getElementById(i),c=$('c'),R=Math.random,PI=Math.PI,hyp=Math.hypot;
 let g=c.getContext('2d');
@@ -153,7 +155,7 @@ const pals=[{sky:['#0b4a48','#2f7f78','#f0a27a'],moon:'#fff3d6',far:'#4f7f78',mi
  {sky:['#2a1233','#7a2f5c','#ff8f6b'],moon:'#ffd0a0',far:'#6b3460',mid:'#5c274e',g:'#8d3352',g2:'#6f2745',g3:'#501b36',top:'#ff8fa3',dust:'#e58aa0'},
  {sky:['#04211f','#0d504c','#4fa08f'],moon:'#9fd8cb',far:'#176460',mid:'#0f4a49',g:'#1f6b68',g2:'#175250',g3:'#0f3b3b',top:'#7fe0cf',dust:'#9fd8cb'},
  {sky:['#58c4e0','#a8e4e0','#fff3d6'],moon:'#ffffff',far:'#8fc9c0',mid:'#e8906a',g:'#d9683f',g2:'#bd5233',g3:'#963d29',top:'#fff3d6',dust:'#fff3d6'}],pal=()=>pals[tracks[cur].p];
-let W=0,H=0,Z=40;const fit=()=>{const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c.width=W*d;c.height=H*d;g.setTransform(d,0,0,d,0,0);Z=Math.min(W/(W<H?9.5:12),H/7.6,74)};addEventListener('resize',fit);fit();
+let W=0,H=0,Z=40;const fit=()=>{const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=altezza();c.width=W*d;c.height=H*d;g.setTransform(d,0,0,d,0,0);Z=Math.min(W/(W<H?9.5:12),H/7.6,74)};addEventListener('resize',fit);fit();
 const hill=(k,a,h,base,q)=>{g.fillStyle=q;g.beginPath();g.moveTo(0,H);for(let X=0;X<=W+12;X+=12){const u=(X+cam.x*Z*k)/a;g.lineTo(X,base-(Math.sin(u)+Math.sin(u*2.3+1)*.45+Math.abs(Math.sin(u*.7+k*9))*1.1)*h)}g.lineTo(W,H);g.fill()};
 const poly=(q,...v)=>{g.fillStyle=q;g.beginPath();for(let i=0;i<v.length;i+=2)g.lineTo(v[i],v[i+1]);g.closePath();g.fill()},disc=(X,Y,r,q)=>{g.fillStyle=q;g.beginPath();g.arc(X,Y,r,0,7);g.fill()},line=(q,w,...v)=>{g.strokeStyle=q;g.lineWidth=w;g.lineCap=g.lineJoin='round';g.beginPath();for(let i=0;i<v.length;i+=2)g.lineTo(v[i],v[i+1]);g.stroke()};
 function man(l,seat){ // pilota in coordinate moto; l inclinazione del peso

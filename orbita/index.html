@@ -9,7 +9,7 @@
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:#04211f linear-gradient(#04211f,#0b4a48 70%,#8f3a35);color:#fff3d6;font:500 17px/1.4 "Pixelify Sans",ui-monospace,monospace;overflow:hidden;display:grid;place-items:center}
-main{--w:min(calc(100vw - 24px),calc((100dvh - 132px)*.8));width:max(var(--w),240px);display:grid;gap:8px}
+main{--w:min(calc(100vw - 24px),calc((100dvh - var(--sotto) - 132px)*.8));width:max(var(--w),240px);display:grid;gap:8px}
 header,footer{display:flex;justify-content:space-between;align-items:center;gap:10px}
 header b{display:block;font-size:22px;line-height:1.1;font-variant-numeric:tabular-nums}
 header span{font-size:14px;color:#9fd8cb}
@@ -25,7 +25,9 @@ button{font:inherit;min-height:44px;padding:6px 16px;border-radius:8px;border:2p
 button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #say{position:absolute;bottom:1.2%;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:clamp(13px,2.2vw,17px);line-height:1.2;padding:3px 9px;border-radius:7px;background:#fff3d6;color:#2a0d08;pointer-events:none}#say[hidden]{display:none}
 footer{font-size:14px}footer div{display:flex;gap:8px;flex:none}
-</style></head><body>
+@media(orientation:landscape){html.posto-etichetta{--sotto:0px}}
+</style><link rel="stylesheet" href="../etichetta.css"><script src="../etichetta.js"></script></head><body>
+<div id="gioco" class="centrato">
 <main>
 <header><div><span>Punti</span><b id="sc">0</b></div><div><span>Livello <i id="lv" style="font-style:normal">1</i></span><b id="li" aria-label="Vite">3 vite</b></div><div><span>Record</span><b id="be">0</b></div></header>
 <div id="box"><canvas id="c" width="240" height="300" aria-label="Campo di gioco"></canvas>
@@ -33,6 +35,7 @@ footer{font-size:14px}footer div{display:flex;gap:8px;flex:none}
 <div id="ov"><h1 id="ti">Ultima orbita</h1><p id="tx">Lo sciame scende verso il pianeta. Sei l'ultima navetta rimasta.</p><button id="go">Gioca</button><p id="hp" style="font-size:15px;color:#9fd8cb">Frecce o A/D per muoverti, spazio per sparare. Su telefono trascina il dito: spara da sola. Raccogli le capsule: doppio colpo, scudo, rallentamento.</p></div></div>
 <footer><span id="pw">P pausa, M audio</span><div><button id="pa">Pausa</button><button id="mu">Audio sì</button></div></footer>
 </main>
+</div>
 <script>{
 const $=i=>document.getElementById(i),c=$('c'),x=c.getContext('2d'),W=240,H=300,R=Math.random;
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;

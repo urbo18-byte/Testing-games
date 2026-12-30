@@ -10,7 +10,7 @@
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:#2a0f12 linear-gradient(#04211f,#0b4a48 45%,#8f3a35 85%,#5a2020);color:#fff3d6;font:500 17px/1.35 "Chakra Petch","Pixelify Sans",ui-monospace,monospace;overflow:hidden;display:grid;place-items:center;user-select:none;-webkit-user-select:none}
-main{width:min(calc(100vw - 24px),calc((100dvh - 136px)*1.6),1240px);display:grid;gap:10px}
+main{width:min(calc(100vw - 24px),calc((100dvh - var(--sotto) - 136px)*1.6),1240px);display:grid;gap:10px}
 #box{position:relative;aspect-ratio:8/5;border:4px solid #ffcf5c;border-radius:12px;overflow:hidden;background:#04211f;box-shadow:0 0 0 4px #2a0f12,0 0 0 6px #ff7a59}
 #c{width:100%;height:100%;display:block;image-rendering:pixelated;touch-action:none;cursor:crosshair}
 #mm{position:absolute;right:8px;top:8px;width:22%;aspect-ratio:1;image-rendering:pixelated;background:#04211fa0;border-radius:6px;pointer-events:none}
@@ -38,10 +38,11 @@ footer{display:flex;justify-content:space-between;align-items:center;font-size:1
 #we{right:0;top:0;min-width:92px}#us{right:100px;top:0;background:#ffcf5c;color:#2a0d08;border-color:#fff3d6;font-weight:700}
 #fi{right:10px;bottom:10px;width:98px;height:98px;border-radius:50%!important;background:#ff7a59;color:#2a0d08;font-weight:700;border-color:#ffcf5c}
 @media(pointer:coarse){html,body{overscroll-behavior:none}main,#c{touch-action:none}#ov{font-size:15px;padding:8px;touch-action:pan-y}#ov button,#ov select{font-size:16px}#ov h1{font-size:clamp(26px,8vw,40px)}#pad{display:block;position:relative;min-height:0;pointer-events:none}body.m #pad{visibility:hidden}footer span{display:none}
- @media(orientation:portrait){#ov{position:fixed;z-index:5;background:#04211fe0;font-size:16px;gap:14px}#ov small{font-size:15px}main{width:100vw;height:100dvh;padding:8px 12px 10px;grid-template-rows:auto auto minmax(0,1fr);place-self:start}#pad,footer{grid-area:3/1}footer{align-self:start;justify-self:start;z-index:3}footer button{padding:6px 10px}}
+ @media(orientation:portrait){#ov{position:fixed;z-index:5;background:#04211fe0;font-size:16px;gap:14px}#ov small{font-size:15px}main{width:100vw;height:calc(100dvh - var(--sotto));padding:8px 12px 10px;grid-template-rows:auto auto minmax(0,1fr);place-self:start}#pad,footer{grid-area:3/1}footer{align-self:start;justify-self:start;z-index:3}footer button{padding:6px 10px}}
  @media(orientation:landscape){main{position:fixed;inset:0;width:auto;display:block}#box{position:absolute;inset:0;border:0;border-radius:0;box-shadow:none;aspect-ratio:auto!important}#mm{width:auto;height:27%}#hud{position:absolute;top:6px;left:50%;transform:translateX(-50%);gap:16px;padding:3px 12px;border-radius:8px;background:#04211fa8}body.m #hud{display:none}#hud b{font-size:18px}#say{top:62px}footer{position:absolute;left:10px;top:8px;z-index:3}footer button{padding:6px 10px;background:#04211fa8}
   #pad{position:absolute;inset:0;z-index:2}#stick{left:36px;bottom:26px}#look{left:auto;right:44px;bottom:36px}#we{right:10px;top:calc(27% + 18px)}#us{right:156px;top:auto;bottom:64px}#fi{right:22px;bottom:22px}}}
-</style></head><body class="m">
+</style><link rel="stylesheet" href="../etichetta.css"><script src="../etichetta.js"></script></head><body class="m">
+<div id="gioco" class="centrato">
 <main>
 <div id="box"><canvas id="c" width="320" height="200" aria-label="Vista in prima persona"></canvas><canvas id="mm" width="84" height="84" aria-hidden="true"></canvas>
 <div id="say" hidden></div><div id="hint" hidden></div>
@@ -52,6 +53,7 @@ footer{display:flex;justify-content:space-between;align-items:center;font-size:1
 <div id="pad"><div id="stick"><div id="nub">Muovi</div></div><div id="look">Mira</div><button id="we">Arma</button><button id="us" hidden>Usa</button><button id="fi">Fuoco</button></div>
 <footer><span>P pausa, M audio, N mappa</span><div class="r"><button id="pa">Pausa</button><button id="mu">Audio sì</button></div></footer>
 </main>
+</div>
 <script>{
 const $=i=>document.getElementById(i),c=$('c'),x=c.getContext('2d'),N=28,R=Math.random,PI=Math.PI;
 let W=320,H=200,F=242;const tc=matchMedia('(pointer:coarse)').matches;
@@ -239,7 +241,7 @@ function step(d){if(st!='play')return;time+=d;music(d);cool-=d;swap-=d;flash-=d;
 // ---------- Rendering: raycasting su un buffer 320x200
 let img,buf,zb;
 // Su PC la vista è 320x200; sul telefono prende la forma dello schermo, in verticale o in orizzontale
-function fit(){if(tc){const w=innerWidth,h=innerHeight;if(h>w){W=250;H=Math.round(125*Math.max(.7,Math.min(1.12,(h-300)/(w-24))))*2;F=190}else{const a=Math.min(2.3,w/h);W=Math.round(95*a)*2;H=Math.round(W*h/w/2)*2;F=W*.6}}
+function fit(){if(tc){const w=innerWidth,h=altezza();if(h>w){W=250;H=Math.round(125*Math.max(.7,Math.min(1.12,(h-300)/(w-24))))*2;F=190}else{const a=Math.min(2.3,w/h);W=Math.round(95*a)*2;H=Math.round(W*h/w/2)*2;F=W*.6}}
  c.width=W;c.height=H;$('box').style.aspectRatio=W+'/'+H;img=x.createImageData(W,H);buf=new Uint32Array(img.data.buffer);zb=new Float32Array(W)}
 fit();addEventListener('resize',()=>tc&&fit());
 let hs=0,hu=0,hc=0;

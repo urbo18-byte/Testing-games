@@ -1,0 +1,17 @@
+{
+  "name": "LIMES CXVII",
+  "short_name": "Limes",
+  "description": "Conquista a dadi nell’Impero romano del 117.",
+  "lang": "it",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3ead7",
+  "theme_color": "#f3ead7",
+  "icons": [
+    { "src": "./icona-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icona-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icona-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "./icona.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

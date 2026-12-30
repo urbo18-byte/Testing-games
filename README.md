@@ -1,0 +1,15 @@
+# Giochi
+
+Sette giochi da browser, per telefono e PC. Non serve installare nulla.
+
+| Cartella | Gioco |
+|---|---|
+| `orbita` | Ultima orbita, sparatutto arcade |
+| `discesa` | Ultima discesa, prima persona |
+| `fuga` | Ultima fuga, moto ed equilibrio |
+| `difesa` | Ultima difesa, torrette |
+| `muro` | Ultimo muro, palla e mattoni |
+| `atterraggio` | Ultimo atterraggio, due motori |
+| `limes` | LIMES CXVII, conquista a dadi da 2 a 6 sullo stesso dispositivo |
+
+Record e partite restano nel browser di chi gioca. Le licenze dei caratteri usati da LIMES sono in `limes/licenze`.

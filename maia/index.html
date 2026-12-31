@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8">
+<title>Maia e le uova perse</title>
+<meta name="description" content="Gioco per bambini piccoli, dai 4 anni, da tablet: si mettono in fila frecce colorate per portare una dinosaura, Maia, fino all'uovo, e nasce un dinosauro vero. Insegna i primi passi della programmazione: sequenza, prova, correzione. Dieci livelli, voce italiana, niente da leggere, niente punti né tempo. Disegni a colori pieni in una valle di felci.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap">
+<style>
+:root{color-scheme:light;--su:#2f7fd1;--giu:#ef6c33;--sx:#a94fc0;--dx:#f2b705;--via:#35a853;--ink:#26342b;--carta:#fff4d6}
+*{box-sizing:border-box;margin:0;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{background:#2c8a63;color:var(--ink);font:600 18px/1.3 "Baloo 2","Trebuchet MS",sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;touch-action:none;cursor:pointer}
+button:focus-visible{outline:5px solid #fff;outline-offset:3px}
+svg{display:block}[hidden]{display:none!important}
+.schermo{position:absolute;inset:0}
+/* casa */
+#casa{background:#8fd3e8;overflow:hidden}
+#sfondo{position:absolute;inset:0;width:100%;height:100%}
+#casa h1{position:absolute;left:0;right:0;top:3vh;text-align:center;font-size:clamp(32px,6.4vmin,60px);line-height:1;font-weight:800;color:#1d5a43}
+#nidi{position:absolute;left:4%;right:4%;top:15vh;bottom:9vh;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:1vmin}
+#nidi button{position:relative;display:grid;place-items:center}
+#nidi svg{width:100%;height:100%;overflow:visible;pointer-events:none}
+#nidi .chiuso svg{opacity:.62}
+#nidi .ora svg{animation:batti 1.1s ease-in-out infinite;transform-origin:50% 80%}
+.no{animation:no .4s}
+#inizio{position:absolute;inset:0;background:#1d5a4399;display:grid;place-items:center}
+#inizio button{width:min(46vmin,320px);height:min(46vmin,320px);border-radius:50%;background:var(--via);box-shadow:0 10px 0 #1f7a3a;animation:batti 1.4s infinite}
+#inizio svg{width:52%;margin:auto;transform:translateX(7%)}
+.gen{position:absolute;right:12px;bottom:10px;z-index:3;padding:9px 16px;min-height:44px;border-radius:22px;background:#ffffffc9;font-size:15px;color:#1d5a43;overflow:hidden}
+.gen::before{content:"";position:absolute;inset:0;background:#ffd45a;transform:scaleX(0);transform-origin:0 50%}
+.gen span{position:relative}.tieni::before{transform:scaleX(1);transition:transform 1.5s linear}
+/* gioco */
+#gioco{display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr) min(33vw,370px);gap:1.4vmin;padding:1.6vmin;background:#2c8a63}
+#testa{grid-column:1/-1;display:flex;align-items:center;gap:14px;height:clamp(50px,9vmin,72px)}
+#testa button{width:clamp(50px,9vmin,72px);height:100%;border-radius:20px;background:var(--carta);display:grid;place-items:center;flex:none}#testa button svg{width:62%}
+#dice{flex:1;color:#fff;font-size:clamp(17px,3vmin,25px);line-height:1.15}
+#campo{position:relative;border-radius:28px;background:#237552;overflow:hidden}#campo>svg{position:absolute;inset:0;width:100%;height:100%}
+#fila{grid-row:3;display:flex;flex-wrap:nowrap;gap:1vmin;align-items:center;background:var(--carta);border-radius:24px;padding:1.2vmin;height:clamp(76px,14vmin,118px)}
+#fila>*{flex:1 1 0;max-width:clamp(50px,11vmin,92px);aspect-ratio:1;border-radius:22%;display:grid;place-items:center}
+#fila i{border:4px dashed #dcc48a}#fila button svg{width:66%}
+#fila .ora{transform:scale(1.18);box-shadow:0 0 0 5px #fff,0 0 0 9px var(--ink)}#fila .fatta{opacity:.4}#fila .guasta{animation:no .4s 3;box-shadow:0 0 0 6px #d9372c}
+.su{background:var(--su)}.giu{background:var(--giu)}.sx{background:var(--sx)}.dx{background:var(--dx)}
+#mani{grid-row:2/4;grid-column:2;display:grid;grid-template:repeat(3,minmax(0,1fr)) minmax(0,1.15fr)/repeat(3,minmax(0,1fr));gap:1.3vmin;background:var(--carta);border-radius:28px;padding:1.8vmin}
+#mani button{border-radius:26px;display:grid;place-items:center;box-shadow:inset 0 -8px 0 #0003;transition:transform .08s}
+#mani button:active{transform:scale(.93)}#mani svg{width:62%;max-height:74%}
+#mani .su{grid-area:1/2}#mani .sx{grid-area:2/1}#mani .dx{grid-area:2/3}#mani .giu{grid-area:3/2}
+#togli{grid-area:4/1;background:#d8c9a2}#via{grid-area:4/2/5/4;background:var(--via)}#via svg{width:38%}
+#mani.fermo button{opacity:.38;pointer-events:none}
+.guida{animation:guida .9s ease-in-out infinite!important;z-index:2}
+@media(orientation:portrait){#gioco{grid-template:auto minmax(0,1fr) auto auto/minmax(0,1fr)}#testa,#campo,#fila,#mani{grid-column:1}#fila{grid-row:3}#campo{grid-row:2}#mani{grid-row:4;height:min(38vh,430px);grid-template:repeat(2,minmax(0,1fr))/repeat(5,minmax(0,1fr))}#mani .su{grid-area:1/2}#mani .sx{grid-area:2/1}#mani .giu{grid-area:2/2}#mani .dx{grid-area:2/3}#togli{grid-area:1/3}#via{grid-area:1/4/3/6}#via svg{width:56%}#nidi{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(5,minmax(0,1fr));top:12vh;bottom:72px}}
+@media(orientation:portrait) and (min-width:600px){#nidi{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr))}}
+#maia,#maia g{transform-box:view-box}
+#maia{transition:transform .52s cubic-bezier(.4,.1,.4,1)}#maia.subito{transition:none}
+.salta{animation:salta .52s}.urto{animation:urto .5s}.ride{animation:ride .3s 4;transform-origin:60px 100px}
+.uovo{animation:dondola 1.8s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+/* nascita */
+#nato{background:#ffd45a;display:grid;grid-template-rows:minmax(0,1fr) auto auto;justify-items:center;align-items:center;padding:2vmin;overflow:hidden}
+#nato .raggi{position:absolute;left:50%;top:42%;width:220vmax;height:220vmax;transform:translate(-50%,-50%)}#nato .raggi g{animation:gira 40s linear infinite;transform-origin:50px 50px}
+#cucciolo{position:relative;height:100%;width:100%;display:grid;place-items:center}#cucciolo svg{height:100%;width:100%;max-height:62vh;overflow:visible}
+#cucciolo.uo svg{animation:no .35s infinite}#cucciolo.na svg{animation:nasce .7s cubic-bezier(.2,1.6,.4,1)}
+#nome{position:relative;font-weight:800;font-size:clamp(34px,8vmin,76px);line-height:1;color:#7a2f12;text-align:center}
+#nato nav{position:relative;display:flex;gap:4vmin;padding:2vmin}
+#nato nav button{width:clamp(84px,19vmin,150px);height:clamp(84px,19vmin,150px);border-radius:50%;background:var(--carta);display:grid;place-items:center;box-shadow:0 8px 0 #0002}#nato nav button svg{width:56%}#nato nav #avanti{background:var(--via);animation:batti 1.2s infinite}
+/* nanna */
+#nanna{background:#1c2a52}#nanna>svg{width:100%;height:100%}#nanna .gen{background:#ffffff2e;color:#dfe6ff}
+.zeta{animation:zeta 3s linear infinite}.respira{animation:respira 3.4s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+/* genitori */
+#grandi{background:#fffaf0;overflow:auto;touch-action:pan-y;user-select:text;-webkit-user-select:text;z-index:9;padding:24px 20px 40px}
+#grandi>div{max-width:680px;margin:auto}#grandi h2{font-size:36px;line-height:1.05;font-weight:800;margin-bottom:14px;color:#1d5a43}#grandi h3{font-size:21px;margin:20px 0 4px;color:#1d5a43}#grandi p,#grandi li{font-size:17px;line-height:1.45}#grandi ul{padding-left:22px}
+#grandi .b{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}#grandi .b button{min-height:50px;padding:8px 20px;border-radius:16px;background:#dff0e4}#grandi .b #torna{background:var(--via);color:#fff}
+@keyframes batti{50%{transform:scale(1.07)}}@keyframes guida{50%{transform:scale(1.13);box-shadow:0 0 0 7px #fff,0 0 0 13px var(--ink)}}
+@keyframes no{20%{transform:translateX(-7%)}40%{transform:translateX(7%)}60%{transform:translateX(-5%)}80%{transform:translateX(5%)}}
+@keyframes salta{45%{transform:translateY(-26px)}}@keyframes urto{35%{transform:translate(var(--ux),var(--uy))}50%{transform:translate(var(--ux),var(--uy)) rotate(6deg)}}
+@keyframes ride{50%{transform:scale(1.06,.9)}}@keyframes dondola{25%{transform:rotate(-7deg)}50%{transform:none}75%{transform:rotate(7deg)}}
+@keyframes gira{to{transform:rotate(360deg)}}@keyframes nasce{0%{transform:scale(.2)}}@keyframes zeta{0%{opacity:0;transform:translate(0,0)}30%{opacity:1}100%{opacity:0;transform:translate(40px,-70px)}}@keyframes respira{50%{transform:scale(1.02,1.05)}}
+@media(prefers-reduced-motion:reduce){#nato .raggi g,.uovo,.zeta{animation:none}}
+</style><link rel="stylesheet" href="../etichetta.css"><script src="../etichetta.js"></script><style>.posto-etichetta body{position:fixed;inset:0 0 var(--sotto);height:auto}</style></head><body>
+<main id="casa" class="schermo"><svg id="sfondo" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg><h1>Maia e le uova perse</h1><div id="nidi"></div><button class="gen" data-tieni="grandi"><span>Genitori: tieni premuto</span></button><div id="inizio"><button aria-label="Comincia"></button></div></main>
+<section id="gioco" class="schermo" hidden><header id="testa"><button id="acasa" aria-label="Torna ai nidi"></button><button id="ridi" aria-label="Ripeti la voce"></button><p id="dice" aria-live="polite"></p></header><div id="campo"></div><div id="fila" aria-label="Le tue frecce"></div>
+<div id="mani"><button class="su" data-d="su" aria-label="Su"></button><button class="sx" data-d="sx" aria-label="Sinistra"></button><button class="dx" data-d="dx" aria-label="Destra"></button><button class="giu" data-d="giu" aria-label="Giù"></button><button id="togli" aria-label="Togli l'ultima freccia"></button><button id="via" aria-label="Via"></button></div></section>
+<section id="nato" class="schermo" hidden><svg class="raggi" viewBox="0 0 100 100" aria-hidden="true"><g></g></svg><div id="cucciolo"></div><p id="nome"></p><nav><button id="nidi2" aria-label="Torna ai nidi"></button><button id="ancora" aria-label="Riascolta"></button><button id="avanti" aria-label="Prossimo uovo"></button></nav></section>
+<section id="nanna" class="schermo" hidden><svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg><button class="gen" data-tieni="sveglia"><span>Genitori: tieni premuto per svegliarla</span></button></section>
+<section id="grandi" class="schermo" hidden><div><h2>Per i genitori</h2>
+<p>Il bambino mette in fila le frecce, preme il pulsante verde e guarda se Maia arriva all'uovo. È già programmare: decidere i passi, provarli, correggerli.</p>
+<div class="b"><button id="torna">Torna al gioco</button><button id="voce"></button><button id="apri">Apri tutti i livelli</button><button id="zero">Ricomincia da capo</button></div><p id="esito" aria-live="polite"></p>
+<h3>Come aiutarlo</h3><ul><li>Se sbaglia, non dirgli la risposta: chiedi «quale freccia l'ha mandata nel fango?». Quella sbagliata trema col bordo rosso.</li><li>Fagli seguire la strada col dito prima di toccare le frecce.</li><li>Non serve la strada più corta: se Maia arriva, va bene.</li><li>Dopo due errori, il gioco fa pulsare il pulsante giusto.</li></ul>
+<h3>Le partite sono corte</h3><p>Dopo cinque uova Maia va a dormire per 20 minuti e il gioco si ferma. Tenendo premuto il pulsante in basso la svegli prima.</p>
+<h3>Che cosa è vero</h3><p>I dieci cuccioli sono dinosauri esistiti davvero, con colori di fantasia, perché quasi mai li conosciamo. Maiasaura vuol dire «lucertola buona madre»: ne hanno trovato i nidi nel Montana, con segni che i genitori curavano i piccoli. Che cercasse le uova degli altri, invece, ce lo siamo inventato: vivevano anche in epoche diverse. Il suono della cresta del parasaurolofo è un'ipotesi degli studiosi, provata con dei modelli.</p>
+<h3>La voce</h3><p>È quella del tablet. Se resta muta o parla straniero, installa la voce italiana nelle impostazioni di sintesi vocale. Le frasi compaiono comunque scritte in alto.</p></div></section>
+<script>
+{
+const $=s=>document.querySelector(s),attesa=ms=>new Promise(r=>setTimeout(r,ms)),NS='http://www.w3.org/2000/svg';
+// ---------- Ricordi
+let R={fatti:0,voce:true,nanna:0};try{R={...R,...JSON.parse(localStorage.getItem('maia')||'{}')}}catch(e){}
+const salva=()=>{try{localStorage.setItem('maia',JSON.stringify(R))}catch(e){}};
+// ---------- Disegni. Ogni dinosauro guarda a destra, in un riquadro 120 x 104 con i piedi a y=100
+const occhio=(x,y,r=5.5)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff"/><circle cx="${x+1.3}" cy="${y+.4}" r="${r*.62}" fill="#222b30"/><circle cx="${x+2.4}" cy="${y-1.3}" r="${r*.22}" fill="#fff"/>`;
+const bocca=(x,y,w=8)=>`<path d="M${x} ${y}q${w/2} ${w*.55} ${w} 0" fill="none" stroke="#222b30" stroke-width="1.8" stroke-linecap="round"/>`;
+const gota=(x,y)=>`<circle cx="${x}" cy="${y}" r="3.4" fill="#ff7d6b" opacity=".6"/>`;
+const zampe=(L,c,w=11,y=76)=>L.map(x=>`<rect x="${x}" y="${y}" width="${w}" height="${100-y}" rx="${w*.42}" fill="${c}"/><path d="M${x+w*.45} 97.5h${w*.5}" stroke="#fff8" stroke-width="2.4" stroke-linecap="round"/>`).join('');
+const linea=(d,c,w)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const macchie=(L,c)=>L.map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`).join('');
+/** Due zampe: coda, corpo inclinato, coscia, braccino. */
+const bipede=(c,d,b,braccio=1)=>`<path d="M50 60Q24 58 5 74Q26 82 52 80Z" fill="${c}"/>${zampe([44],d,12,74)}<path d="M36 72Q38 48 66 44Q82 46 78 66Q74 88 52 86Q38 84 36 72Z" fill="${c}"/><path d="M58 82Q75 80 74 61Q63 67 58 82Z" fill="${b}"/><ellipse cx="53" cy="76" rx="12" ry="11" fill="${c}"/>${zampe([52],c,12,78)}${braccio?linea('M71 65l8 5',d,6):''}`;
+const DINO={
+ tirannosauro:()=>bipede('#e0562f','#a83a1c','#ffd9a8',0)+linea('M75 63l7 4',"#a83a1c",4.5)+`<path d="M62 50Q58 22 82 20Q112 18 113 36Q114 50 92 52Q82 60 70 60Z" fill="#e0562f"/><path d="M84 45q14 3 28-4q-2 12-20 12q-8-2-8-8z" fill="#7d2512"/><path d="M88 45l3 5 3-5zM96 45l3 5 3-5zM104 43l2.500 5 3-6z" fill="#fff"/>`+macchie([[50,56,3.5],[60,51,3],[42,64,3]],'#a83a1c')+occhio(86,30)+gota(79,41),
+ triceratopo:()=>`<path d="M34 60Q14 62 5 80Q22 82 40 76Z" fill="#3f9e8f"/>${zampe([38,64],'#2b7468')}<ellipse cx="54" cy="66" rx="29" ry="20" fill="#3f9e8f"/><path d="M34 77q20 13 42 0q-18-6-42 0z" fill="#c9efdc"/>${zampe([30,56],'#3f9e8f')}<circle cx="80" cy="46" r="24" fill="#f08a4b"/>${[0,1,2,3,4,5,6].map(i=>{const a=(150+i*30)*Math.PI/180;return`<circle cx="${80+24*Math.cos(a)}" cy="${46+24*Math.sin(a)}" r="4.200" fill="#ffd9a8"/>`}).join('')}<path d="M76 52Q78 38 94 40Q112 46 114 60Q104 72 88 68Q76 64 76 52Z" fill="#3f9e8f"/><path d="M108 55q9 4 4 12q-6 1-8-4z" fill="#2b7468"/><path d="M84 42L82 20 93 39zM95 41L99 20 104 43zM104 49l7-10 1 13z" fill="#fff7e0"/>`+occhio(92,52)+bocca(95,63)+gota(87,61),
+ stegosauro:()=>`${[[28,50,8],[40,37,10],[54,30,12],[69,35,10],[81,47,7]].map(([x,y,r],i)=>`<path d="M${x-r} ${y+r}L${x} ${y-r}L${x+r} ${y+r}L${x} ${y+r*2.4}Z" fill="${i%2?'#ffb52e':'#f0862a'}"/>`).join('')}<path d="M16 64L5 52 20 59zM12 70L0 66 14 76z" fill="#fff7e0"/><path d="M34 58Q18 60 8 72Q24 80 42 76Z" fill="#7b62c4"/>${zampe([36,66],'#58429b')}<path d="M28 68Q32 44 56 43Q80 46 88 64Q80 84 56 84Q32 84 28 68Z" fill="#7b62c4"/>${zampe([28,58],'#7b62c4')}<path d="M80 60Q92 56 104 62Q116 68 111 77Q98 82 84 76Z" fill="#7b62c4"/>`+occhio(98,67,4.800)+bocca(101,75,7)+gota(94,74),
+ brachiosauro:()=>`<path d="M30 62Q14 68 4 84Q22 86 40 76Z" fill="#4c9bd6"/>${zampe([34,58],'#3474a6',12,72)}<ellipse cx="50" cy="64" rx="27" ry="19" fill="#4c9bd6"/>${zampe([26,64],'#4c9bd6',12,72)}<path d="M58 60Q72 46 76 16L90 17Q90 54 72 74Z" fill="#4c9bd6"/><path d="M74 24Q70 6 86 5Q92 5 96 11Q112 12 112 20Q110 29 92 28Z" fill="#4c9bd6"/>${macchie([[42,56,5],[54,52,4],[34,64,3.500],[79,42,3],[76,54,3.500]],'#a9dcff')}<path d="M100 26l12 10-14 4z" fill="#54a83c"/>`+occhio(88,14)+bocca(98,23,8)+gota(85,23),
+ anchilosauro:()=>`${linea('M34 70Q18 70 12 60','#b57b3a',9)}<circle cx="11" cy="55" r="10" fill="#8a5a26"/><circle cx="5" cy="49" r="5" fill="#8a5a26"/>${zampe([38,66],'#8a5a26',12,80)}<path d="M26 78Q28 48 60 47Q90 50 92 78Q60 90 26 78Z" fill="#b57b3a"/>${[[36,62],[50,54],[66,54],[80,62],[44,70],[60,68],[75,74]].map(([x,y])=>`<path d="M${x-7} ${y+4}L${x} ${y-8}L${x+7} ${y+4}Z" fill="#ffe0a3"/>`).join('')}${zampe([28,72],'#b57b3a',12,82)}<path d="M84 66Q90 56 104 60Q116 66 113 78Q100 86 86 82Z" fill="#cf9550"/><path d="M88 62l-5-10 12 7zM103 60l5-9 2 13z" fill="#ffe0a3"/>`+occhio(99,69,4.800)+bocca(103,77,7)+gota(94,77),
+ parasaurolofo:()=>bipede('#d9528f','#a33468','#ffd6e6')+`<path d="M66 52Q64 30 80 28Q92 28 96 36Q112 38 112 46Q108 54 90 52Q80 60 72 62Z" fill="#d9528f"/>${linea('M86 30Q70 22 50 26','#ffb52e',9)}<path d="M100 38q14 1 13 9q-8 5-14 3z" fill="#a33468"/>`+macchie([[46,64,3.500],[56,56,3.500],[66,52,2.500]],'#ffb8d4')+occhio(87,38)+bocca(95,49,7)+gota(82,47),
+ velociraptor:()=>`<path d="M50 60Q24 52 2 52Q10 58 4 62Q14 64 10 70Q30 74 52 76Z" fill="#8a6b45"/><path d="M2 52l14 3-6 5 4 6-10-4z" fill="#f4e3bd"/>${zampe([48],'#5f4729',8,72)}<path d="M38 68Q42 48 66 46Q80 50 74 66Q68 82 52 82Q40 80 38 68Z" fill="#a8845a"/><path d="M62 78q12-4 13-20q-10 4-13 20z" fill="#f4e3bd"/><path d="M70 58Q84 62 84 78L76 73 73 82 67 74 61 78Q60 62 70 58Z" fill="#8a6b45"/><path d="M80 70l4 8-8-5zM71 73l2 9-6-8z" fill="#f4e3bd"/>${zampe([54],'#8a6b45',8,76)}<path d="M64 50Q64 30 80 27Q94 27 98 34Q113 36 112 42Q106 48 92 48Q80 56 72 58Z" fill="#a8845a"/><path d="M76 30Q68 18 60 22Q66 26 66 32Q60 32 60 38Q68 40 74 40Z" fill="#e2683c"/>`+occhio(86,36)+bocca(96,45,8)+gota(81,45),
+ spinosauro:()=>`<path d="M30 60Q34 14 58 13Q80 18 78 56Z" fill="#f2b22e"/>${linea('M42 54L46 28M54 50V20M66 50L64 24','#d07f1b',3)}`+bipede('#3c7f8f','#285966','#d8f0dc')+`<path d="M64 54Q62 34 80 32Q88 32 92 38L114 42Q119 47 113 51L92 53Q82 60 72 62Z" fill="#3c7f8f"/><path d="M88 49l26-2-1 4-20 4z" fill="#285966"/><path d="M96 48l2 5 2-5zM103 48l2 4 2-5z" fill="#fff"/>`+occhio(83,41)+gota(78,50),
+ pachicefalosauro:()=>bipede('#6aa53a','#477522','#eaf5c4')+`<path d="M64 54Q62 36 78 34Q100 32 108 44Q112 54 94 57Q82 62 70 62Z" fill="#6aa53a"/><path d="M68 40Q68 16 86 16Q102 18 102 38Q86 30 68 40Z" fill="#f08a4b"/>${macchie([[67,42,3.200],[73,38,3.200],[80,35.500,3],[104,41,2.800],[64,48,2.800]],'#ffe0a3')}`+occhio(88,43)+bocca(94,53,7)+gota(83,52),
+ diplodoco:()=>`${linea('M34 62Q14 58 8 40Q5 26 16 20','#cf5f57',5)}<path d="M40 54Q20 54 10 44Q14 66 40 74Z" fill="#cf5f57"/>${zampe([38,62],'#98403a',12,74)}<ellipse cx="53" cy="65" rx="28" ry="17" fill="#cf5f57"/>${zampe([30,68],'#cf5f57',12,74)}<path d="M62 54Q84 54 92 32L103 38Q96 70 68 76Z" fill="#cf5f57"/><path d="M88 36Q86 22 98 22Q117 25 116 34Q112 41 98 41Z" fill="#cf5f57"/>${linea('M36 52Q50 44 66 51','#ffc39c',4)}`+occhio(98,30)+bocca(104,37,7)+gota(94,38),
+ maia:()=>`<path d="M48 58Q24 56 4 70Q24 82 52 80Z" fill="#5cb84a"/>${zampe([42],'#3c8a30',13,74)}<path d="M34 72Q36 46 66 42Q84 46 79 66Q74 88 52 87Q36 85 34 72Z" fill="#5cb84a"/><path d="M58 83Q76 81 75 60Q63 67 58 83Z" fill="#f3f3b8"/>${linea('M30 62Q42 48 60 44','#f2c84b',4)}<ellipse cx="51" cy="76" rx="13" ry="12" fill="#5cb84a"/>${zampe([50],'#5cb84a',13,78)}${linea('M72 65l9 7','#3c8a30',7)}<path d="M62 50Q58 24 78 20Q92 19 96 28Q114 30 116 40Q113 49 92 48Q82 58 70 60Z" fill="#5cb84a"/><path d="M100 29.500q17 2 16 11q-9 7-17 5z" fill="#f2c84b"/><path d="M80 21q5-8 12 2l-3 4z" fill="#f2c84b"/>`+occhio(84,32,6.200)+`<path d="M79 25.500q3-3 6-1" stroke="#3c8a30" stroke-width="2" fill="none" stroke-linecap="round"/>`+bocca(93,43,9)+gota(78,42)
+};
+const uovo=(c,m)=>`<ellipse cx="60" cy="98" rx="24" ry="5" fill="#0002"/><path d="M60 26C80 26 88 58 86 74C84 91 74 98 60 98C46 98 36 91 34 74C32 58 40 26 60 26Z" fill="${c}"/>${macchie([[49,54,6],[70,48,5],[64,72,7.500],[45,77,4.500],[77,82,4]],m)}<path d="M50 38q4-7 10-7" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".8"/>`;
+const guscio=(c)=>`<path d="M30 86L40 78 47 87 56 77 65 87 74 78 81 87 90 80Q88 103 60 104Q34 103 30 86Z" fill="${c}"/>`;
+const nido=`<ellipse cx="60" cy="98" rx="48" ry="12" fill="#7b4f2a"/><ellipse cx="60" cy="94" rx="40" ry="8" fill="#4f301a"/>`,nido2=`<path d="M12 97Q60 118 108 97Q104 114 60 115Q16 114 12 97Z" fill="#a56d3b"/>${linea('M20 104l22 5M50 110l26-1M84 107l16-6M32 101l20 7M66 105l22-1','#d19a5b',2.600)}`;
+const riq=(s,v='0 0 120 120')=>`<svg viewBox="${v}" aria-hidden="true">${s}</svg>`;
+const FRE={su:0,dx:90,giu:180,sx:270},freccia=d=>`<svg viewBox="0 0 100 100" aria-hidden="true"><path transform="rotate(${FRE[d]} 50 50)" d="M50 8L88 50H64V92H36V50H12Z" fill="#fff" stroke="#fff" stroke-width="6" stroke-linejoin="round"/></svg>`;
+const ICO={via:'<path d="M26 14L86 50L26 86Z" fill="#fff" stroke="#fff" stroke-width="12" stroke-linejoin="round"/>',casa:'<path d="M50 14L90 50H78V86H58V62H42V86H22V50H10Z" fill="#1d5a43" stroke="#1d5a43" stroke-width="5" stroke-linejoin="round"/>',voce:'<path d="M12 38H30L54 18V82L30 62H12Z" fill="#1d5a43"/><path d="M66 36q10 14 0 28M78 24q20 26 0 52" fill="none" stroke="#1d5a43" stroke-width="8" stroke-linecap="round"/>',togli:'<path d="M34 22H90V78H34L8 50Z" fill="#6d5b32" stroke="#6d5b32" stroke-width="6" stroke-linejoin="round"/><path d="M48 38L74 62M74 38L48 62" stroke="#fff" stroke-width="9" stroke-linecap="round"/>'},ico=k=>riq(ICO[k],'0 0 100 100');
+// ---------- Livelli: S partenza, E uovo, ~ fango, # sasso, spazio = felci
+const LIV=[
+ {m:['S.E'],k:'tirannosauro',n:'Un tirannosauro!',f:'Ha i denti grandi grandi e le braccia corte corte.',c:['#ffe3cf','#e0562f'],v:"Aiuta Maia a trovare l'uovo! Tocca la freccia gialla."},
+ {m:['E','.','S'],k:'triceratopo',n:'Un triceratopo!',f:'Conta le corna: una, due, tre!',c:['#d8f5e6','#3f9e8f'],v:"L'uovo è lassù in alto!"},
+ {m:['  E','S..'],k:'stegosauro',n:'Uno stegosauro!',f:'Ha le piastre sulla schiena e le spine sulla coda.',c:['#e9e0ff','#7b62c4'],v:'Adesso la strada fa una curva.'},
+ {m:['..E','.~.','S..'],k:'brachiosauro',n:'Un brachiosauro!',f:'Ha il collo lunghissimo e mangia le foglie in alto.',c:['#d9efff','#4c9bd6'],v:'Attenzione, in mezzo c\'è il fango!'},
+ {m:['E.#','#..','~.S'],k:'anchilosauro',n:'Un anchilosauro!',f:'Ha la corazza, e una mazza sulla coda.',c:['#ffeccb','#b57b3a'],v:'I sassi non si spostano: passaci intorno.'},
+ {m:['S.~E','~...','.#..'],k:'parasaurolofo',n:'Un parasaurolofo!',f:'Ha una cresta lunga. Forse la suonava come una tromba.',c:['#ffe0ec','#d9528f'],v:'Guarda bene la strada, col dito.'},
+ {m:['.~E.','S~.~','...#'],k:'velociraptor',n:'Un velociraptor!',f:'Aveva le piume, ed era grande come un tacchino.',c:['#f4e8cf','#a8845a'],v:'Prima giù, e poi?'},
+ {m:['S.~.','~.~E','#...'],k:'spinosauro',n:'Uno spinosauro!',f:'Ha una vela sulla schiena e mangia i pesci.',c:['#d6eef2','#3c7f8f'],v:'Ci vogliono tante frecce!'},
+ {m:['E..#','~~.~','#...','S.~.'],k:'pachicefalosauro',n:'Un pachicefalosauro!',f:'Ha la testa dura dura, come un casco.',c:['#e8f5d0','#6aa53a'],v:"L'uovo è lontano. Un passo alla volta."},
+ {m:['S~E.','..~.','#...'],k:'diplodoco',n:'Un diplodoco!',f:'Ha la coda lunga lunga, come una frusta.',c:['#ffe0dc','#cf5f57'],v:"È l'ultimo uovo! È vicino, ma la strada è lunga."}];
+const PASSO={su:[0,-1],giu:[0,1],sx:[-1,0],dx:[1,0]},NOME={su:'Su!',giu:'Giù!',sx:'Sinistra!',dx:'Destra!'},MAX=10,ALLA_NANNA=5,RIPOSO=20*60000;
+const cella=(l,x,y)=>(LIV[l].m[y]||'')[x]||' ';
+const trova=(l,c)=>{const y=LIV[l].m.findIndex(r=>r.includes(c));return[LIV[l].m[y].indexOf(c),y]};
+/** Strada più corta da un punto all'uovo. */
+function strada(l,[x,y]){const Q=[[x,y,[]]],V=new Set([x+','+y]);while(Q.length){const[a,b,p]=Q.shift();if(cella(l,a,b)=='E')return p;for(const d in PASSO){const u=a+PASSO[d][0],v=b+PASSO[d][1],k=u+','+v;if(!V.has(k)&&'S.E'.includes(cella(l,u,v))){V.add(k);Q.push([u,v,[...p,d]])}}}return null}
+/** Segue la fila: dove si ferma, quale freccia è guasta. */
+function segui(l,f){let[x,y]=trova(l,'S');for(let i=0;i<f.length;i++){const u=x+PASSO[f[i]][0],v=y+PASSO[f[i]][1],c=cella(l,u,v);if(!'S.E'.includes(c))return{p:[x,y],guasta:i,c};x=u;y=v;if(c=='E')return{p:[x,y],arrivo:i}}return{p:[x,y]}}
+// ---------- Suoni e voce
+let AC=null;const suona=(f,t=.15,q='sine',v=.16,a=0,g=f)=>{if(!AC)return;const o=AC.createOscillator(),n=AC.createGain(),s=AC.currentTime+a;o.type=q;o.frequency.setValueAtTime(f,s);o.frequency.exponentialRampToValueAtTime(g,s+t);n.gain.setValueAtTime(v,s);n.gain.exponentialRampToValueAtTime(.001,s+t);o.connect(n).connect(AC.destination);o.start(s);o.stop(s+t)};
+const SU={tocca:i=>suona(330*2**([0,2,4,5,7,9,11,12,14,16][i%10]/12),.18,'triangle'),togli:()=>suona(300,.15,'triangle',.14,0,190),salto:()=>suona(260,.22,'sine',.2,0,520),fango:()=>{suona(190,.35,'sawtooth',.13,0,50);suona(420,.12,'sine',.12,.16,90)},botta:()=>{suona(120,.22,'square',.14,0,55);suona(700,.4,'sine',.07,.08,320)},festa:()=>[523,659,784,1047].forEach((f,i)=>suona(f,.32,'triangle',.18,i*.12)),crac:()=>[0,.12,.2].forEach(a=>suona(1500,.05,'square',.07,a,300))};
+let voceIt=null;const SS=window.speechSynthesis,cercaVoce=()=>{try{const L=SS.getVoices().filter(v=>/^it/i.test(v.lang));voceIt=L.find(v=>/alice|federica|google|premium|enhanced/i.test(v.name))||L[0]||null}catch(e){}};if(SS){cercaVoce();try{SS.addEventListener('voiceschanged',cercaVoce)}catch(e){}}
+let ultima='';function parla(t,opz={}){if(!opz.breve){ultima=t;$('#dice').textContent=t}if(!R.voce||!SS)return;try{SS.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='it-IT';if(voceIt)u.voice=voceIt;u.rate=opz.breve?1.15:.92;u.pitch=1.15;SS.speak(u)}catch(e){}}
+// ---------- Schermi
+const mostra=id=>{for(const s of document.querySelectorAll('.schermo'))s.hidden=s.id!=id};
+const felce=(x,y,s,c)=>`<g transform="translate(${x} ${y}) scale(${s})">${[-70,-42,-15,15,42,70].map(a=>`<path transform="rotate(${a})" d="M0 0Q-9-42 0-84Q9-42 0 0" fill="${c}"/>`).join('')}</g>`;
+const palma=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-9 0Q-2-90 10-150L24-150Q16-80 14 0Z" fill="#8a5a33"/>${[-100,-62,-25,20,62,100].map(a=>`<path transform="translate(17 -150) rotate(${a})" d="M0 0Q-20-50 0-104Q20-50 0 0" fill="#267a4b"/>`).join('')}</g>`;
+const valle=notte=>{const C=notte?['#1c2a52','#26396b','#23315d','#1a254a','#141d3b']:['#8fd3e8','#6bb3a8','#58ad72','#7cc55b','#4e9f48'];return`<path fill="${C[0]}" d="M0 0H1200V800H0Z"/>${notte?'<circle cx="960" cy="150" r="62" fill="#ffeeb8"/><circle cx="934" cy="136" r="56" fill="#1c2a52"/>'+[[120,90],[260,190],[420,70],[610,150],[760,60],[1100,260],[80,280],[520,250]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4" fill="#ffeeb8"/>`).join(''):'<circle cx="1010" cy="130" r="66" fill="#ffd45a"/>'}<path fill="${C[1]}" d="M0 330L190 330 300 170Q330 150 360 172L480 330 700 260 900 350 1200 250V800H0Z"/>${notte?'':'<path fill="#ef6c33" d="M300 170Q330 150 360 172L378 196Q352 214 334 196Q310 222 284 194Z"/><g fill="#fff" opacity=".85"><circle cx="332" cy="136" r="17"/><circle cx="354" cy="120" r="21"/><circle cx="382" cy="114" r="15"/></g>'}<path fill="${C[2]}" d="M0 400Q300 320 620 400T1200 370V800H0Z"/><path fill="${C[3]}" d="M0 520Q360 440 700 520T1200 490V800H0Z"/><path fill="${C[4]}" d="M0 720Q400 670 760 726T1200 706V800H0Z"/>`};
+$('#sfondo').innerHTML=valle(0)+palma(60,560,1.2)+palma(1150,600,1.35)+felce(180,790,1.2,'#2f7f3c')+felce(1040,800,1.4,'#2f7f3c')+felce(620,800,1,'#35884a');
+$('#nanna>svg').innerHTML=valle(1)+`<g transform="translate(380 330) scale(3.700)"><ellipse cx="60" cy="101" rx="54" ry="7" fill="#0004"/><g class="respira">${DINO.maia().replace(/<circle cx="84" cy="32" r="6.200" fill="#fff"\/>|<circle cx="84" cy="32" r="6.2" fill="#fff"\/>/,'<path d="M78 33q6 5 12 0" fill="none" stroke="#222b30" stroke-width="2.400" stroke-linecap="round"/>').replace(/<circle cx="85.3"[^>]*>|<circle cx="86.4"[^>]*>/g,'')}</g></g><g fill="#cdd9ff" font-family="'Baloo 2',sans-serif" font-weight="800"><text class="zeta" x="840" y="400" font-size="50">z</text><text class="zeta" style="animation-delay:1s" x="870" y="370" font-size="70">z</text><text class="zeta" style="animation-delay:2s" x="910" y="330" font-size="90">z</text></g>`;
+$('#nato .raggi g').innerHTML=Array.from({length:12},(_,i)=>`<path transform="rotate(${i*30} 50 50)" d="M50 50L43-60H57Z" fill="#ffc22e"/>`).join('');
+$('#inizio button').innerHTML=$('#via').innerHTML=$('#avanti').innerHTML=ico('via');$('#acasa').innerHTML=$('#nidi2').innerHTML=ico('casa');$('#ridi').innerHTML=$('#ancora').innerHTML=ico('voce');$('#togli').innerHTML=ico('togli');for(const b of document.querySelectorAll('[data-d]'))b.innerHTML=freccia(b.dataset.d);
+function casa(){giro++;if(Date.now()<R.nanna){nanna();return}mostra('casa');$('#nidi').innerHTML=LIV.map((l,i)=>{const s=i<R.fatti?'fatto':i==R.fatti?'ora':'chiuso';return`<button class="${s}" data-l="${i}" aria-label="Uovo ${i+1}${s=='chiuso'?', ancora chiuso':''}">${riq(nido+(s=='fatto'?`<g transform="translate(6 2) scale(.9)">${DINO[l.k]()}</g>`:`<g transform="translate(6 6) scale(.9)">${uovo(...(s=='chiuso'?['#e4e6dc','#b9bfb2']:l.c))}</g>`)+nido2)}</button>`}).join('')}
+function nanna(){mostra('nanna');parla('Maia ha sonno. Buonanotte! Le uova ti aspettano.')}
+// ---------- Il livello
+let L=0,fila=[],giro=0,corre=false,errori=0,fatteOra=0,M=null,tGuida=0,mira=1;
+const LATO=120;
+function apri(l){giro++;L=l;fila=[];corre=false;errori=0;mostra('gioco');$('#mani').classList.remove('fermo');campo();disegnaFila();parla(LIV[l].v);aspettaGuida(l<2?1600:14000)}
+function campo(){const m=LIV[L].m,w=Math.max(...m.map(r=>r.length)),h=m.length;let s='',o='';const P=(x,y)=>[x*LATO,y*LATO];
+ for(let y=-2;y<h+2;y++)for(let x=-4;x<w+4;x++)if(cella(L,x,y)==' '&&(x*7+y*13)%3==0)s+=felce(x*LATO+60,y*LATO+104,.72,(x+y)%2?'#2f8f5c':'#1f6b48');
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const c=cella(L,x,y);if(c==' ')continue;const[a,b]=P(x,y);s+=`<rect x="${a+3}" y="${b+9}" width="114" height="112" rx="24" fill="#c99a4e"/><rect x="${a+3}" y="${b+3}" width="114" height="110" rx="24" fill="${(x+y)%2?'#ffe2a0':'#fbd98c'}"/>`;
+  if(c=='~')s+=`<path transform="translate(${a} ${b})" d="M14 62Q12 26 44 28Q62 12 84 28Q112 34 106 64Q108 96 74 94Q54 108 36 92Q12 92 14 62Z" fill="#7a4a2b"/><ellipse cx="${a+48}" cy="${b+52}" rx="17" ry="7" fill="#a3683f"/><circle cx="${a+78}" cy="${b+70}" r="8" fill="#a3683f"/><circle cx="${a+60}" cy="${b+80}" r="4" fill="#a3683f"/>`;
+  if(c=='#')s+=`<g transform="translate(${a} ${b})"><ellipse cx="60" cy="98" rx="46" ry="9" fill="#0002"/><path d="M14 96Q10 56 38 40Q58 12 84 36Q112 56 106 96Q60 106 14 96Z" fill="#8995a3"/><path d="M38 40Q58 12 84 36Q76 52 56 50Q46 60 30 58Z" fill="#b4bfca"/><path d="M66 70l10 10-4 12" stroke="#6b7684" stroke-width="4" fill="none" stroke-linecap="round"/></g>`;
+  if(c=='E')o+=`<g transform="translate(${a+9} ${b+2}) scale(.85)">${nido}<g class="uovo">${uovo(...LIV[L].c)}</g>${nido2}</g>`}
+ const[a,b]=trova(L,'S');mira=trova(L,'E')[0]<a?-1:1;
+ $('#campo').innerHTML=`<svg viewBox="-24 -44 ${w*LATO+48} ${h*LATO+76}" aria-hidden="true">${s}<path d="M${a*LATO+34} ${b*LATO+97}h52" stroke="#d3a754" stroke-width="8" stroke-linecap="round" stroke-dasharray="1 16"/>${o}<g id="maia" class="subito"><g id="mossa"><ellipse cx="60" cy="101" rx="42" ry="7" fill="#0002"/><g id="verso">${DINO.maia()}</g></g></g></svg>`;M=$('#maia');metti(a,b);volta(mira);requestAnimationFrame(()=>requestAnimationFrame(()=>M.classList.remove('subito')))}
+const metti=(x,y)=>{M.style.transform=`translate(${x*LATO}px,${y*LATO-6}px)`},volta=v=>$('#verso').setAttribute('transform',v<0?'translate(120 0) scale(-1 1)':'');
+const anima=(k,ms)=>{const m=$('#mossa');if(!m)return;m.setAttribute('class','');m.getBoundingClientRect();m.setAttribute('class',k);setTimeout(()=>{if(m.getAttribute('class')==k)m.setAttribute('class','')},ms)};
+function disegnaFila(){$('#fila').innerHTML=Array.from({length:MAX},(_,i)=>fila[i]?`<button class="${fila[i]}" data-i="${i}" aria-label="Togli ${NOME[fila[i]]}">${freccia(fila[i])}</button>`:'<i></i>').join('')}
+function aspettaGuida(ms){clearTimeout(tGuida);for(const e of document.querySelectorAll('.guida'))e.classList.remove('guida');const g=giro;tGuida=setTimeout(()=>{if(g!=giro||corre||$('#gioco').hidden)return;guida()},ms)}
+/** Indica il prossimo tocco utile, partendo da quello che il bambino ha già messo. */
+function guida(){const r=segui(L,fila),p=r.guasta==null&&r.arrivo==null?strada(L,r.p):null,e=r.guasta!=null?$('#togli'):r.arrivo!=null?$('#via'):p&&fila.length+p.length<=MAX?document.querySelector(`#mani [data-d="${p[0]}"]`):$('#togli');e.classList.add('guida')}
+function aggiungi(d){if(corre)return;if(fila.length>=MAX){$('#fila').classList.remove('no');void $('#fila').offsetWidth;$('#fila').classList.add('no');SU.togli();return}SU.tocca(fila.length);fila.push(d);disegnaFila();parla(NOME[d],{breve:1});aspettaGuida(L<2?900:errori>1?1200:12000)}
+function togli(i=fila.length-1){if(corre||!fila.length)return;fila.splice(i,1);SU.togli();disegnaFila();aspettaGuida(L<2?900:errori>1?1200:12000)}
+async function via(){if(corre)return;if(!fila.length){parla('Prima metti le frecce!');aspettaGuida(300);return}
+ corre=true;aspettaGuida(1e8);$('#mani').classList.add('fermo');const g=giro,B=$('#fila').children;let[x,y]=trova(L,'S');await attesa(250);
+ for(let i=0;i<fila.length;i++){if(g!=giro)return;const d=fila[i],[a,b]=PASSO[d],c=cella(L,x+a,y+b);if(i)B[i-1].classList.replace('ora','fatta');B[i].classList.add('ora');if(a)volta(a);parla(NOME[d],{breve:1});
+  if('S.E'.includes(c)){x+=a;y+=b;metti(x,y);anima('salta',520);SU.salto();await attesa(780);if(g!=giro)return;if(c=='E'){vinto(g);return}continue}
+  if(c=='~'){metti(x+a,y+b);anima('salta',520);await attesa(480);if(g!=giro)return;SU.fango();schizzi(x+a,y+b);anima('ride',1200);parla('Splash! Che fango!')}
+  else{const m=$('#mossa');m.style.setProperty('--ux',a*34+'px');m.style.setProperty('--uy',b*34+'px');anima('urto',500);await attesa(170);SU.botta();parla(c=='#'?'Bonk! Un sasso!':'Ops! Lì non si passa.')}
+  B[i].classList.remove('ora');B[i].classList.add('guasta');await attesa(1900);if(g!=giro)return;riprova(g,i);return}
+ parla("Maia non è ancora arrivata. Aggiungi una freccia!");anima('ride',1200);await attesa(1900);if(g==giro)riprova(g,-1)}
+function schizzi(x,y){const s=document.createElementNS(NS,'g');s.innerHTML=Array.from({length:9},(_,i)=>`<circle cx="${x*LATO+60}" cy="${y*LATO+70}" r="${6+i%3*3}" fill="#7a4a2b"/>`).join('');M.parentNode.append(s);[...s.children].forEach((c,i)=>c.animate([{transform:'none'},{transform:`translate(${(i-4)*17}px,${-60-(i%3)*22}px)`,offset:.5},{transform:`translate(${(i-4)*26}px,20px)`,opacity:0}],{duration:850,easing:'ease-out',fill:'forwards'}));setTimeout(()=>s.remove(),900)}
+/** Maia torna indietro, le frecce restano: si corregge, non si ricomincia. */
+function riprova(g,i){errori++;metti(...trova(L,'S'));volta(mira);disegnaFila();if(i>=0)$('#fila').children[i].classList.add('guasta');corre=false;$('#mani').classList.remove('fermo');if(i>=0)parla('Riprova! Cambia la freccia che trema.');aspettaGuida(errori>1||L<2?900:9000)}
+async function vinto(g){const l=LIV[L];SU.festa();anima('ride',1200);parla("L'hai trovato!");await attesa(1300);if(g!=giro)return;
+ if(L==R.fatti){R.fatti++;fatteOra++;salva()}mostra('nato');$('#nome').textContent='';$('#nato nav').style.visibility='hidden';const c=$('#cucciolo');c.className='uo';c.innerHTML=riq(uovo(...l.c),'10 10 100 100');parla('Sta per nascere...');SU.crac();await attesa(1500);if(g!=giro)return;SU.crac();await attesa(350);if(g!=giro)return;
+ c.className='na';c.innerHTML=riq(DINO[l.k]()+guscio(l.c[0]),'-4 4 128 104');SU.festa();$('#nome').textContent=l.n.replace('!','').replace(/^Uno? /,'');parla(`${l.n} ${l.f}`);$('#nato nav').style.visibility='';$('#avanti').hidden=false}
+function avanti(){if(fatteOra>=ALLA_NANNA){fatteOra=0;giro++;R.nanna=Date.now()+RIPOSO;salva();nanna();return}if(L+1<LIV.length)apri(L+1);else{casa();parla('Hai trovato tutte le uova! Bravissimo! Tocca un cucciolo per giocare ancora.')}}
+// ---------- Tocchi: rispondono appena il dito si appoggia, con la tastiera vale il clic
+const tocco=(e,f)=>{const el=typeof e=='string'?$(e):e;let t=0;el.addEventListener('pointerdown',v=>{if(v.button)return;const n=performance.now();if(n-t<140)return;t=n;f(v)});el.addEventListener('click',v=>{if(!v.detail)f(v)})};
+const sblocca=()=>{try{AC??=new(window.AudioContext||window.webkitAudioContext)();if(AC.state!='running')AC.resume()}catch(e){}};addEventListener('pointerup',sblocca);addEventListener('keydown',sblocca);
+for(const b of document.querySelectorAll('[data-d]'))tocco(b,()=>aggiungi(b.dataset.d));tocco('#togli',()=>togli());tocco('#via',via);tocco('#fila',e=>{const b=e.target.closest('button');if(b)togli(+b.dataset.i)});
+$('#inizio button').onclick=()=>{sblocca();$('#inizio').remove();parla('Ciao! Io sono Maia. Aiutami a trovare le uova! Tocca quello che si muove.')};
+$('#nidi').onclick=e=>{const b=e.target.closest('button');if(!b)return;const l=+b.dataset.l;if(l>R.fatti){b.classList.remove('no');void b.offsetWidth;b.classList.add('no');SU.togli();parla("Prima trova l'uovo che si muove!");return}apri(l)};
+$('#acasa').onclick=$('#nidi2').onclick=casa;$('#ridi').onclick=$('#ancora').onclick=()=>parla(ultima);$('#avanti').onclick=avanti;
+const COSA={grandi(){giro++;mostra('grandi');pannello()},sveglia(){R.nanna=0;fatteOra=0;salva();casa();parla('Maia si è svegliata!')}};
+for(const b of document.querySelectorAll('[data-tieni]')){let t;const giu=()=>{clearTimeout(t);b.classList.add('tieni');t=setTimeout(()=>{b.classList.remove('tieni');COSA[b.dataset.tieni]()},1500)},su=()=>{clearTimeout(t);b.classList.remove('tieni')};b.addEventListener('pointerdown',giu);for(const k of['pointerup','pointerleave','pointercancel','blur'])b.addEventListener(k,su);b.addEventListener('keydown',e=>{if(!e.repeat&&(e.key=='Enter'||e.key==' '))giu()});b.addEventListener('keyup',su)}
+function pannello(t=''){$('#voce').textContent=R.voce?'Spegni la voce':'Accendi la voce';$('#esito').textContent=t}
+$('#torna').onclick=()=>{$('#inizio')?.remove();casa()};$('#voce').onclick=()=>{R.voce=!R.voce;if(!R.voce)try{SS.cancel()}catch(e){}salva();pannello()};$('#apri').onclick=()=>{R.fatti=LIV.length;salva();pannello('Tutti i livelli sono aperti.')};let sicuro=0;$('#zero').onclick=()=>{if(Date.now()-sicuro>5000){sicuro=Date.now();pannello('Tocca di nuovo per cancellare i cuccioli trovati.');return}R.fatti=0;R.nanna=0;fatteOra=0;salva();pannello('Si riparte dal primo uovo.')};
+addEventListener('contextmenu',e=>e.preventDefault());addEventListener('gesturestart',e=>e.preventDefault());document.addEventListener('visibilitychange',()=>{if(document.hidden)try{SS.cancel()}catch(e){}});
+window.MAIA={LIV,strada,trova,segui,DINO,stato:()=>({L,fila:[...fila],corre,errori,R})};
+casa();
+}
+</script></body></html>

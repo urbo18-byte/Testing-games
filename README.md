@@ -1,6 +1,6 @@
 # Giochi
 
-Diciotto giochi da browser, per telefono e PC (i due Pietra e polvere chiedono mouse e tastiera). Non serve installare nulla.
+Venti giochi da browser, per telefono e PC (i due Pietra e polvere chiedono mouse e tastiera). Non serve installare nulla.
 
 | Cartella | Gioco |
 |---|---|
@@ -21,6 +21,8 @@ Diciotto giochi da browser, per telefono e PC (i due Pietra e polvere chiedono m
 | `reno` | Ritorno al Reno, avventura a 16 bit in quattro livelli |
 | `pompei` | L’ultima notte di Pompei, avventura a 16 bit con dieci finali |
 | `corvo` | Corvo, battaglie navali a 16 bit della prima guerra punica |
+| `seta` | Il segreto della seta, furtivo a 16 bit in cinque livelli |
+| `milione` | Il Milione, viaggio a 16 bit con Marco Polo in nove tappe |
 | `limes` | LIMES CXVII, conquista a dadi da 2 a 6 sullo stesso dispositivo |
 
 Record e partite restano nel browser di chi gioca. Le licenze dei caratteri usati da LIMES sono in `limes/licenze`. Pietra e polvere 3D usa Three.js, licenza MIT.

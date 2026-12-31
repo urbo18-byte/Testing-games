@@ -4,6 +4,7 @@
 <meta name="description" content="Ultima orbita: sparatutto arcade in pixel art. Ferma lo sciame che scende.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oxanium:wght@500;700&display=swap">
 <style>
 :root{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -16,27 +17,35 @@ header span{font-size:14px;color:#9fd8cb}
 header div:last-child{text-align:right}header div:nth-child(2){text-align:center}
 #box{position:relative;aspect-ratio:4/5;border:4px solid #ffcf5c;border-radius:14px;overflow:hidden;background:#04211f;box-shadow:0 0 0 4px #04211f,0 0 0 6px #ff7a59}
 canvas{width:100%;height:100%;display:block;image-rendering:pixelated;touch-action:none;user-select:none;-webkit-user-select:none}
-#ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:16px;background:#04211fb8}
+#ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;padding:16px;background:#04211fb8}
 #ov[hidden]{display:none}
 h1{margin:0;font-size:clamp(34px,9vw,52px);line-height:1;color:#ffcf5c}
-p{margin:0;max-width:30ch}
+p{margin:0;max-width:30ch}#ov{overflow:auto}#ov::before,#ov::after{content:'';margin:auto}#pil[hidden]{display:none}
+@media(max-width:600px),(max-height:620px){#ov{position:fixed;z-index:5;background:#04211fe6}p{max-width:42ch}}
 button{font:inherit;min-height:44px;padding:6px 16px;border-radius:8px;border:2px solid #9fd8cb;background:#04211f;color:#fff3d6;cursor:pointer}
 #go{font-size:22px;font-weight:700;background:#ff7a59;color:#2a0d08;border-color:#ffcf5c;padding:8px 28px}
 button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #say{position:absolute;bottom:1.2%;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:clamp(13px,2.2vw,17px);line-height:1.2;padding:3px 9px;border-radius:7px;background:#fff3d6;color:#2a0d08;pointer-events:none}#say[hidden]{display:none}
 footer{font-size:14px}footer div{display:flex;gap:8px;flex:none}
 @media(orientation:landscape){html.posto-etichetta{--sotto:0px}}
+.pil{display:block;width:min(100%,440px);flex:none;height:auto;padding:9px 14px 10px;border:2px dashed #ffcf5c99;border-radius:10px;background:#04211fd0;color:#fff3d6;text-align:left;font:500 15px/1.36 Oxanium,system-ui,sans-serif;white-space:normal;cursor:pointer}.pil b{display:block;color:#ffcf5c;font-size:14px;margin-bottom:2px}.pil i{display:block;font-style:normal;color:#ffb39f;margin-top:4px}
 </style><link rel="stylesheet" href="../etichetta.css"><script src="../etichetta.js"></script></head><body>
 <div id="gioco" class="centrato">
 <main>
 <header><div><span>Punti</span><b id="sc">0</b></div><div><span>Livello <i id="lv" style="font-style:normal">1</i></span><b id="li" aria-label="Vite">3 vite</b></div><div><span>Record</span><b id="be">0</b></div></header>
 <div id="box"><canvas id="c" width="240" height="300" aria-label="Campo di gioco"></canvas>
 <div id="say" hidden></div>
-<div id="ov"><h1 id="ti">Ultima orbita</h1><p id="tx">Lo sciame scende verso il pianeta. Sei l'ultima navetta rimasta.</p><button id="go">Gioca</button><p id="hp" style="font-size:15px;color:#9fd8cb">Frecce o A/D per muoverti, spazio per sparare. Su telefono trascina il dito: spara da sola. Raccogli le capsule: doppio colpo, scudo, rallentamento.</p></div></div>
+<div id="ov"><h1 id="ti">Ultima orbita</h1><p id="tx">Lo sciame scende verso il pianeta. Sei l'ultima navetta rimasta.</p><button id="go">Gioca</button><button type="button" class="pil" id="pil" title="Un'altra" hidden></button><p id="hp" style="font-size:15px;color:#9fd8cb">Frecce o A/D per muoverti, spazio per sparare. Su telefono trascina il dito: spara da sola. Raccogli le capsule: doppio colpo, scudo, rallentamento.</p></div></div>
 <footer><span id="pw">P pausa, M audio</span><div><button id="pa">Pausa</button><button id="mu">Audio sì</button></div></footer>
 </main>
 </div>
 <script>{
+// ---------- Pillole: una per volta, un tocco mostra la prossima.
+const PIL=[["Nel 1978, in Space Invaders, gli alieni acceleravano man mano che ne restavano meno. Nessuno l'aveva programmato: con meno figure da disegnare il processore andava più svelto. L'autore, Tomohiro Nishikado, decise di tenerlo così.", "Meno siete, più correte. Buon senso."], ["Si racconta che Space Invaders lasciò il Giappone senza monete da 100 yen. Quasi di sicuro è una leggenda: chi ha controllato i numeri della zecca non ne ha trovato traccia.", "Io comunque non do il resto."], ["Vanguard 1 partì il 17 marzo 1958 e tace dal 1964, ma è ancora lassù: è il più vecchio oggetto umano in orbita. Chruščëv lo chiamava il satellite pompelmo.", "Piccolo, tondo, indistruttibile. Siamo parenti."], ["Attorno alla Terra girano circa 130 milioni di frammenti fra un millimetro e un centimetro. I pezzi grandi si seguono da terra, e la Stazione Spaziale si sposta per schivarli.", "E poi sono io che guido male."], ["Space Invaders nacque da un gioco di mattoncini: Nishikado partì da Breakout e ci mise La guerra dei mondi e Guerre stellari.", "Prima i muri, poi i mostri. Carriera normale."], ["Nel 1978 lo scienziato Donald Kessler descrisse un domino orbitale: un urto fa schegge, le schegge fanno altri urti. Oggi si chiama sindrome di Kessler.", "Tranquilli, raccolgo io. A cannonate."]];
+let pn=0;try{pn=+localStorage.pil_gioco||0}catch{}
+const pilIn=()=>{const p=PIL[pn%PIL.length];pn=(pn+1)%PIL.length;try{localStorage.pil_gioco=pn}catch{}return `<b>Archivio di bordo</b>${p[0]}<i>"${p[1]}"</i>`};
+const pil=()=>`<button type="button" class="pil" title="Un'altra">${pilIn()}</button>`;
+document.addEventListener('click',e=>{const b=e.target.closest?.('.pil');if(b){e.stopPropagation();b.innerHTML=pilIn()}},true);
 const $=i=>document.getElementById(i),c=$('c'),x=c.getContext('2d'),W=240,H=300,R=Math.random;
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 // Sprite: metà sinistra, specchiata. 1 corpo, 2 ombra, 3 luce
@@ -97,9 +106,9 @@ function setup(){foes=[];shapes[(level-1)%shapes.length].forEach((r,j)=>[...r].f
  rocks=[];for(let q=0;q<4;q++)for(let j=0;j<8;j++)for(let i=0;i<14;i++){const u=(i-6.5)/7,v=(j-3.5)/4,e=.95+.14*Math.sin(i*2+q*3+j);if(u*u+v*v<e)rocks.push({x:22+q*56+i*2,y:226+j*2,c:(i*7+j*5+q)%9==0?'#5d3a3a':u+v<-.35?'#e3b58f':u+v>.55?'#7d4c46':'#b07a66'})}}
 function start(){score=0;lives=3;level=1;px=W/2;fx={doppio:0,scudo:0,lento:0};setup();play();say('via',true)}
 function play(){st='play';$('ov').hidden=true;$('pa').textContent='Pausa';document.activeElement?.blur();hud()}
-function show(t,m,b,help){$('ti').textContent=t;$('tx').textContent=m;$('go').textContent=b;$('hp').hidden=!help;$('ov').hidden=false}
+function show(t,m,b,help,p){$('pil').hidden=!p;if(p)$('pil').innerHTML=pilIn();$('ti').textContent=t;$('tx').textContent=m;$('go').textContent=b;$('hp').hidden=!help;$('ov').hidden=false}
 function pause(){if(st=='play'){st='pause';show('In pausa','Lo sciame aspetta.','Riprendi',true);$('pa').textContent='Riprendi'}else if(st=='pause'){wake();play()}}
-function over(m){st='over';const rec=score&&score>=best;hud();show('Fine missione',`${m} Hai fatto ${score} punti${rec?', nuovo record!':'.'}`,'Rigioca');beep(300,40,.9,'sawtooth',.07)}
+function over(m){st='over';const rec=score&&score>=best;hud();show('Fine missione',`${m} Hai fatto ${score} punti${rec?', nuovo record!':'.'}`,'Rigioca',false,true);beep(300,40,.9,'sawtooth',.07)}
 function boom(X,Y,q,n=14){for(let i=0;i<n;i++){const a=R()*6.3,s=15+R()*55;parts.push({x:X,y:Y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,t:.25+R()*.4,c:q[i%q.length]})}}
 function chip(X,Y,r){let hit=false;for(const k of rocks)if(Math.abs(k.x+1-X)<2&&Math.abs(k.y+1-Y)<3){hit=true;break}if(hit){rocks=rocks.filter(k=>Math.hypot(k.x+1-X,k.y+1-Y)>r*(.7+R()*.5));boom(X,Y,['#e3b58f','#7d4c46'],5);noise(.06,.05)}return hit}
 function hurt(){if(inv>0)return;if(fx.scudo){fx.scudo=0;inv=1;boom(px,270,['#58c4e0','#fff3d6'],20);beep(700,150,.3);say('parato',true);return}lives--;fx.doppio=0;hud();boom(px,274,['#fff3d6','#ff7a59','#ffcf5c'],34);noise(.5,.2);shake=calm?0:.35;bombs=[];if(lives<=0)over('La navetta è perduta.');else{inv=2.2;px=W/2;drag=null;say(lives==1?'ultima':'ahi',true)}}
@@ -126,7 +135,7 @@ function step(d){
  for(const q of drops){q.y+=48*d;if(Math.abs(q.x-px)<13&&Math.abs(q.y-273)<9){q.dead=1;grab(q.k)}else if(q.y>H+6)q.dead=1}drops=drops.filter(q=>!q.dead);
  shots=shots.filter(s=>!s.dead);bombs=bombs.filter(b=>!b.dead);
  if(ufo){ufo.x+=ufo.d*42*d;if(ufo.x<-12||ufo.x>W+12)ufo=null}else if((ufoT-=d)<0){const q=R()<.5?1:-1;ufo={x:q>0?-10:W+10,y:16,d:q};ufoT=14+R()*12;beep(500,900,.4,'sine',.06)}
- if(!foes.length){if(!wait){wait=1.8;bombs=[];say('ondata',true);score+=50*level;hud();[0,1,2,3].forEach(i=>setTimeout(()=>beep([392,494,587,784][i],[392,494,587,784][i],.16),i*110))}else if((wait-=d)<=0){level++;if(level%3==0&&lives<5)lives++;setup();hud()}}
+ if(!foes.length){if(!wait){wait=1.8;bombs=[];say('ondata',true);score+=50*level;hud();[0,1,2,3].forEach(i=>setTimeout(()=>beep([392,494,587,784][i],[392,494,587,784][i],.16),i*110))}else if((wait-=d)<=0){level++;const v=level%3==0&&lives<5;if(v)lives++;setup();hud();if(level%3==0){st='pause';drag=null;$('pa').textContent='Riprendi';show(`Ondata ${level-1} respinta`,v?'Una vita in più, e un minuto per respirare.':'Un minuto per respirare.','Ondata '+level,false,true)}}}
 }
 function draw(){
  x.setTransform(1,0,0,1,0,0);x.drawImage(bg,0,0);if(shake)x.translate((R()*4|0)-2,(R()*4|0)-2);if(st=='menu'){kinds.forEach((k,j)=>{for(let i=0;i<7;i++)x.drawImage(k.s[(performance.now()/500|0)&(calm?0:1)],54+i*20,24+j*15)});x.drawImage(ship,W/2-6,270);return}
@@ -156,5 +165,6 @@ $('pa').onclick=pause;$('mu').onclick=()=>{sound=!sound;$('mu').textContent=soun
 const hot=window.claude?.hot;hot?.snapshot?.(()=>st=='play'||st=='pause'?{score,lives,level}:{});
 const boot=d=>{if(d?.level){({score,lives,level}=d);px=W/2;setup();st='play';pause()}hud()};
 hot?.ready?hot.ready(boot):boot(hot?.data);
+if(st=='menu'){$('pil').hidden=false;$('pil').innerHTML=pilIn()}
 let last=0;requestAnimationFrame(function loop(t){let d=Math.min(.05,(t-last)/1000||0);last=t;for(;d>0;d-=1/60)step(Math.min(d,1/60));draw();place();power();requestAnimationFrame(loop)});
 /*T*/}</script></body></html>

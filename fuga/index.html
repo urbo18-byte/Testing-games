@@ -4,6 +4,7 @@
 <meta name="description" content="Ultima fuga: moto ed equilibrio con due tasti, dieci piste e lo sciame alle spalle.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oxanium:wght@500;700&display=swap">
 <style>
 :root{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -31,15 +32,22 @@ h1{margin:0;font-size:clamp(34px,8vw,52px);line-height:1;color:#ffcf5c}p{margin:
 i.d{display:inline-block;width:10px;height:10px;transform:rotate(45deg);border:2px solid #ff8fa3;margin-left:7px}i.d.y{background:#ff8fa3}
 .r{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 #hp{font-size:14px;color:#9fd8cb}
+.pil{display:block;width:min(100%,440px);flex:none;height:auto;padding:9px 14px 10px;border:2px dashed #ffcf5c99;border-radius:10px;background:#04211fd0;color:#fff3d6;text-align:left;font:500 15px/1.36 Oxanium,system-ui,sans-serif;white-space:normal;cursor:pointer}.pil b{display:block;color:#ffcf5c;font-size:14px;margin-bottom:2px}.pil i{display:block;font-style:normal;color:#ffb39f;margin-top:4px}
 </style><link rel="stylesheet" href="../etichetta.css"><script src="../etichetta.js"></script></head><body>
 <div id="gioco">
 <canvas id="c" aria-label="Pista"></canvas>
 <div id="top"><div><b id="tm">0.0</b><small id="nm"></small></div><div><button id="re">Riprova</button><button id="pa">Pausa</button><button id="mu">Audio sì</button></div></div>
 <div id="say" hidden></div><div class="pad" id="pl">Indietro</div><div id="pb">Insieme: freno</div><div class="pad" id="pr">Avanti</div>
-<div id="ov"><h1 id="ti">Ultima fuga</h1><p id="tx"></p><div class="r" id="bt"></div><div id="mo"></div><div id="li"></div>
+<div id="ov"><h1 id="ti">Ultima fuga</h1><p id="tx"></p><div class="r" id="bt"></div><button type="button" class="pil" id="pil" title="Un'altra" hidden></button><div id="mo"></div><div id="li"></div>
 <p id="hp">Il gas è automatico. Lato sinistro dello schermo (o freccia sinistra): peso indietro. Lato destro (o freccia destra): peso avanti. Tutti e due insieme (o freccia giù): freno. Non battere la testa. Dalla pista 3 lo sciame ti insegue: frena poco.</p></div>
 </div>
 <script>{
+// ---------- Pillole: una per volta, un tocco mostra la prossima.
+const PIL=[["La prima gara di motocross si corse il 29 marzo 1924 nella brughiera di Camberley, in Inghilterra. La vinse Arthur Sparks. Il nome arrivò dopo, dai francesi: moto più cross-country.", "Cent'anni di fango. E si vedono tutti."], ["Moto a benzina, 1885: telaio di legno, undici chilometri all'ora. La provò Paul Daimler, diciassette anni, e si racconta che il sellino prese fuoco.", "Fuoco sotto la sella: oggi lo chiamano stile."], ["Negli anni Dieci e Venti, in America, si correva in moto su piste di assi di legno inclinate anche oltre 60 gradi, a più di 160 all'ora. Senza freni: per rallentare si spegneva il motore.", "Freni? Ah, quelli."], ["La prima capriola all'indietro in moto si attribuisce di solito a José Yanez, 1991, su una rampa costruita da solo. La prima doppia in gara è di Travis Pastrana, X Games 2006.", "Io ne faccio tre. Una volontaria."], ["Sulla Luna il record è di Eugene Cernan: 18 all'ora con la jeep dell'Apollo 17, nel 1972. Perse un parafango e lo rifece con quattro mappe e nastro adesivo.", "Nastro adesivo: il mio meccanico di fiducia."], ["Lo scorrimento di Super Mario Bros. arriva da un gioco di moto: Nintendo lo aveva messo a punto per Excitebike, 1984.", "Prego, idraulico."], ["Balázs Rózsa fece Elasto Mania nel 2000, seguito del suo Action SuperCross del 1997: una moto, la fisica e tante cadute. Parecchi giochi di equilibrio su due ruote gli devono qualcosa.", "Grazie, Balázs. Ti mando il casco. A pezzi."]];
+let pn=0;try{pn=+localStorage.pil_fuga||0}catch{}
+const pilIn=()=>{const p=PIL[pn%PIL.length];pn=(pn+1)%PIL.length;try{localStorage.pil_fuga=pn}catch{}return `<b>Archivio di bordo</b>${p[0]}<i>"${p[1]}"</i>`};
+const pil=()=>`<button type="button" class="pil" title="Un'altra">${pilIn()}</button>`;
+document.addEventListener('click',e=>{const b=e.target.closest?.('.pil');if(b){e.stopPropagation();b.innerHTML=pilIn()}},true);
 const $=i=>document.getElementById(i),c=$('c'),R=Math.random,PI=Math.PI,hyp=Math.hypot;
 let g=c.getContext('2d');
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -123,7 +131,7 @@ const stars=i=>{const r=rec[i]||{};return[r.t!=null,!!r.g,r.t!=null&&r.t<=par[i]
 const fmt=t=>Math.max(0,t).toFixed(1);
 function reset(){for(const q of T.loops)q.ph=0;for(const q of T.gem)q.got=0;b=newBike(moto);ghost=showGhost?loadGhost(cur):null;trace=[];gr=[0,0];sw=SWARM0;time=0;got=0;parts=[];wait=0;rider=null;cam.x=b.x;cam.y=b.y;st='play';$('ov').hidden=true;document.activeElement?.blur()}
 function begin(i){if(i!=cur)falls=0;cur=i;T=build(tracks[i]);$('nm').textContent=(i+1)+'. '+tracks[i].n;wake();reset();say('via')}
-function panel(t,m,btns,list,help){$('ti').textContent=t;$('tx').textContent=m;$('bt').replaceChildren(...btns.map(([l,f],i)=>{const e=document.createElement('button');e.textContent=l;if(!i)e.className='go';e.onclick=f;return e}));$('li').hidden=$('mo').hidden=!list;if(list)garage();$('hp').hidden=!help;if(list)$('li').innerHTML=tracks.map((q,i)=>`<button data-i="${i}" ${unlocked(i)?'':'disabled'}>${i+1}. ${q.n}<small>${rec[i]?.t!=null?fmt(+rec[i].t)+' s':unlocked(i)?'Da correre':'Chiusa'}<span>${stars(i).map(y=>`<i class="d ${y?'y':''}"></i>`).join('')}</span></small></button>`).join('');$('ov').hidden=false;$('ov').scrollTop=0;$('say').hidden=true;held.clear();for(const k in keys)keys[k]=false}
+function panel(t,m,btns,list,help){{const p=st!='pause';$('pil').hidden=!p;if(p)$('pil').innerHTML=pilIn()}$('ti').textContent=t;$('tx').textContent=m;$('bt').replaceChildren(...btns.map(([l,f],i)=>{const e=document.createElement('button');e.textContent=l;if(!i)e.className='go';e.onclick=f;return e}));$('li').hidden=$('mo').hidden=!list;if(list)garage();$('hp').hidden=!help;if(list)$('li').innerHTML=tracks.map((q,i)=>`<button data-i="${i}" ${unlocked(i)?'':'disabled'}>${i+1}. ${q.n}<small>${rec[i]?.t!=null?fmt(+rec[i].t)+' s':unlocked(i)?'Da correre':'Chiusa'}<span>${stars(i).map(y=>`<i class="d ${y?'y':''}"></i>`).join('')}</span></small></button>`).join('');$('ov').hidden=false;$('ov').scrollTop=0;$('say').hidden=true;held.clear();for(const k in keys)keys[k]=false}
 function garage(){if(!owned(moto))moto=0;const n=total();$('mo').innerHTML=bikes.map((q,i)=>`<button data-i="${i}" aria-pressed="${i==moto}" ${owned(i)?'':'disabled'}><canvas width="144" height="112"></canvas><b>${q.n}</b><small>${owned(i)?q.d:`${n} di ${q.need} cristalli`}</small></button>`).join('')+`<button id="gh" aria-pressed="${showGhost}">Fantasma ${showGhost?'sì':'no'}</button>`;
  $('mo').querySelectorAll('canvas').forEach((k,i)=>{const o=g;g=k.getContext('2d');g.setTransform(56,0,0,-56,70,58);if(!owned(i))g.globalAlpha=.35;bike({...newBike(i),x:0,y:0},[0,0],false);g=o})}
 $('mo').onclick=e=>{const q=e.target.closest('button');if(!q)return;if(q.id=='gh'){showGhost=!showGhost;try{localStorage.fuga_fantasma=showGhost?'si':'no'}catch{}}else{moto=+q.dataset.i;try{localStorage.fuga_moto=moto}catch{}}garage()};

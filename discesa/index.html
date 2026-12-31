@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@700&text=0123456789%2F%2B%25&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oxanium:wght@500;700&display=swap">
 <style>
 :root{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -41,6 +42,7 @@ footer{display:flex;justify-content:space-between;align-items:center;font-size:1
  @media(orientation:portrait){#ov{position:fixed;z-index:5;background:#04211fe0;font-size:16px;gap:14px}#ov small{font-size:15px}main{width:100vw;height:calc(100dvh - var(--sotto));padding:8px 12px 10px;grid-template-rows:auto auto minmax(0,1fr);place-self:start}#pad,footer{grid-area:3/1}footer{align-self:start;justify-self:start;z-index:3}footer button{padding:6px 10px}}
  @media(orientation:landscape){main{position:fixed;inset:0;width:auto;display:block}#box{position:absolute;inset:0;border:0;border-radius:0;box-shadow:none;aspect-ratio:auto!important}#mm{width:auto;height:27%}#hud{position:absolute;top:6px;left:50%;transform:translateX(-50%);gap:16px;padding:3px 12px;border-radius:8px;background:#04211fa8}body.m #hud{display:none}#hud b{font-size:18px}#say{top:62px}footer{position:absolute;left:10px;top:8px;z-index:3}footer button{padding:6px 10px;background:#04211fa8}
   #pad{position:absolute;inset:0;z-index:2}#stick{left:36px;bottom:26px}#look{left:auto;right:44px;bottom:36px}#we{right:10px;top:calc(27% + 18px)}#us{right:156px;top:auto;bottom:64px}#fi{right:22px;bottom:22px}}}
+.pil{display:block;width:min(100%,440px);flex:none;height:auto;padding:9px 14px 10px;border:2px dashed #ffcf5c99;border-radius:10px;background:#04211fd0;color:#fff3d6;text-align:left;font:500 15px/1.36 Oxanium,system-ui,sans-serif;white-space:normal;cursor:pointer}.pil b{display:block;color:#ffcf5c;font-size:14px;margin-bottom:2px}.pil i{display:block;font-style:normal;color:#ffb39f;margin-top:4px}
 </style><link rel="stylesheet" href="../etichetta.css"><script src="../etichetta.js"></script></head><body class="m">
 <div id="gioco" class="centrato">
 <main>
@@ -48,13 +50,19 @@ footer{display:flex;justify-content:space-between;align-items:center;font-size:1
 <div id="say" hidden></div><div id="hint" hidden></div>
 <div id="ov"><h1 id="ti">Ultima discesa</h1><p id="tx">La navetta è precipitata sul pianeta corallo. Lo sciame esce da una vecchia miniera. Qualcuno deve scendere a chiudere il rubinetto.</p>
 <div class="r"><button id="go">Nuova partita</button><button id="co" hidden>Continua</button><select id="di" aria-label="Difficoltà"><option value=".6">Facile</option><option value="1" selected>Normale</option><option value="1.5">Dura</option></select><select id="se" aria-label="Velocità del mouse"><option value=".6">Mouse lento</option><option value="1" selected>Mouse medio</option><option value="1.7">Mouse veloce</option></select><select id="au" aria-label="Fuoco" hidden><option value="1" selected>Fuoco automatico</option><option value="0">Fuoco manuale</option></select></div>
-<small id="hp">WASD per muoverti, mouse o frecce per girarti, clic o spazio per sparare, E per usare, 1-3 per le armi. Le porte si aprono da sole. I muri crepati nascondono qualcosa.</small></div></div>
+<button type="button" class="pil" id="pil" title="Un'altra" hidden></button><small id="hp">WASD per muoverti, mouse o frecce per girarti, clic o spazio per sparare, E per usare, 1-3 per le armi. Le porte si aprono da sole. I muri crepati nascondono qualcosa.</small></div></div>
 <div id="hud"><div><span>Vita</span><b id="hh">100</b></div><div><span>Corazza</span><b id="ha">0</b></div><div><span id="hw">Sparachiodi</span><b id="hm">40</b></div><div><span>Chiavi</span><b id="hk">–</b></div><div><span>Nemici</span><b id="he">0</b></div></div>
 <div id="pad"><div id="stick"><div id="nub">Muovi</div></div><div id="look">Mira</div><button id="we">Arma</button><button id="us" hidden>Usa</button><button id="fi">Fuoco</button></div>
 <footer><span>P pausa, M audio, N mappa</span><div class="r"><button id="pa">Pausa</button><button id="mu">Audio sì</button></div></footer>
 </main>
 </div>
 <script>{
+// ---------- Pillole: una per volta, un tocco mostra la prossima.
+const PIL=[["Il nome di Doom viene da un film. Nel Colore dei soldi chiedono a Tom Cruise che cosa tenga nella custodia della stecca, e lui: \"Doom\", la rovina. Il titolo provvisorio era \"verde e incavolato\".", "Nella mia custodia ci sono chiodi. Tanti."], ["Il primo sparatutto in soggettiva è considerato Maze, 1973: lo iniziarono tre studenti delle superiori in uno stage alla NASA. Il labirinto era fatto di linee, gli avversari erano grandi occhi.", "Se mi fissa, sparo. Regola vecchia."], ["In Sudafrica la miniera d'oro di Mponeng scende quasi quattro chilometri. La roccia passa i 60 gradi, e per poterci lavorare si pompa giù poltiglia di ghiaccio.", "Buio, ghiaccio, compagnia pessima. Conosco il locale."], ["Il buco più profondo del mondo è in Russia: 12.262 metri, largo 23 centimetri. In fondo si aspettavano 100 gradi e ne trovarono 180. Oggi lo chiude un tappo di metallo arrugginito.", "Certi tappi hanno le loro ragioni."], ["Nelle miniere britanniche i canarini avvisavano del gas fino al 1986. Esisteva anche una gabbietta con la bombola d'ossigeno, per rianimarli dopo l'allarme.", "Un collega con le ali e l'assistenza medica. Invidia."], ["Una delle prime avventure per computer, a metà anni Settanta, descrive una grotta vera: l'autore, Will Crowther, esplorava la Mammoth Cave, in Kentucky, e ne mise un pezzo nel gioco.", "Io la mappa l'ho persa al primo piano."], ["Qualcuno ha fatto girare Doom dentro un test di gravidanza, cambiandogli però schermo e processore. Gira anche su un trattore e su un tosaerba robot.", "Congratulazioni, è un demone."]];
+let pn=0;try{pn=+localStorage.pil_discesa||0}catch{}
+const pilIn=()=>{const p=PIL[pn%PIL.length];pn=(pn+1)%PIL.length;try{localStorage.pil_discesa=pn}catch{}return `<b>Archivio di bordo</b>${p[0]}<i>"${p[1]}"</i>`};
+const pil=()=>`<button type="button" class="pil" title="Un'altra">${pilIn()}</button>`;
+document.addEventListener('click',e=>{const b=e.target.closest?.('.pil');if(b){e.stopPropagation();b.innerHTML=pilIn()}},true);
 const $=i=>document.getElementById(i),c=$('c'),x=c.getContext('2d'),N=28,R=Math.random,PI=Math.PI;
 let W=320,H=200,F=242;const tc=matchMedia('(pointer:coarse)').matches;
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -168,7 +176,7 @@ function save(){cp={hp:Math.max(60,me.hp),ar:me.ar,am:{...me.am},own:[...me.own]
 function hud(){$('hh').textContent=Math.ceil(me.hp);$('ha').textContent=Math.ceil(me.ar);$('hw').textContent=guns[me.w].n;$('hm').textContent=me.am[guns[me.w].a]|0;$('he').textContent=stats.n-stats.k;const k=(me.keys.r?'<i style="background:#ff8a3c" title="Rame"></i>':'')+(me.keys.t?'<i style="background:#38e0d0" title="Turchese"></i>':'')||'–';if($('hk').innerHTML!=k)$('hk').innerHTML=k}
 function lock(){if(matchMedia('(pointer:fine)').matches)try{c.requestPointerLock()?.catch?.(()=>{})}catch{}}
 function play(){st='play';$('ov').hidden=true;document.body.classList.remove('m');$('pa').textContent='Pausa';document.activeElement?.blur()}
-function menu(s,t,m,go,co,help){st=s;$('ti').textContent=t;$('tx').textContent=m;$('go').textContent=go;$('co').hidden=!co;$('co').textContent=co||'';$('hp').hidden=!help;$('ov').hidden=false;$('say').hidden=$('hint').hidden=true;document.body.classList.add('m');for(const k in keys)keys[k]=false;letgo();if(document.pointerLockElement)document.exitPointerLock()}
+function menu(s,t,m,go,co,help){st=s;{const p=s!='pause';$('pil').hidden=!p;if(p)$('pil').innerHTML=pilIn()}$('ti').textContent=t;$('tx').textContent=m;$('go').textContent=go;$('co').hidden=!co;$('co').textContent=co||'';$('hp').hidden=!help;$('ov').hidden=false;$('say').hidden=$('hint').hidden=true;document.body.classList.add('m');for(const k in keys)keys[k]=false;letgo();if(document.pointerLockElement)document.exitPointerLock()}
 function pause(){if(st=='play'){menu('pause','In pausa',`Livello ${lvl+1}: ${levels[lvl].name}`,'Riprendi','Ricomincia il livello',true);$('pa').textContent='Riprendi'}else if(st=='pause'){wake();play();lock()}}
 function clock(){return(time/60|0)+':'+String(time%60|0).padStart(2,'0')}
 function done(){beep(330,990,.5,'square',.05);const s=`Nemici ${stats.k} su ${stats.n}, segreti ${stats.s} su ${stats.ns}, tempo ${clock()}.`;
@@ -308,5 +316,6 @@ $('se').onchange=()=>{sens=+$('se').value;store.set('sens',$('se').value)};$('di
 if(tc)$('hp').textContent='Pollice sinistro per muoverti, destro per mirare: vale tutto lo schermo. Con il fuoco automatico spara da solo quando il mirino è rosso, un tocco rapido a destra spara un colpo. I muri crepati nascondono qualcosa.';
 // Il progresso riparte dall'inizio dell'ultimo livello raggiunto
 cp=fresh();load(0);me.x=9.5;me.y=9.5;me.a=0;{const s=store.get('cp');if(s?.cp&&levels[s.lvl]){$('co').hidden=false;$('co').textContent='Continua dal livello '+(s.lvl+1)}}
+$('pil').hidden=false;$('pil').innerHTML=pilIn();
 let last=0;requestAnimationFrame(function loop(t){let d=Math.min(.05,(t-last)/1000||0);last=t;for(;d>1e-4;d-=1/60)step(Math.min(d,1/60));if(st=='menu'&&!calm)me.a+=.0015;draw();requestAnimationFrame(loop)});
 /*T*/}</script></body></html>

@@ -166,6 +166,10 @@ tr.tu td { background: var(--velo); font-weight: 700; }
 @media (min-width: 900px) { #consiglio { bottom: 200px; font-size: 18px; } #mappa { width: 84px; height: 200px; } #h-posto { font-size: 82px; } #hud .giro { top: 92px; font-size: 20px; } .strumento, .strumento svg { width: 170px; } }
 @media (max-width: 340px) { .bt { padding: 8px 12px; } #h-posto { font-size: 50px; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+.lettera { background: #f8ecd6; border-radius: 6px; padding: 10px 14px; font-style: italic; transform: rotate(-0.4deg); } .lettera b { display: block; font-style: normal; font-size: 14px; color: var(--quieto); }
+.battuta { font-style: italic; border-left: 4px solid var(--faz); padding-left: 12px; } .bianchi .battuta { border-left-color: var(--ink); }
+#detto.voce { font-size: clamp(17px, 4.4vw, 24px); font-family: Rosario, sans-serif; font-weight: 700; }
 </style>
 <link rel="stylesheet" href="../etichetta.css"><script src="../etichetta.js"></script>
 </head>
@@ -308,7 +312,7 @@ const Motore = (() => {
       c.scatto = Math.max(0, c.scatto - dt);
       let sc = 0; for (const q of G.carri) if (q !== c && q.stato === 'corre') { const dx = q.x - c.x, dy = q.y - c.y, av = -dx * Math.sin(c.t) + dy * Math.cos(c.t), la = dx * Math.cos(c.t) + dy * Math.sin(c.t); if (av > 4 && av < 17 && Math.abs(la) < 1.9 && Math.cos(q.t - c.t) > 0.9) sc = 1; }
       c.scia = lim(c.scia + (sc ? dt * 1.1 : -dt * 0.9), 0, 1);
-      let k = 1; if (c.ai && G.tu && G.elastico && !c.fine && !G.tu.fine) { const gap = c.tot - G.tu.tot; k = 1 - lim(gap / 60, -1, 1) * (gap > 0 ? 0.075 : 0.035) * G.elastico; }
+      let k = 1; if (c.ai && G.tu && G.elastico && !c.fine && !G.tu.fine) { const gap = c.tot - G.tu.tot; k = 1 - lim(gap / 60, -1, 1) * (gap > 0 ? 0.075 : 0.045) * G.elastico; }
       if (c.fine) k *= 0.72;
       const vt = d.vel * k * (c.ai ? mix(0.92, 1.0, c.ai.bravo) : 1) * (1 - 0.28 * Math.abs(st)) * (1 + 0.075 * c.scia + (c.scatto > 0 ? 0.22 : 0));
       if (fr > 0.15) c.v = Math.max(Math.min(c.v, 5.5), c.v - 11.5 * fr * dt); else if (c.v < vt) c.v = Math.min(vt, c.v + d.acc * (c.scatto > 0 ? 2.4 : 1) * lim((vt - c.v) / 3.5, 0.12, 1) * dt); else c.v = Math.max(vt, c.v - 3.2 * dt);
@@ -488,15 +492,19 @@ const Scena = (() => {
   const { nuova, griglia, tubo, tornio, blocco, palla, statua, delfino, rgb, MAT, V, K } = Modelli, PI = Math.PI, TAU = PI * 2, mix = Modelli.mix, lim = (v, a, b) => Math.max(a, Math.min(b, v));
   const FAZ = ['#fbf6ea', '#d2352b', '#2277c4', '#2f9147'].map(rgb), FAZH = ['#fbf6ea', '#d2352b', '#2277c4', '#2f9147'];
   const MANTI = [['#8a4b2c', '#2e1d22'], ['#5b3324', '#221820'], ['#b9763f', '#6b3a22'], ['#e9dfd0', '#a89a92'], ['#3b2b30', '#1c151c'], ['#c99a62', '#f3e6cf'], ['#93887f', '#4a4148'], ['#a35a30', '#3a2024']].map((q) => q.map(rgb)), PELLI = ['#e0a97f', '#c98b5e', '#9a623f', '#d79a72'].map(rgb);
-  const LUCE = `const vec3 INK=vec3(.17,.09,.16);uniform vec3 uSole,uNebbia,uCam;uniform float uTempo;
+  const LUCE = `const vec3 INK=vec3(.17,.09,.16);uniform vec3 uSole,uNebbia,uCam;uniform float uTempo;uniform vec4 uPis,uOm;uniform int uTipo;
+float dS(vec2 p){return length(p-vec2(0.,clamp(p.y,-999.,uPis.x)));}
+// ombra delle gradinate: si cammina verso il sole e si guarda se in mezzo c'è il muro o il portico
+float ombrato(vec3 P){vec2 p=vec2(P.x,-P.z);if(dS(p)>uPis.y+.02)return 0.;vec2 u=normalize(vec2(uSole.x,-uSole.z));float k=length(uSole.xz)/uSole.y;float a=dS(p+u*max(0.,uOm.x-P.y)*k),b=dS(p+u*max(0.,uOm.y-P.y)*k);return max(smoothstep(uPis.y-.05,uPis.y+.2,a),smoothstep(uPis.y+uOm.z-.05,uPis.y+uOm.z+.25,b));}
 vec3 tono(vec3 c,vec3 N,vec3 p,float mt){vec3 v=normalize(uCam-p);if(dot(N,v)<0.)N=-N;float d=dot(N,uSole);vec3 o=c*vec3(.66,.58,.72);vec3 r=mix(o,c,smoothstep(-.03,.06,d));r=mix(r,min(c*1.13+.03,vec3(1.)),smoothstep(.72,.78,d)*.8);
 if(mt>4.5&&mt<5.5){float h=dot(N,normalize(uSole+v));r=mix(r,vec3(1.,.96,.72),smoothstep(.86,.89,h));r=mix(r,c*vec3(.72,.5,.42),smoothstep(-.1,-.35,N.y)*.8);}
+if(uTipo>0){float w=1.-abs(dot(N,v));r=mix(r,min(c*1.25+vec3(.22,.16,.05),vec3(1.)),smoothstep(.62,.7,w)*smoothstep(.05,.25,d)*.75);r=mix(r,o*vec3(.94,.9,1.02),ombrato(p)*.85);}else r=mix(r,o,ombrato(p)*step(uPis.x-uPis.x,1.)*.8*step(p.y,20.));
 return r;}
 vec3 nebbia(vec3 c,vec3 p){float d=distance(p,uCam);return mix(c,uNebbia,smoothstep(45.,230.,d)*.62);}`;
   const VS = `#version 300 es
 precision highp float;layout(location=0)in vec3 aP;layout(location=1)in vec3 aN;layout(location=2)in vec3 aO;layout(location=3)in vec4 aC;layout(location=4)in float aB;
 layout(location=5)in vec4 i0;layout(location=6)in vec4 i1;layout(location=7)in vec4 i2;layout(location=8)in vec4 i3;layout(location=9)in vec4 i4;layout(location=10)in vec4 i5;
-uniform mat4 uVP;uniform vec3 uCam;uniform vec3 uSole;uniform int uTipo,uModo;uniform float uBordo;out vec3 vC,vN,vP;flat out float vM;
+uniform mat4 uVP;uniform vec3 uCam;uniform vec3 uSole;uniform int uTipo,uModo;uniform float uBordo,uTempo;out vec3 vC,vN,vP;flat out float vM;
 void rx(inout vec3 p,inout vec3 n,vec3 c,float a){float s=sin(a),k=cos(a);p-=c;p=vec3(p.x,p.y*k-p.z*s,p.y*s+p.z*k)+c;n=vec3(n.x,n.y*k-n.z*s,n.y*s+n.z*k);}
 void rz(inout vec3 p,inout vec3 n,vec3 c,float a){float s=sin(a),k=cos(a);p-=c;p=vec3(p.x*k-p.y*s,p.x*s+p.y*k,p.z)+c;n=vec3(n.x*k-n.y*s,n.x*s+n.y*k,n.z);}
 void ry(inout vec3 p,inout vec3 n,float a){float s=sin(a),k=cos(a);p=vec3(p.x*k+p.z*s,p.y,-p.x*s+p.z*k);n=vec3(n.x*k+n.z*s,n.y,-n.x*s+n.z*k);}
@@ -511,6 +519,7 @@ else if(uTipo==2){ // auriga: i2.x redine sinistra, i2.y redine destra, i2.z esu
  float l=i2.x,r=i2.y,fr=min(l,r);if(b>1.5&&b<2.5){if(i2.z>.5)rx(p,n,vec3(0.,1.6,.17),-2.2+sin(uBordo*0.+F)*.2);else p+=vec3(.06,.05,.3)*l;}if(b>2.5&&b<3.5)p+=vec3(-.06,.05,.3)*r;
  if(b>.5){vec3 c=vec3(0.,1.08,.18);rx(p,n,c,-.24+fr*.42+sin(F)*.03*A);rz(p,n,c,(l-r)*.2);}if(b>3.5)rz(p,n,vec3(0.,1.75,.17),(r-l)*.18);}
 else if(uTipo==3){rx(p,n,vec3(0.),F);}
+else if(b>8.5){float w=sin(uTempo*4.3+p.x*1.9+p.z*1.9+p.y*1.4);p+=vec3(.11,.05,.11)*w;n=normalize(n+vec3(.5,0.,.5)*cos(uTempo*4.3+p.x*1.9+p.z*1.9+p.y*1.4));}
 rx(p,n,vec3(0.),i1.y);rz(p,n,vec3(0.),i1.x);ry(p,n,i0.w);p*=i5.w;p+=i0.xyz;
 vC=aC.w<.5?aC.rgb:aC.w<1.5?i3.rgb:aC.w<2.5?vec3(i3.w,i4.xy):aC.w<3.5?vec3(i4.zw,i5.x):aC.w>5.5?vec3(i5.yz,i2.w):aC.rgb;vM=aC.w;vN=n;vP=p;
 if(uModo==2){float h=max(p.y,0.);p=vec3(p.x-uSole.x/uSole.y*h,.03,p.z-uSole.z/uSole.y*h);}
@@ -530,15 +539,17 @@ float g=R(vec2(d*.23+.1,lungo*.006));float g2=R(vec2(d*.61,lungo*.011+.4));float
 c=mix(c,mix(uA,vec3(1.),.25),smoothstep(.66,.69,R(p*.21+m))*.5*vis);
 float bordo=min(d-r,r+L-d);c=mix(c,uD,smoothstep(.9,0.,bordo)*.35*step(-S,p.y));
 float a=abs(p.y-uLinea);if(p.x>r&&p.x<r+L){float w=.34+R(vec2(p.x*.09,.2))*.2;c=mix(c,vec3(.99,.97,.92),(1.-smoothstep(w,w+max(px,.04),a))*step(.36,R(p*.33)+.1));}
+float gr=R(p*1.7),vz=1.-smoothstep(.02,.12,px);c+=(gr-.5)*.16*vz;c=mix(c,vec3(1.,.97,.86),step(.74,R(p*2.9+.3))*.35*vz);
+c=mix(c,c*vec3(.68,.57,.74),ombrato(vP)*.9);
 o=vec4(nebbia(c,vP),1.);}`;
   const VF = `#version 300 es
 precision highp float;layout(location=0)in vec3 aP;layout(location=1)in vec4 aU;uniform mat4 uVP;uniform float uTempo,uEcc;out vec2 vU;out vec3 vP;out float vO;void main(){vec3 p=aP;float h=aU.z;float s=max(0.,sin(uTempo*(5.+h*4.)+h*40.));p.y+=s*(.05+.3*uEcc)*step(h,.25+uEcc);vU=aU.xy;vP=p;vO=aU.w;gl_Position=uVP*vec4(p,1.);}`;
   const FF = `#version 300 es
-precision highp float;precision highp int;${LUCE}in vec2 vU;in vec3 vP;in float vO;uniform sampler2D uTex;out vec4 o;void main(){vec4 t=texture(uTex,vU);if(t.a<.42)discard;o=vec4(nebbia(t.rgb/max(t.a,.001)*vO,vP),1.);}`;
+precision highp float;precision highp int;${LUCE}in vec2 vU;in vec3 vP;in float vO;uniform sampler2D uTex;out vec4 o;void main(){vec4 t=texture(uTex,vU);if(t.a<.42)discard;vec3 c=t.rgb/max(t.a,.001)*vO;vec2 q=vec2(vP.x,-vP.z);vec2 n=-normalize(q-vec2(0.,clamp(q.y,-999.,uPis.x)));float l=dot(n,normalize(vec2(uSole.x,-uSole.z)));c=mix(c*vec3(.7,.62,.8),min(c*vec3(1.1,1.05,.96)+.015,vec3(1.)),smoothstep(-.35,.45,l));o=vec4(nebbia(c,vP),1.);}`;
   const VC = `#version 300 es
 precision highp float;out vec2 vQ;void main(){vec2 p=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));vQ=p*2.-1.;gl_Position=vec4(vQ,.99999,1.);}`;
   const FC = `#version 300 es
-precision highp float;in vec2 vQ;uniform mat4 uInv;uniform sampler2D uTex;uniform vec3 uAlto;uniform vec3 uCam;out vec4 o;void main(){vec4 a=uInv*vec4(vQ,1.,1.);vec3 d=normalize(a.xyz/a.w-uCam);float az=atan(-d.x,-d.z)/6.2831853;float el=degrees(asin(d.y));vec2 u=vec2(-az,1.-(el+5.)/45.);vec3 c=textureLod(uTex,vec2(u.x,clamp(u.y,.003,.997)),0.).rgb;o=vec4(mix(c,uAlto,smoothstep(30.,39.,el)),1.);}`;
+precision highp float;in vec2 vQ;uniform mat4 uInv;uniform sampler2D uTex;uniform vec3 uAlto;uniform vec3 uCam,uSole;out vec4 o;void main(){vec4 a=uInv*vec4(vQ,1.,1.);vec3 d=normalize(a.xyz/a.w-uCam);float az=atan(-d.x,-d.z)/6.2831853;float el=degrees(asin(d.y));vec2 u=vec2(-az,1.-(el+5.)/45.);vec3 c=textureLod(uTex,vec2(u.x,clamp(u.y,.003,.997)),0.).rgb;c=mix(c,uAlto,smoothstep(30.,39.,el));float sd=max(0.,dot(d,uSole));c=mix(c,vec3(1.,.97,.86),clamp(pow(sd,9.)*.26+pow(sd,60.)*.4+smoothstep(.9975,.9982,sd),0.,1.));o=vec4(c,1.);}`;
   const VP = `#version 300 es
 precision highp float;layout(location=0)in vec4 aA;layout(location=1)in vec4 aB;uniform mat4 uVP;uniform vec3 uDx,uSu;out vec2 vQ;out vec4 vC;void main(){vec2 q=vec2(float(gl_VertexID&1),float(gl_VertexID>>1))*2.-1.;vQ=q;vC=aB;gl_Position=uVP*vec4(aA.xyz+(uDx*q.x+uSu*q.y)*aA.w,1.);}`;
   const FP = `#version 300 es
@@ -566,7 +577,7 @@ precision highp float;in vec3 vC;out vec4 o;void main(){o=vec4(vC,1.);}`;
     const [dF, hF] = gr(nf); fascia(dF, hF, dF, hF + 1.0, muro); fascia(dF, hF + 1.0, dF + 0.4, hF + 1.0, marmo);
     if (L.portico) { fascia(dF + 1.8, hF, dF + 1.8, hF + 3.4, [rgb('#c98a6b'), 0]); fascia(dF - 0.25, hF + 3.3, dF - 0.25, hF + 3.9, marmo); fascia(dF - 0.25, hF + 3.3, dF + 1.9, hF + 3.3, scuro); fascia(dF - 0.5, hF + 3.9, dF + 2.4, hF + 4.7, [rgb('#c4603f'), 0]); const C2 = contorno(P, 4.2); for (const q of C2) { const p = su(q, dF + 0.1, hF + 0.9); tornio(m, [[0.2, 0], [0.17, 0.1], [0.14, 2.2], [0.2, 2.35], [0.22, 2.42]], marmo, { x: p[0], y: p[1], z: p[2], lati: 7 }); } }
     // stendardi delle quattro fazioni sul bordo alto
-    const C3 = contorno(P, 13); C3.forEach((q, i) => { const p = su(q, dF + 0.2, hF + (L.portico ? 4.4 : 0.8)), f = [FAZ[i % 4], 0]; tornio(m, [[0.05, 0], [0.04, 3.2], [0.01, 3.3]], scuro, { x: p[0], y: p[1], z: p[2], lati: 5 }); griglia(m, 5, 2, (a, b) => [p[0] + a * 0.42 * (q.ny ? -q.ny : 0.35), p[1] + 3.1 - b * 1.05 - Math.sin(a * 0.9) * 0.14, p[2] - a * 0.42 * (q.nx || 0.2)], () => f, { giro: false }); });
+    const C3 = contorno(P, 13); C3.forEach((q, i) => { const p = su(q, dF + 0.2, hF + (L.portico ? 4.4 : 0.8)), f = [FAZ[i % 4], 0]; tornio(m, [[0.05, 0], [0.04, 3.2], [0.01, 3.3]], scuro, { x: p[0], y: p[1], z: p[2], lati: 5 }); griglia(m, 5, 2, (a, b) => [p[0] + a * 0.42 * (q.ny ? -q.ny : 0.35), p[1] + 3.1 - b * 1.05 - Math.sin(a * 0.9) * 0.14, p[2] - a * 0.42 * (q.nx || 0.2)], () => f, { giro: false, osso: 9 }); });
     // cancelli: dodici arcate fra due torri
     const y0 = -(-P.S - P.D), zc = y0 + 0.4, W = P.R, n = 12, w = 2 * W / n; for (let i = 0; i <= n; i++) { const x = -W + i * w; blocco(m, x - 0.42, x + 0.42, 0, 4.6, zc - 0.5, zc + 1.6, marmo); if (i > 0 && i < n) { tornio(m, [[0.17, 0], [0.13, 1.5], [0.2, 1.6]], pietra, { x, y: 0.3, z: zc - 0.66, lati: 7 }); palla(m, x, 2.05, zc - 0.66, 0.2, 0.24, 0.2, pietra, { lati: 7 }); } }
     for (let i = 0; i < n; i++) { const x = -W + (i + 0.5) * w, r = w / 2 - 0.42; griglia(m, 2, 11, (a, j) => { const t = j / 10 * PI; return a ? [x - Math.cos(t) * (r + 0.42), Math.max(3.05 + Math.sin(t) * r, j === 0 || j === 10 ? 3.05 : 5.1), zc - 0.5] : [x - Math.cos(t) * r, 3.05 + Math.sin(t) * r, zc - 0.5]; }, () => marmo, { giro: false }); griglia(m, 2, 11, (a, j) => { const t = j / 10 * PI; return [x - Math.cos(t) * r, 3.05 + Math.sin(t) * r, zc - 0.5 + a * 2]; }, () => pietra, { giro: false }); blocco(m, x - w / 2, x + w / 2, 0, 5.2, zc + 1.55, zc + 1.8, scuro); }
@@ -688,7 +699,7 @@ precision highp float;in vec3 vC;out vec4 o;void main(){o=vec4(vC,1.);}`;
       const giri = Math.max(0, Math.min(7, o.giri ?? 0)); for (const q of info.conta) { if (q.k === 'uova') { if (q.i >= giri) metti(fUovo, q.x, q.y, q.z, 0); } else metti(fDel, q.x, q.y + (q.i < giri ? 0.42 : 0), q.z, 0, { roll: q.i < giri ? PI : 0 }); }
       for (const f of [fCav, fCavL, fCar, fRuo, fAur, fUovo, fDel]) carica(f);
       const sole = (() => { const a = L.sole, l = Math.hypot(...a); return a.map((x) => x / l); })(), neb = rgb(L.foschia);
-      const uso = (p) => { gl.useProgram(p.p); const u = p.u; if (u.uVP) gl.uniformMatrix4fv(u.uVP, false, vp); if (u.uCam) gl.uniform3fv(u.uCam, e); if (u.uSole) gl.uniform3fv(u.uSole, sole); if (u.uNebbia) gl.uniform3fv(u.uNebbia, neb); if (u.uTempo) gl.uniform1f(u.uTempo, tempo % 1000); return u; }, tx = (t, u) => { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i(u, 0); };
+      const uso = (p) => { gl.useProgram(p.p); const u = p.u; if (u.uVP) gl.uniformMatrix4fv(u.uVP, false, vp); if (u.uCam) gl.uniform3fv(u.uCam, e); if (u.uSole) gl.uniform3fv(u.uSole, sole); if (u.uNebbia) gl.uniform3fv(u.uNebbia, neb); if (u.uPis) gl.uniform4f(u.uPis, P.S, P.R, 0, 0); if (u.uOm) gl.uniform4f(u.uOm, 1.9, info.hF + (L.portico ? 4.7 : 1), info.dF - P.R, 0); if (u.uTipo) gl.uniform1i(u.uTipo, 0); if (u.uTempo) gl.uniform1f(u.uTempo, tempo % 1000); return u; }, tx = (t, u) => { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i(u, 0); };
       gl.disable(gl.BLEND); gl.disable(gl.STENCIL_TEST); gl.depthMask(true); gl.stencilMask(255); gl.clearColor(neb[0], neb[1], neb[2], 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT | gl.STENCIL_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.disable(gl.CULL_FACE);
       let u = uso(pT); tx(rum, u.uRum); gl.uniform4f(u.uPi, P.S, P.r, P.L, P.D); gl.uniform3fv(u.uA, rgb(L.sabbia)); gl.uniform3fv(u.uB, rgb(L.sabbia2)); gl.uniform3fv(u.uD, rgb(L.solco)); gl.uniform1f(u.uLinea, P.yl); gl.bindVertexArray(terra); gl.drawArrays(gl.TRIANGLES, 0, 6);
       u = uso(pS); const tira = (f, t) => { if (!f.k) return; gl.uniform1i(u.uTipo, t); gl.bindVertexArray(f.a); gl.drawElementsInstanced(gl.TRIANGLES, f.n, f.tipo, 0, f.k); }, figure = () => { tira(fCav, 1); tira(fCavL, 1); tira(fCar, 0); tira(fRuo, 3); tira(fAur, 2); };
@@ -726,20 +737,30 @@ const Dati = (() => {
     { id: 'cassa', nome: 'Cassa', da: 'Più ripresa, un po’ più veloce', gradi: ['Cassa di legno pieno', 'Pareti di vimini', 'Pareti di cuoio teso', 'Solo telaio, cuoio e coraggio'] },
     { id: 'lama', nome: 'Coltello', da: 'Più facile tagliare le redini', gradi: ['Coltello da cucina', 'Lama ricurva', 'Lama affilata ogni mattina', 'Lama doppia, sempre a portata di mano'] },
   ];
-  const LIVELLI = [{ nome: 'Tranquillo', a: 'Il carro perdona di più e gli altri ti aspettano.', aiuto: 1, bravo: -0.2, liv: -0.2, elastico: 1.25, vite: 3 }, { nome: 'Da auriga', a: 'Le regole giuste.', aiuto: 0.35, bravo: 0, liv: 0, elastico: 1, vite: 2 }, { nome: 'Da Circo Massimo', a: 'Nessuno ti aspetta. Un naufragio in meno.', aiuto: 0, bravo: 0.12, liv: 0.45, elastico: 0.45, vite: 1 }];
+  const LIVELLI = [{ nome: 'Tranquillo', a: 'Il carro perdona di più e gli altri ti aspettano.', aiuto: 1, bravo: -0.3, liv: -0.5, elastico: 1.45, vite: 3, cala: 1.6 }, { nome: 'Da auriga', a: 'Le regole giuste.', aiuto: 0.35, bravo: 0, liv: 0, elastico: 1.1, vite: 2, cala: 1.25 }, { nome: 'Da Circo Massimo', a: 'Nessuno ti aspetta. Un naufragio in meno.', aiuto: 0, bravo: 0.2, liv: 0.9, elastico: 0.45, vite: 1, cala: 0 }];
+  /** Dopo ogni gara andata male i rivali calano un poco, fino a cinque volte. Al livello più duro no. */
+  const cala = (l, falliti = 0) => { const f = Math.min(5, falliti) * (l.cala || 0); return f ? { ...l, bravo: l.bravo - 0.11 * f, liv: l.liv - 0.45 * f, elastico: l.elastico + 0.24 * f } : l; };
   /** serve = il peggior posto che fa andare avanti; bravo = dal meno bravo al più bravo; liv = cavalli e carri degli altri. */
   const GARE = [
-    { citta: 'emerita', nome: 'Corsa di prova', quando: 'gennaio 124', n: 4, bravo: [0.02, 0.2], liv: 0, serve: 3, premi: [2000, 1000, 500], pillola: 'emerita' },
-    { citta: 'emerita', nome: 'Giochi della colonia', quando: 'febbraio 124', n: 4, bravo: [0.12, 0.42], liv: 0.3, serve: 2, premi: [3000, 1500, 700], pillola: 'redini' },
-    { citta: 'emerita', nome: 'Il premio dei duoviri', quando: 'febbraio 124', n: 6, bravo: [0.18, 0.55], liv: 0.6, serve: 2, premi: [4500, 2200, 1000], pillola: 'diocle' },
-    { citta: 'tarraco', nome: 'L’arrivo a Tarraco', quando: 'marzo 124', n: 6, bravo: [0.2, 0.6], liv: 0.9, serve: 3, premi: [6000, 3000, 1500], pillola: 'tarraco' },
-    { citta: 'tarraco', nome: 'Il giorno del concilio', quando: 'marzo 124', n: 6, bravo: [0.3, 0.68], liv: 1.2, serve: 2, premi: [8000, 4000, 2000], pillola: 'adriano' },
-    { citta: 'tarraco', nome: 'Ultima corsa in Spagna', quando: 'marzo 124', n: 8, bravo: [0.3, 0.76], liv: 1.45, serve: 2, premi: [11000, 5500, 2700], pillola: 'maledizioni' },
-    { citta: 'roma', nome: 'Ludi Megalensi', quando: '10 aprile 124', n: 8, bravo: [0.35, 0.78], liv: 1.7, serve: 4, premi: [30000, 14000, 7000, 3000], pillola: 'megalesi' },
-    { citta: 'roma', nome: 'Ludi Ceriali', quando: '19 aprile 124', n: 12, bravo: [0.35, 0.84], liv: 2, serve: 4, premi: [40000, 18000, 9000, 4000], pillola: 'uova' },
-    { citta: 'roma', nome: 'Ludi Apollinari', quando: '13 luglio 124', n: 12, bravo: [0.4, 0.9], liv: 2.3, serve: 3, premi: [50000, 22000, 11000], pillola: 'crescente' },
-    { citta: 'roma', nome: 'Ludi Romani', quando: '19 settembre 124', n: 12, bravo: [0.45, 0.97], liv: 2.6, serve: 3, premi: [60000, 27000, 13000], pillola: 'premi' },
+    { citta: 'emerita', nome: 'Corsa di prova', quando: 'gennaio 124', n: 4, bravo: [0.02, 0.2], liv: 0, serve: 3, premi: [2000, 1000, 500], pillola: 'emerita', lettera: 'Ho detto a tutti che corri, quindi adesso non puoi più tornare indietro. La mamma prega. Io ho scommesso due pani.' },
+    { citta: 'emerita', nome: 'Giochi della colonia', quando: 'febbraio 124', n: 4, bravo: [0.12, 0.42], liv: 0.3, serve: 2, premi: [3000, 1500, 700], pillola: 'redini', lettera: 'Il fornaio dice che in curva freni troppo. Lui non frena nemmeno in discesa, e infatti ha tre denti.' },
+    { citta: 'emerita', nome: 'Il premio dei duoviri', quando: 'febbraio 124', n: 6, bravo: [0.18, 0.55], liv: 0.6, serve: 2, premi: [4500, 2200, 1000], pillola: 'diocle', lettera: 'Hanno scritto il tuo nome sul muro del macello. Stavolta senza errori.' },
+    { citta: 'tarraco', nome: 'L’arrivo a Tarraco', quando: 'marzo 124', n: 6, bravo: [0.2, 0.6], liv: 0.9, serve: 3, premi: [6000, 3000, 1500], pillola: 'tarraco', lettera: 'Tarraco! Dicono che dalle gradinate si senta il mare. Mandami una conchiglia. E già che ci sei, vinci.' },
+    { citta: 'tarraco', nome: 'Il giorno del concilio', quando: 'marzo 124', n: 6, bravo: [0.3, 0.68], liv: 1.2, serve: 2, premi: [8000, 4000, 2000], pillola: 'adriano', lettera: 'È arrivata la conchiglia. La mamma la tiene all’orecchio e dice che si sente la folla. Non le ho detto niente.' },
+    { citta: 'tarraco', nome: 'Ultima corsa in Spagna', quando: 'marzo 124', n: 8, bravo: [0.3, 0.76], liv: 1.45, serve: 2, premi: [11000, 5500, 2700], pillola: 'maledizioni', lettera: 'Dopo questa c’è Roma. Ti ho cucito una tunica nuova. Se la strappi in un naufragio, di’ che l’ha morsa un cavallo.' },
+    { citta: 'roma', nome: 'Ludi Megalensi', quando: '10 aprile 124', n: 8, bravo: [0.35, 0.78], liv: 1.7, serve: 4, premi: [30000, 14000, 7000, 3000], pillola: 'megalesi', lettera: 'Duecentosessantamila posti. Qui a Emerita non ci arriviamo nemmeno contando le pecore. Guarda i cavalli, non la gente.' },
+    { citta: 'roma', nome: 'Ludi Ceriali', quando: '19 aprile 124', n: 12, bravo: [0.35, 0.84], liv: 2, serve: 4, premi: [40000, 18000, 9000, 4000], pillola: 'uova', lettera: 'Un mercante giura di averti visto al Circo Massimo. Gli ho offerto da bere perché lo raccontasse. Tre volte.' },
+    { citta: 'roma', nome: 'Ludi Apollinari', quando: '13 luglio 124', n: 12, bravo: [0.4, 0.9], liv: 2.3, serve: 3, premi: [50000, 22000, 11000], pillola: 'crescente', lettera: 'Con i soldi che hai mandato abbiamo rifatto il tetto. Quando piove, la mamma esce a guardarlo.' },
+    { citta: 'roma', nome: 'Ludi Romani', quando: '19 settembre 124', n: 12, bravo: [0.45, 0.97], liv: 2.6, serve: 3, premi: [60000, 27000, 13000], pillola: 'premi', lettera: 'Siamo in viaggio. La mamma non aveva mai visto una nave e adesso vuole guidarla lei. Tienici due posti: saremo quelle che urlano.' },
   ];
+  /** Battute degli altri aurighi, dei muri di Roma e dei cavalli: inventate, come Fulvia. */
+  const FRASI = {
+    passi: ['Ehi! C’era la fila!', 'Quello era il mio posto.', 'Vai, vai. Ci rivediamo in curva.', 'Ma da dove sei sbucato?', 'Non dirlo a mia moglie.', 'I miei cavalli ti fanno i complimenti. Io no.'],
+    subisci: ['Permesso!', 'Bella tunica. Da dietro la vedevo male.', 'Ti lascio la polvere.', 'Salutami le ultime file.', 'Tranquillo, ti aspetto all’arrivo.', 'Dormivi?'],
+    vince: ['I cavalli vogliono doppia biada. Se la sono meritata più di te.', 'Il tuo nome è già su tre muri. In due è scritto giusto.', 'Dalle gradinate è volato un sandalo. Per affetto, pare.', 'La tunica è da buttare. La corona no.', 'Sette giri, e nemmeno uno di troppo.'],
+    passa: ['Non è una vittoria, ma da lontano le somiglia.', 'I cavalli hanno fatto finta di niente. Buon segno.', 'Domani ne parlano in due taverne. Una è quella di tuo cugino.'],
+    perde: ['I cavalli ti guardano e non dicono niente. È peggio.', 'La sabbia ha un sapore preciso, e adesso lo conosci.', 'La meta era lì ieri, è lì oggi, sarà lì domani. La prossima volta giraci intorno.', 'Questa l’hanno vinta gli altri. Ne restano parecchie.'],
+  };
   const NOMI = { emerita: ['Ilaro', 'Vitale', 'Trofimo', 'Onesimo', 'Primigenio', 'Nereo', 'Fausto', 'Elpidio'], tarraco: ['Zosimo', 'Calisto', 'Tirso', 'Eutico', 'Fortunato', 'Ermete', 'Eufemo', 'Narciso', 'Pilade'], roma: ['Successo', 'Agatopo', 'Filone', 'Restituto', 'Carpo', 'Euplio', 'Marziale', 'Dionisio', 'Sabino', 'Olimpo', 'Gaudenzio', 'Epitteto'] };
 
   /** Le doti del carro di chi gioca, da cavalli e officina. */
@@ -754,7 +775,7 @@ const Dati = (() => {
     if (gara.citta === 'roma') { const meglio = (fz) => carri.filter((c) => !c.tu && c.fazione === fz).sort((a, b) => b.bravo - a.bravo)[0], cr = meglio(2), di = meglio(0); if (cr) { cr.nome = 'Crescente'; cr.bravo = Math.max(cr.bravo, Motore.lim(gara.bravo[1] + livello.bravo, 0, 1)); } if (di) di.nome = 'Diocle'; }
     return carri;
   }
-  return { FAZIONI, POSTI, PREZZI, OFFICINA, LIVELLI, GARE, NOMI, mieDoti, loroDoti, schiera };
+  return { FAZIONI, POSTI, PREZZI, OFFICINA, LIVELLI, FRASI, cala, GARE, NOMI, mieDoti, loroDoti, schiera };
 })();
 
 
@@ -816,8 +837,9 @@ const Suono = (() => {
 const $ = (id) => document.getElementById(id), { lim, mix, giro } = Motore, foglio = $('foglio'), hud = $('hud');
 const calmo = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches, COMMA = (n, d = 1) => n.toFixed(d).replace('.', ',');
 const soldi = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, '.') + ' sesterzi', tempo = (t) => Math.floor(t / 60) + ':' + (t % 60 < 10 ? '0' : '') + COMMA(t % 60, 2), esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const CHIAVE = 'sette-giri', NUOVO = { v: 1, creato: false, nome: '', fazione: 1, livello: 1, denaro: 0, tappa: 0, cavalli: [0, 0, 0, 0], officina: { ruote: 0, cassa: 0, lama: 0 }, stat: { corse: 0, posti: [0, 0, 0], testa: 0, rimonta: 0, naufragi: 0, tagliate: 0, sorpassi: 0, premi: 0 }, lette: [], tempi: {}, giorno: null, suono: true, imparato: false, finita: false };
+const CHIAVE = 'sette-giri', NUOVO = { v: 1, creato: false, nome: '', fazione: 1, livello: 1, denaro: 0, tappa: 0, cavalli: [0, 0, 0, 0], officina: { ruote: 0, cassa: 0, lama: 0 }, stat: { corse: 0, posti: [0, 0, 0], testa: 0, rimonta: 0, naufragi: 0, tagliate: 0, sorpassi: 0, premi: 0 }, ko: 0, lette: [], tempi: {}, giorno: null, suono: true, imparato: false, finita: false };
 let D = (() => { try { const q = JSON.parse(localStorage.getItem(CHIAVE)); if (q && q.v === 1) return { ...JSON.parse(JSON.stringify(NUOVO)), ...q, officina: { ...NUOVO.officina, ...q.officina }, stat: { ...NUOVO.stat, ...q.stat } }; } catch (e) { /* si comincia da capo */ } return JSON.parse(JSON.stringify(NUOVO)); })();
+const liv_ = () => Dati.cala(Dati.LIVELLI[D.livello], gara && gara.i === D.tappa ? D.ko : 0), una = (a) => a[Math.floor(Math.random() * a.length)];
 const salva = () => { try { localStorage.setItem(CHIAVE, JSON.stringify(D)); } catch (e) { /* senza memoria si gioca lo stesso */ } };
 const faz = () => Dati.FAZIONI[D.fazione], mieiManti = () => Dati.POSTI.map((p, i) => p.cav[D.cavalli[i]][1]);
 
@@ -854,22 +876,22 @@ const V = {
   gare() { mostra(`<h2>Tutte le gare</h2><p class="quieto">Una gara già superata paga un terzo del premio.</p><div class="lista-gare">${Dati.GARE.map((g, i) => (i > D.tappa ? '' : `<div class="voce"><span class="num">${i + 1}</span><div><b>${g.nome}</b><div class="quieto">${Luoghi[g.citta].nome}${D.tempi[i] ? `, ${tempo(D.tempi[i])}` : ''}</div></div>${bottone('scheda', 'Corri', 'piccolo', `data-v="${i}" aria-label="Corri ${g.nome}"`)}</div>`)).join('')}</div><div class="fila">${bottone('casa', 'Indietro')}</div>`, { alto: true, id: 'gare' }); },
   scheda(i) {
     const g = Dati.GARE[i]; vesti(); sfondo(g.citta, 'pista'); const l = Luoghi[g.citta], rifatta = ultimo && ultimo.i === i && !ultimo.passa, seme = (i + 1) * 101 + D.stat.corse * 7;
-    gara = { ...g, i, seme, tipo: 'carriera' }; gara.carri = Dati.schiera(gara, { nome: D.nome, fazione: D.fazione, dote: Dati.mieDoti(D), manti: mieiManti() }, Dati.LIVELLI[D.livello]);
+    gara = { ...g, i, seme, tipo: 'carriera' }; gara.carri = Dati.schiera(gara, { nome: D.nome, fazione: D.fazione, dote: Dati.mieDoti(D), manti: mieiManti() }, liv_());
     const forti = gara.carri.filter((c) => !c.tu).sort((a, b) => b.bravo - a.bravo).slice(0, 3);
-    mostra(`<div><p class="quieto">${l.nome} (${l.oggi}), ${g.quando}</p><h2>${g.nome}</h2></div>${pillola(rifatta ? extra() : g.pillola)}${i === 0 && !D.imparato ? '<p><b>Come si guida.</b> Prima della curva tira tutte e due le redini: freni. In curva tieni solo la sinistra, fino in fondo. All’uscita molla: i cavalli scattano.</p>' : ''}<p><b>Da tenere d’occhio:</b> ${forti.map((c) => `<span style="white-space:nowrap"><i class="pal" style="--c:${Dati.FAZIONI[c.fazione].col}"></i>${c.nome}</span>`).join(', ')}.</p><p>${i < D.tappa || D.finita ? 'Gara già superata: paga un terzo.' : `Serve un posto fra i primi ${['', '', 'due', 'tre', 'quattro'][g.serve]}.`} Premi: ${g.premi.map((p) => soldi(p).replace(' sesterzi', '')).join(', ')} sesterzi.</p><div class="fila fissa">${bottone('casa', 'Indietro')}${bottone('corri', 'In pista', 'forte')}</div>`, { alto: true, id: 'scheda' });
+    mostra(`<div><p class="quieto">${l.nome} (${l.oggi}), ${g.quando}</p><h2>${g.nome}</h2></div><p class="lettera"><b>Da Emerita, tua sorella Fulvia</b>${g.lettera}</p>${pillola(rifatta ? extra() : g.pillola)}${i === 0 && !D.imparato ? '<p><b>Come si guida.</b> Prima della curva tira tutte e due le redini: freni. In curva tieni solo la sinistra, fino in fondo. All’uscita molla: i cavalli scattano.</p>' : ''}<p><b>Da tenere d’occhio:</b> ${forti.map((c) => `<span style="white-space:nowrap"><i class="pal" style="--c:${Dati.FAZIONI[c.fazione].col}"></i>${c.nome}</span>`).join(', ')}.</p><p>${i < D.tappa || D.finita ? 'Gara già superata: paga un terzo.' : `Serve un posto fra i primi ${['', '', 'due', 'tre', 'quattro'][g.serve]}.`} Premi: ${g.premi.map((p) => soldi(p).replace(' sesterzi', '')).join(', ')} sesterzi.</p>${i === D.tappa && D.ko && Dati.LIVELLI[D.livello].cala ? `<p class="quieto">Ci hai già provato ${D.ko === 1 ? 'una volta' : `${D.ko} volte`}: gli altri ti hanno preso alla leggera, e oggi vanno un po’ più piano.</p>` : ''}<div class="fila fissa">${bottone('casa', 'Indietro')}${bottone('corri', 'In pista', 'forte')}</div>`, { alto: true, id: 'scheda' });
   },
   giorno() {
     vesti(); const o = oggi(), l = Luoghi[o.citta]; sfondo(o.citta, 'pista'); gara = { ...o, tipo: 'giorno', premi: [], serve: 8 };
     gara.carri = Dati.schiera(gara, { nome: D.nome || 'Tu', fazione: D.fazione, dote: Motore.doti({ vel: 2, acc: 1, gira: 1, regge: 2, taglio: 1 }), manti: mieiManti() }, { bravo: 0 }); const m = D.giorno && D.giorno.data === o.data ? D.giorno : null;
     mostra(`<div><p class="quieto">${o.scritta}</p><h2>Corsa del giorno</h2></div><p>Oggi si corre a ${l.nome}, in otto. Stessi avversari e stesso carro per chiunque giochi: conta solo come guidi. Domani cambia.</p>${m ? `<p><b>Il tuo tempo migliore:</b> ${tempo(m.t)}, ${m.posto}° su 8, in ${m.prove} ${m.prove === 1 ? 'prova' : 'prove'}.</p>` : ''}${pillola(extra())}<div class="fila fissa">${m ? bottone('copia', 'Copia il messaggio') : ''}${bottone('titolo', 'Indietro')}${bottone('corri', 'In pista', 'forte')}</div><p id="copiato" class="quieto" role="status"></p>`, { alto: true, id: 'giorno' });
   },
-  curiosita() { const K = Object.keys(Pillole), n = D.lette.filter((k) => Pillole[k]).length; mostra(`<h2>Curiosità</h2><p class="quieto">Ne hai lette ${n} su ${K.length}. Le altre escono correndo.</p>${K.filter((k) => D.lette.includes(k)).map(pillola).join('')}<p class="quieto">Che cosa è vero e che cosa no. Diocle e Crescente sono esistiti, gli altri aurighi del gioco sono inventati. I cavalli da comprare hanno quasi tutti nomi antichi, ma di epoche diverse. Le piste sono molto accorciate, e nella realtà dopo un naufragio nessuno ti dava un altro carro.</p><div class="fila">${bottone(D.creato ? 'casa' : 'titolo', 'Indietro', 'forte')}</div>`, { alto: true, id: 'curiosita' }); },
+  curiosita() { const K = Object.keys(Pillole), n = D.lette.filter((k) => Pillole[k]).length; mostra(`<h2>Curiosità</h2><p class="quieto">Ne hai lette ${n} su ${K.length}. Le altre escono correndo.</p>${K.filter((k) => D.lette.includes(k)).map(pillola).join('')}<p class="quieto">Che cosa è vero e che cosa no. Diocle e Crescente sono esistiti; gli altri aurighi, Fulvia e le sue lettere sono inventati. I cavalli da comprare hanno quasi tutti nomi antichi, ma di epoche diverse. Le piste sono molto accorciate, e nella realtà dopo un naufragio nessuno ti dava un altro carro.</p><div class="fila">${bottone(D.creato ? 'casa' : 'titolo', 'Indietro', 'forte')}</div>`, { alto: true, id: 'curiosita' }); },
   esito() {
     const u = ultimo, dove = ['Primo!', 'Secondo', 'Terzo'][u.posto - 1] || (u.fuori ? 'Ritirato' : `${u.posto}° posto`); vesti();
     const tab = `<table>${u.ordine.slice(0, 12).map((c, k) => `<tr class="${c.tu ? 'tu' : ''}"><td>${c.fuori ? '–' : k + 1}</td><td><i class="pal" style="--c:${Dati.FAZIONI[c.fazione].col}"></i>${esc(c.nome)}</td><td>${c.fuori ? 'ritirato' : c.fine ? tempo(c.fine) : 'in pista'}</td></tr>`).join('')}</table>`;
-    const giorno = u.tipo === 'giorno'; mostra(`<div><p class="quieto">${giorno ? 'Corsa del giorno' : Dati.GARE[u.i].nome}</p><h2 class="grande">${dove}</h2></div><p>${u.frase}</p>${tab}${giorno ? '' : `<p class="riga"><span>Premio: <b>${soldi(u.premio)}</b></span><span>In cassa: <b>${soldi(D.denaro)}</b></span></p>`}<div class="fila fissa">${giorno ? (u.fuori ? '' : bottone('copia', 'Copia il messaggio')) + bottone('titolo', 'Al titolo') + bottone('giorno', 'Riprova', 'forte') : u.fineCarriera ? bottone('lapide', 'La tua lapide', 'forte') : u.passa ? bottone('casa', 'Avanti', 'forte') : bottone('casa', 'In stalla') + bottone('scheda', 'Riprova', 'forte', `data-v="${u.i}"`)}</div><p id="copiato" class="quieto" role="status"></p>`, { alto: true, id: 'esito' }); Suono.folla(0.5);
+    const giorno = u.tipo === 'giorno'; mostra(`<div><p class="quieto">${giorno ? 'Corsa del giorno' : Dati.GARE[u.i].nome}</p><h2 class="grande">${dove}</h2></div><p>${u.frase}</p>${u.battuta ? `<p class="battuta">${u.battuta}</p>` : ''}${tab}${giorno ? '' : `<p class="riga"><span>Premio: <b>${soldi(u.premio)}</b></span><span>In cassa: <b>${soldi(D.denaro)}</b></span></p>`}<div class="fila fissa">${giorno ? (u.fuori ? '' : bottone('copia', 'Copia il messaggio')) + bottone('titolo', 'Al titolo') + bottone('giorno', 'Riprova', 'forte') : u.fineCarriera ? bottone('lapide', 'La tua lapide', 'forte') : u.passa ? bottone('casa', 'Avanti', 'forte') : bottone('casa', 'In stalla') + bottone('scheda', 'Riprova', 'forte', `data-v="${u.i}"`)}</div><p id="copiato" class="quieto" role="status"></p>`, { alto: true, id: 'esito' }); Suono.folla(0.5);
   },
-  lapide() { const s = D.stat, volte = (n) => (n === 1 ? 'una volta' : `${n} volte`); vesti(); sfondo('roma', 'mostra'); mostra(`<section class="lapide"><h2>${esc(D.nome)}</h2><p>auriga dei ${faz().nome}</p><p>partì con la quadriga ${volte(s.corse)}. Vinse ${s.posti[0]}, arrivò secondo ${s.posti[1]}, terzo ${s.posti[2]}.</p><p>Stando in testa dall’inizio vinse ${s.testa}, venendo da dietro ${s.rimonta}.</p><p>${s.naufragi ? `Fece naufragio ${volte(s.naufragi)}, tagliò le redini in tempo ${s.tagliate === s.naufragi ? 'sempre' : volte(s.tagliate)}.` : 'Non fece mai naufragio.'}</p><p>Guadagnò ${soldi(s.premi)}.</p></section><p class="quieto">È scritta come quella di Diocle: partenze, vittorie, come sono arrivate, quanto hanno reso.</p>${pillola('fine')}<div class="fila">${bottone('casa', 'In stalla', 'forte')}</div>`, { alto: true, id: 'lapide' }); },
+  lapide() { const s = D.stat, volte = (n) => (n === 1 ? 'una volta' : `${n} volte`); vesti(); sfondo('roma', 'mostra'); mostra(`<section class="lapide"><h2>${esc(D.nome)}</h2><p>auriga dei ${faz().nome}</p><p>partì con la quadriga ${volte(s.corse)}. Vinse ${s.posti[0]}, arrivò secondo ${s.posti[1]}, terzo ${s.posti[2]}.</p><p>Stando in testa dall’inizio vinse ${s.testa}, venendo da dietro ${s.rimonta}.</p><p>${s.naufragi ? `Fece naufragio ${volte(s.naufragi)}, tagliò le redini in tempo ${s.tagliate === s.naufragi ? 'sempre' : volte(s.tagliate)}.` : 'Non fece mai naufragio.'}</p><p>Guadagnò ${soldi(s.premi)}.</p></section><p class="lettera"><b>Fulvia</b>Il marmista voleva aggiungere una frase sul destino. Gli ho detto che bastavano i numeri. La mamma ha pianto sul 7, che secondo lei è venuto storto.</p><p class="quieto">È scritta come quella di Diocle: partenze, vittorie, come sono arrivate, quanto hanno reso.</p>${pillola('fine')}<div class="fila">${bottone('casa', 'In stalla', 'forte')}</div>`, { alto: true, id: 'lapide' }); },
   pausa() { foglio.hidden = false; foglio.className = D.fazione === 0 ? 'bianchi' : ''; schermata = 'pausa'; foglio.innerHTML = `<h2>In pausa</h2><p>Telefono: metà sinistra e metà destra dello schermo sono le due redini. Tastiera: frecce sinistra e destra, giù per tutte e due.</p><div class="fila">${bottone('riprendi', 'Riprendi', 'forte')}</div><div class="fila">${bottone('ricomincia', 'Ricomincia')}${bottone('suono', D.suono ? 'Suono: sì' : 'Suono: no')}${bottone('esci', 'Lascia la gara')}</div>`; },
 };
 
@@ -879,12 +901,12 @@ function messaggio() { const m = D.giorno, [a, b, c] = m.data.split('-'), n = m.
 
 // ---- la gara
 function corri() {
-  const g = gara; Suono.avvia(); if (scena) { luogo = g.citta; } const liv = g.tipo === 'giorno' ? { aiuto: 0.35, elastico: 0, vite: 2 } : Dati.LIVELLI[D.livello], P = Motore.pista(Luoghi[g.citta].pista); if (scena) scena.allestisci(g.citta, P);
+  const g = gara; Suono.avvia(); if (scena) { luogo = g.citta; } const liv = g.tipo === 'giorno' ? { aiuto: 0.35, elastico: 0, vite: 2 } : liv_(), P = Motore.pista(Luoghi[g.citta].pista); if (scena) scena.allestisci(g.citta, P);
   G = Motore.gara({ pista: P, seme: g.seme, carri: g.carri.map((c) => ({ ...c })), elastico: liv.elastico, aiuto: liv.aiuto, maxNaufragi: liv.vite }); G.via += 0.9; Object.assign(G, { testa: 0, sorpassi: 0, prima: 0, giriVisti: -1, fineT: 0, cons: '' });
   modo = 'gara'; schermata = ''; pausa = false; foglio.hidden = true; hud.hidden = false; $('sopra').hidden = false; premuti.clear(); tasti.l = tasti.r = 0; cam = { yaw: G.tu.dir, x: 0, z: 0, scossa: 0, fov: 0, pronta: false }; acc = 0; ecc = 0.35;
   $('via').hidden = false; $('via').classList.remove('cade'); $('via-t').textContent = 'Tieni tirate tutte e due le redini'; $('taglio').hidden = true; $('consiglio').textContent = ''; $('h-su').textContent = `su ${G.carri.length}`; Suono.suona('pronti'); disegnaPista();
 }
-const detto = (t, s = 1.3) => { $('detto').textContent = t; $('detto').classList.add('su'); dettoT = s; };
+const detto = (t, s = 1.3, voce = 0) => { $('detto').textContent = t; $('detto').classList.toggle('voce', !!voce); $('detto').classList.add('su'); dettoT = s; };
 const consiglio = (t, mani = '') => { if (G.cons !== t) { G.cons = t; $('consiglio').textContent = t; $('r-sx').classList.toggle('ora', mani.includes('l')); $('r-dx').classList.toggle('ora', mani.includes('r')); } };
 function comandi(c) { let l = tasti.l || tasti.t, r = tasti.r || tasti.t; for (const p of premuti.values()) { if (p < 0) l = 1; else r = 1; } c.L = l ? 1 : 0; c.R = r ? 1 : 0; return l && r; }
 function eventi() {
@@ -908,7 +930,7 @@ function finisci() {
   if (g.tipo === 'giorno') { if (!fuori) { const v = D.giorno && D.giorno.data === g.data ? D.giorno : null, prove = v ? v.prove + 1 : 1; D.giorno = v && v.t <= c.fine ? { ...v, prove } : { data: g.data, citta: g.citta, t: c.fine, posto, naufragi: n, prove }; u.frase = `${tempo(c.fine)}, ${naufragi}.${v && v.t <= c.fine ? ` Il tuo migliore di oggi resta ${tempo(v.t)}.` : ' È il tuo tempo migliore di oggi.'}`; } else u.frase = 'Ti hanno portato fuori a braccia. Puoi riprovare quante volte vuoi.'; } else {
     const gia = g.i < D.tappa || D.finita; u.passa = !fuori && (posto <= g.serve || gia); let p = fuori ? 0 : g.premi[posto - 1] || Math.round(g.premi[g.premi.length - 1] * 0.5 / 50) * 50; if (gia) p = Math.round(p / 3 / 50) * 50; u.premio = p; D.denaro += p; s.premi += p; s.corse++; if (!fuori && posto <= 3) s.posti[posto - 1]++; if (!fuori && posto === 1) { if (quota > 0.6) s.testa++; else s.rimonta++; } s.naufragi += n; s.tagliate += G.taglioOk || 0; s.sorpassi += G.sorpassi; if (!fuori && (!D.tempi[g.i] || c.fine < D.tempi[g.i])) D.tempi[g.i] = c.fine;
     u.frase = fuori ? 'Hai finito i carri. Se il carro si ribalta, tira tutte e due le redini quando la lama è nel verde.' : `${tempo(c.fine)}, ${naufragi}. ${u.passa ? (posto === 1 ? (quota > 0.6 ? 'In testa quasi dall’inizio alla fine.' : 'Una rimonta come si deve.') : gia ? '' : 'Basta per andare avanti.') : `Per andare avanti serve un posto fra i primi ${['', '', 'due', 'tre', 'quattro'][g.serve]}.`}`;
-    if (!fuori) D.imparato = true; if (u.passa && !gia) { D.tappa++; if (D.tappa >= Dati.GARE.length) { D.finita = true; u.fineCarriera = true; } scheda = 'stalla'; } else if (!u.passa) scheda = 'stalla';
+    if (!fuori) D.imparato = true; u.battuta = una(Dati.FRASI[!u.passa ? 'perde' : posto === 1 ? 'vince' : 'passa']); if (!gia && !u.passa) D.ko++; if (u.passa && !gia) { D.ko = 0; D.tappa++; if (D.tappa >= Dati.GARE.length) { D.finita = true; u.fineCarriera = true; } scheda = 'stalla'; } else if (!u.passa) scheda = 'stalla';
   }
   ultimo = u; salva(); G.esito = true; V.esito(); if (u.passa && u.premio) Suono.suona('soldi');
 }
@@ -931,8 +953,10 @@ function riprendi(dt) {
 }
 const cs = $('sopra'), xs = cs.getContext('2d'), cm = $('mappa'), xm = cm.getContext('2d'); let baseM = null;
 /** Nomi degli avversari vicini. */
+/** Luce calda da destra, dove sta il sole, e bordi appena più scuri. */
+let lb = null; function luceBordi(W, H) { if (!lb || lb.W !== W || lb.H !== H) { const a = xs.createRadialGradient(W / 2, H * 0.55, Math.min(W, H) * 0.45, W / 2, H * 0.55, Math.hypot(W, H) * 0.58); a.addColorStop(0, 'rgba(58,20,50,0)'); a.addColorStop(1, 'rgba(58,20,50,.2)'); const b = xs.createLinearGradient(W, 0, W * 0.35, H * 0.7); b.addColorStop(0, 'rgba(255,232,170,.13)'); b.addColorStop(1, 'rgba(255,226,150,0)'); lb = { W, H, a, b }; } xs.fillStyle = lb.a; xs.fillRect(0, 0, W, H); xs.fillStyle = lb.b; xs.fillRect(0, 0, W, H); }
 function sopra(v) {
-  const r = Math.min(devicePixelRatio || 1, 2), W = innerWidth, H = innerHeight; if (cs.width !== Math.round(W * r) || cs.height !== Math.round(H * r)) { cs.width = Math.round(W * r); cs.height = Math.round(H * r); } xs.setTransform(r, 0, 0, r, 0, 0); xs.clearRect(0, 0, W, H); if (G.fineT || G.stato === 'attesa') return;
+  const r = Math.min(devicePixelRatio || 1, 2), W = innerWidth, H = innerHeight; if (cs.width !== Math.round(W * r) || cs.height !== Math.round(H * r)) { cs.width = Math.round(W * r); cs.height = Math.round(H * r); } xs.setTransform(r, 0, 0, r, 0, 0); xs.clearRect(0, 0, W, H); luceBordi(W, H); if (G.fineT || G.stato === 'attesa') return;
   xs.font = '700 14px Rosario, sans-serif'; xs.textAlign = 'center'; xs.lineJoin = 'round'; const fatti = []; for (const c of G.carri.filter((q) => !q.tu && q.stato === 'corre').map((q) => ({ q, p: scena.proietta(q.x, 3.05, -q.y) })).filter((a) => a.p && a.p.d < 42 && a.p.x > 30 && a.p.x < W - 30 && a.p.y > 110).sort((a, b) => a.p.d - b.p.d)) { const w = xs.measureText(c.q.nome).width / 2 + 6; if (fatti.some((f) => Math.abs(f.x - c.p.x) < f.w + w && Math.abs(f.y - c.p.y) < 18)) continue; fatti.push({ x: c.p.x, y: c.p.y, w }); xs.globalAlpha = lim((42 - c.p.d) / 10, 0, 1); xs.strokeStyle = '#3a1f30'; xs.lineWidth = 4; xs.strokeText(c.q.nome, c.p.x, c.p.y); xs.fillStyle = '#fff'; xs.fillText(c.q.nome, c.p.x, c.p.y); } xs.globalAlpha = 1;
 }
 function disegnaPista() { const r = Math.min(devicePixelRatio || 1, 2), w = cm.clientWidth || 62, h = cm.clientHeight || 148; cm.width = w * r; cm.height = h * r; const P = G.P, k = Math.min((w - 6) / (2 * P.R), (h - 6) / (2 * P.S + P.R + P.D)), Y0 = 3 + (P.S + P.R) * k; baseM = { r, w, h, k, X: (x) => w / 2 + x * k, Y: (y) => Y0 - y * k }; }
@@ -942,7 +966,7 @@ function mappa() {
 }
 let scritte = {}; const scrivi = (id, t) => { if (scritte[id] !== t) { scritte[id] = t; $(id).textContent = t; } };
 function quadro(dt) {
-  const c = G.tu, O = G.ordine(), p = c.fine ? c.posto : O.indexOf(c) + 1; if (G.stato === 'corsa' && c.giri >= 0) { if (!c.fine && p === 1) G.testa += dt; if (G.prima && p < G.prima) G.sorpassi += G.prima - p; G.prima = p; }
+  const c = G.tu, O = G.ordine(), p = c.fine ? c.posto : O.indexOf(c) + 1; if (G.stato === 'corsa' && c.giri >= 0) { if (!c.fine && p === 1) G.testa += dt; if (G.prima && p < G.prima) G.sorpassi += G.prima - p; if (G.prima && p !== G.prima && !c.fine && c.stato === 'corre' && G.ora - (G.voceT || 0) > 10 && dettoT <= 0 && G.t > 8) { const su = p < G.prima, q = O[su ? p : p - 2]; if (q && !q.fuori && Math.hypot(q.x - c.x, q.y - c.y) < 22) { G.voceT = G.ora; detto(`${q.nome}: “${una(Dati.FRASI[su ? 'passi' : 'subisci'])}”`, 2.6, 1); } } G.prima = p; }
   scrivi('h-posto', p + '°'); scrivi('h-giro', c.fine ? 'Arrivo' : `Giro ${lim(c.giri + 1, 1, G.giri)} di ${G.giri}`); scrivi('h-tempo', c.fine ? tempo(c.fine) : Math.floor(G.t / 60) + ':' + (G.t % 60 < 10 ? '0' : '') + COMMA(G.t % 60, 1));
   $('r-sx').classList.toggle('giu', c.L > 0.5); $('r-dx').classList.toggle('giu', c.R > 0.5); $('s-carro').setAttribute('transform', `rotate(${(-c.lato * Math.min(1, c.bil) * -62).toFixed(1)} 0 2)`); const va = c.scatto > 0, q = va ? lim(c.scatto / 1.9, 0, 1) : c.carica; $('s-scatto').style.transform = `scaleX(${q.toFixed(3)})`; $('s-scatto').parentNode.classList.toggle('va', va); scrivi('s-testo', va ? 'Scatto!' : c.carica > 0.4 ? 'Pronti a scattare' : 'Scatto');
   if (c.stato === 'giù' && !c.taglio) $('t-lama').style.left = G.lancetta(c) * 100 + '%'; if (dettoT > 0) { dettoT -= dt; if (dettoT <= 0) $('detto').classList.remove('su'); } if (G.viaT && G.ora - G.viaT > 1.1) { $('via').hidden = true; G.viaT = 0; } mappa();

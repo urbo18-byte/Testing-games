@@ -45,6 +45,7 @@ nav { display: grid; gap: 8px; grid-template-columns: 1fr 1fr; } nav button:nth-
 .bar { flex: 1; height: 10px; background: var(--scuro); overflow: hidden; } .bar b { display: block; height: 100%; background: #9cc06a; }
 .lista { list-style: none; margin: 0; padding: 0; } .lista li { display: flex; gap: 10px; align-items: center; justify-content: space-between; padding: 9px 0; border-top: 1px solid rgba(240, 198, 89, .3); } .lista li:first-child { border-top: 0; padding-top: 2px; } .lista div { min-width: 0; } .lista p { font-size: 16px; line-height: 1.28; margin-top: 2px; } .lista .nota { color: var(--oro); } .lista button { flex: none; min-width: 94px; padding: 8px; } .lista em { flex: none; font-style: normal; font-size: 15px; color: var(--velo); } .lista h3 .pip { margin-left: 6px; }
 dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; margin: 0; } dt { color: var(--velo); } dd { margin: 0; text-align: right; font-weight: 700; } .nuova { font-size: 18px; color: var(--oro); }
+.voce { font-style: italic; opacity: .95; border-left: 3px solid #f0c659; padding: 2px 0 2px 12px; } .voce b { display: block; font-style: normal; font-size: 14px; opacity: .8; }
 .sint { font-size: 18px; line-height: 1.38; text-wrap: pretty; } .sai { border-top: 1px solid rgba(240, 198, 89, .45); padding-top: 10px; display: grid; gap: 6px; } .sai h2 { font-size: 21px; color: var(--oro); } .sai .sint { font-size: 16px; line-height: 1.32; } .punti { font-size: 46px; line-height: 1; color: var(--oro); } textarea { width: 100%; font: 15px/1.3 inherit; background: var(--scuro); color: var(--chiaro); border: 1px solid var(--oro); user-select: text; -webkit-user-select: text; }
 
 /* Durante il duello */
@@ -454,17 +455,17 @@ const Figure = (() => {
     stanco: P({ hx: -4, hy: -80, lean: 0.5, head: 0.42, rx: 16, ry: 56, ra: 1.1, lx: 18, ly: 58, la: 0.4, fx: 26, bx: -30 }),
     rete: P({ hx: -2, hy: -62, lean: 0.42, head: 0.3, rx: 24, ry: 26, ra: 0.6, lx: 26, ly: 34, la: 0.3, fx: 34, bx: -40 }),
     resa: P({ hx: -8, hy: -50, lean: 0.06, head: -0.08, rx: 22, ry: -66, ra: 0, lx: 20, ly: 42, la: 0.12, fx: 30, bx: -44, by: 0 }),
-    vittoria: P({ hy: -97, lean: -0.05, head: -0.18, rx: 26, ry: -66, ra: -1.45, lx: 26, ly: 46, la: 0.1, fx: 18, bx: -20 }),
-    saluto: P({ hy: -97, lean: 0, rx: 22, ry: -60, ra: -1.5, lx: 24, ly: 44, fx: 14, bx: -16 }),
-    ferma: P({ hy: -97, lean: 0.03, rx: 46, ry: 6, ra: 0.02, lx: 20, ly: 48, fx: 16, bx: -18 }),
-    calmo: P({ hy: -97, lean: 0, rx: 20, ry: 44, ra: 0.5, lx: 18, ly: 50, fx: 14, bx: -16 }),
-    passo1: P({ hy: -95, lean: 0.1, fx: 30, bx: -26, by: -8, rx: 16, ry: 40, ra: 0.6, lx: 30, ly: 34 }),
-    passo2: P({ hy: -95, lean: 0.1, fx: -8, fy: -8, bx: 10, rx: 8, ry: 42, ra: 0.8, lx: 26, ly: 38 }),
+    vittoria: P({ hy: -106, lean: -0.05, head: -0.18, rx: 26, ry: -66, ra: -1.45, lx: 26, ly: 46, la: 0.1, fx: 18, bx: -20 }),
+    saluto: P({ hy: -107, lean: 0, rx: 22, ry: -60, ra: -1.5, lx: 24, ly: 44, fx: 14, bx: -16 }),
+    ferma: P({ hy: -106, lean: 0.03, rx: 46, ry: 6, ra: 0.02, lx: 20, ly: 48, fx: 16, bx: -18 }),
+    calmo: P({ hy: -107, lean: 0, rx: 20, ry: 44, ra: 0.5, lx: 18, ly: 50, fx: 14, bx: -16 }),
+    passo1: P({ hy: -102, lean: 0.12, fx: 34, bx: -30, by: -8, rx: 16, ry: 40, ra: 0.6, lx: 30, ly: 34 }),
+    passo2: P({ hy: -106, lean: 0.12, fx: -10, fy: -13, bx: 6, rx: 8, ry: 42, ra: 0.8, lx: 26, ly: 38 }),
   };
   const CHIAVI = Object.keys(base);
 
   /** Quanto in fretta il corpo raggiunge ogni posa. */
-  const RITMO = { fermo: 9, guardia: 22, carica: 14, piena: 12, annuncioq: 13, annuncioh: 9, annuncioa: 9, colpoq: 42, colpoh: 34, colpoa: 36, ripresa: 13, schiva: 26, colpito: 30, aperto: 10, stanco: 7, rete: 14, resa: 5, vittoria: 6, saluto: 7, ferma: 8, calmo: 6, passo1: 9, passo2: 9 };
+  const RITMO = { fermo: 9, guardia: 22, carica: 14, piena: 12, annuncioq: 13, annuncioh: 9, annuncioa: 9, colpoq: 42, colpoh: 34, colpoa: 36, ripresa: 13, schiva: 26, colpito: 30, aperto: 10, stanco: 7, rete: 14, resa: 5, vittoria: 6, saluto: 7, ferma: 8, calmo: 6, passo1: 15, passo2: 15 };
 
   function posaDi(f, piena) {
     if (f.st === 'annuncio' || f.st === 'finta') return 'annuncio' + (f.m || 'q');
@@ -477,7 +478,7 @@ const Figure = (() => {
   function anima(corpo, nome, dt) {
     const q = POSE[nome], k = 1 - Math.exp(-(RITMO[nome] || 10) * dt);
     for (const c of CHIAVI) corpo[c] += (q[c] - corpo[c]) * k;
-    corpo.t = (corpo.t || 0) + dt;
+    corpo.t = (corpo.t || 0) + dt; corpo.molla = (corpo.molla || 0) + ((nome === 'fermo' || nome === 'guardia' ? 1 : 0) - (corpo.molla || 0)) * k;
   }
 
   // ---------- Pennello
@@ -669,7 +670,7 @@ const Figure = (() => {
     g = gc; piatto = o.ombra || null;
     const T = o.tipo, c = o.corpo, C = o.legno ? { ...COLORI[T], ...LEGNO, panno: COLORI[T].panno, panno2: COLORI[T].panno2 } : COLORI[T];
     const pelle = PELLI[(o.pelle || 0) % PELLI.length], vicinoSpada = o.verso > 0;
-    const resp = Math.sin((c.t || 0) * 3.1) * 1.3;
+    const resp = Math.sin((c.t || 0) * 3.1) * 1.3 + (c.molla || 0) * Math.sin((c.t || 0) * 7.4) * 2.4;
     const hx = c.hx, hy = c.hy + resp * 0.5, L = 56;
     const sx = hx + Math.sin(c.lean) * L, sy = hy - Math.cos(c.lean) * L + resp;
     const arma = { x: sx + c.rx, y: sy + c.ry }, sc = { x: sx + c.lx, y: sy + c.ly };
@@ -690,12 +691,12 @@ const Figure = (() => {
     };
     const braccioScudo = () => {
       let tx = sc.x, ty = sc.y;
-      if (rez && !o.disarmato) { tx = arma.x + Math.cos(c.ra) * 34; ty = arma.y + Math.sin(c.ra) * 34; if (Math.hypot(tx - sx, ty - sy) > 66) { tx = sx + 40; ty = sy + 30; } }
+      if (rez && !o.disarmato) { tx = arma.x + Math.cos(c.ra) * 34; ty = arma.y + Math.sin(c.ra) * 34; if (Math.hypot(tx - sx, ty - sy) > 66) { tx = sx + 20; ty = sy + 60; } }
       const k = piega(sx + 3, sy + 4, tx, ty, 34, 32, 1), col = vicinoSpada ? pelle[1] : pelle[0];
       arto(sx + 3, sy + 4, k.kx, k.ky, 10, 7.8, col, pelle[1], 0.25);
       arto(k.kx, k.ky, k.bx, k.by, 7.6, 5.6, col, pelle[1], 0.25);
       if (rez) { fasce(sx + 3, sy + 4, k.kx, k.ky, 9.4, 7.8, '#e4d3ac', '#a88a58', 4); fasce(k.kx, k.ky, k.bx, k.by, 7.4, 6, '#e4d3ac', '#a88a58', 4); via(C.met[0], `M${sx - 8} ${sy + 12} L${sx - 4} ${sy - 22} Q${sx + 12} ${sy - 26} ${sx + 17} ${sy - 12} L${sx + 16} ${sy + 12}Z`, 2.2); if (!piatto) { tratto(C.met[1], 2); g.beginPath(); g.moveTo(sx, sy - 14); g.lineTo(sx + 9, sy + 4); g.stroke(); } }
-      disco(col, k.bx, k.by, 6);
+      disco(col, k.bx, k.by, 6); if (!piatto) { tratto(INCHIOSTRO, 1.8); g.beginPath(); g.arc(k.bx, k.by, 6, 0, TAU); g.stroke(); }
       if (scudoSu) con(k.bx + 2, k.by, c.la, () => scudo(T, C, !vicinoSpada, o.mig));
     };
     const torso = () => {
@@ -758,7 +759,7 @@ const Scena = (() => {
 
   function crea(cv) {
     const g = cv.getContext('2d'); let W = 300, H = 300, D = 1, sc = 1, suolo = 200, oriz = 150, muro = 90, alto = 0, L = LUOGHI.ludus, id = 'ludus', fondo = null, strisce = [], file = 0, t = 0, scossa = 0, giorno = 0;
-    let part = [], scritte = [], lampi = [];
+    let part = [], scritte = [], lampi = [], orme = [], luci = null, posa = null; const aria = Array.from({ length: 34 }, () => ({ x: Math.random(), y: Math.random(), v: 0.4 + Math.random(), r: 0.7 + Math.random() * 1.5 }));
     const PW = 26, PH = 40, QUANTI = 28; // misure di uno spettatore e lunghezza delle strisce
 
     // ---------- Pubblico: tre strisce (seduto, braccia in alto, panni bianchi)
@@ -777,6 +778,7 @@ const Scena = (() => {
     function faiFondo() {
       file = L.file && lim(Math.floor((oriz - muro - alto - (L.velo ? 95 : 130) * sc) / (passoFila() * 0.93)), L.file, L.file + 6); fondo = tela(W * D, H * D); const c = fondo.getContext('2d'), r = rng(5), [p1, p2, p3] = L.pietra; c.scale(D, D);
       const cielo = c.createLinearGradient(0, 0, 0, oriz - muro); cielo.addColorStop(0, L.cielo[0]); cielo.addColorStop(1, L.cielo[1]); c.fillStyle = cielo; c.fillRect(0, 0, W, oriz);
+      { const q = c.createRadialGradient(W * 0.1, alto, 0, W * 0.1, alto, W * 0.6); q.addColorStop(0, 'rgba(255,244,200,.85)'); q.addColorStop(0.3, 'rgba(255,236,180,.35)'); q.addColorStop(1, 'rgba(255,236,180,0)'); c.fillStyle = q; c.fillRect(0, 0, W, oriz); }
       for (let i = 0; i < 4; i++) { const x = r() * W, y = alto + (r() * 0.5 + 0.05) * Math.max(40, oriz - muro - alto - 150 * sc), w = (50 + r() * 60) * sc; c.fillStyle = 'rgba(255,250,235,.55)'; c.beginPath(); c.ellipse(x, y, w, 9 * sc, 0, 0, TAU); c.ellipse(x - w * 0.25, y - 8 * sc, w * 0.42, 12 * sc, 0, 0, TAU); c.ellipse(x + w * 0.2, y - 6 * sc, w * 0.36, 10 * sc, 0, 0, TAU); c.fill(); }
       const via = (col, d) => { c.fillStyle = col; c.fill(new Path2D(d)); };
       if (id === 'ludus') {
@@ -801,9 +803,29 @@ const Scena = (() => {
         for (const k of W > 640 ? [-1, 1] : []) { const x = W / 2 + k * Math.min(W * 0.4, 520 * sc), w = 40 * sc, h = muro * 0.94; c.fillStyle = p1; c.beginPath(); c.roundRect(x - w - 8 * sc, oriz - h - 6 * sc, w * 2 + 16 * sc, h + 6 * sc, [w, w, 0, 0]); c.fill(); c.fillStyle = '#241009'; c.beginPath(); c.roundRect(x - w, oriz - h, w * 2, h, [w, w, 0, 0]); c.fill(); c.strokeStyle = '#6b4a2c'; c.lineWidth = 3 * sc; for (let i = -3; i <= 3; i++) { c.beginPath(); c.moveTo(x + i * 11 * sc, oriz); c.lineTo(x + i * 11 * sc, oriz - h + Math.abs(i) * 7 * sc + 3 * sc); c.stroke(); } for (let i = 1; i < 4; i++) { c.beginPath(); c.moveTo(x - w, oriz - i * h * 0.22); c.lineTo(x + w, oriz - i * h * 0.22); c.stroke(); } }
       }
       const s = c.createLinearGradient(0, oriz, 0, Math.max(suolo + 60 * sc, oriz + 40)); s.addColorStop(0, L.sabbia[1]); s.addColorStop(0.35, L.sabbia[0]); s.addColorStop(1, L.sabbia[1]); c.fillStyle = s; c.fillRect(0, oriz, W, H - oriz);
-      c.fillStyle = 'rgba(70,34,16,.28)'; c.fillRect(0, oriz, W, 7 * sc);
+      c.fillStyle = 'rgba(70,34,16,.28)'; c.fillRect(0, oriz, W, 7 * sc); { const q = c.createLinearGradient(0, oriz, 0, oriz + 46 * sc); q.addColorStop(0, 'rgba(74,34,24,.34)'); q.addColorStop(1, 'rgba(74,34,24,0)'); c.fillStyle = q; c.fillRect(0, oriz, W, 46 * sc); }
+      for (let i = 0; i < 9; i++) { const y = oriz + (H - oriz) * (0.12 + i * 0.1), k = 0.5 + i * 0.16; c.strokeStyle = i % 2 ? 'rgba(255,240,200,.22)' : 'rgba(120,72,32,.13)'; c.lineWidth = 2.4 * k * sc; c.beginPath(); for (let x = -20; x <= W + 20; x += 24 * sc) c.lineTo(x, y + Math.sin(x / (52 * sc) + i * 1.9) * 3.4 * k * sc + Math.sin(x / (19 * sc) + i) * 1.2 * sc); c.stroke(); }
+      for (let i = 0; i < 900; i++) { const y = oriz + (H - oriz) * r(), k = 0.5 + (y - oriz) / (H - oriz + 1); c.fillStyle = i % 3 ? 'rgba(104,60,26,.2)' : 'rgba(255,248,222,.4)'; c.fillRect(r() * W, y, 1.5 * k * sc, 1.1 * k * sc); }
+      for (let i = 0; i < 22; i++) { const y = oriz + 24 * sc + (H - oriz) * r(), x = r() * W, q = (1 + r() * 2) * sc; c.fillStyle = 'rgba(70,34,16,.3)'; c.beginPath(); c.ellipse(x + q, y + q * 0.4, q * 1.5, q * 0.7, 0, 0, TAU); c.fill(); c.fillStyle = '#a97c4e'; c.beginPath(); c.ellipse(x, y, q, q * 0.75, 0, 0, TAU); c.fill(); c.fillStyle = 'rgba(255,240,210,.6)'; c.fillRect(x - q * 0.5, y - q * 0.5, q * 0.7, q * 0.4); }
       for (let i = 0; i < 260; i++) { const y = oriz + 10 * sc + (H - oriz) * r() ** 1.5, k = 0.4 + (y - oriz) / (120 * sc); c.fillStyle = r() < 0.5 ? 'rgba(120,72,32,.17)' : 'rgba(255,244,210,.28)'; c.beginPath(); c.ellipse(r() * W, y, (6 + r() * 18) * k * sc, (0.8 + r() * 1.4) * k * sc, 0, 0, TAU); c.fill(); }
       if (id === 'ludus') { const x = W * 0.5 + Math.min(230 * sc, W * 0.36), y = suolo - 34 * sc; c.fillStyle = 'rgba(70,34,16,.25)'; c.beginPath(); c.ellipse(x + 26 * sc, y, 44 * sc, 7 * sc, 0, 0, TAU); c.fill(); c.fillStyle = '#8a5a33'; c.strokeStyle = INCH; c.lineWidth = 2 * sc; c.beginPath(); c.roundRect(x - 9 * sc, y - 150 * sc, 18 * sc, 152 * sc, 5 * sc); c.fill(); c.stroke(); c.strokeStyle = '#5c3a20'; c.lineWidth = 1.6 * sc; for (let i = 0; i < 9; i++) { const q = y - 135 * sc + r() * 95 * sc; c.beginPath(); c.moveTo(x - 8 * sc, q); c.lineTo(x + (r() * 12 - 2) * sc, q + 5 * sc); c.stroke(); } }
+    }
+    /** Luce ferma sopra pubblico e muro: ombra del velario in alto, lame di sole da sinistra, bordi più scuri. */
+    function faiLuci() {
+      luci = tela(W, H); const c = luci.getContext('2d'); let q;
+      if (L.file) { const y0 = cima() - 40 * sc, y1 = oriz; q = c.createLinearGradient(0, y0, 0, y1); q.addColorStop(0, 'rgba(58,22,40,.46)'); q.addColorStop(0.55, 'rgba(58,22,40,.16)'); q.addColorStop(1, 'rgba(58,22,40,.05)'); c.fillStyle = q; c.fillRect(0, y0, W, y1 - y0); q = c.createLinearGradient(0, 0, W, 0); q.addColorStop(0, 'rgba(255,226,150,.26)'); q.addColorStop(0.45, 'rgba(255,226,150,.05)'); q.addColorStop(1, 'rgba(50,20,50,.24)'); c.fillStyle = q; c.fillRect(0, y0, W, y1 - y0); }
+      else { q = c.createLinearGradient(0, oriz - 150 * sc, 0, oriz - 60 * sc); q.addColorStop(0, 'rgba(30,8,12,.5)'); q.addColorStop(1, 'rgba(30,8,12,0)'); c.fillStyle = q; c.fillRect(0, oriz - 147 * sc, W, 90 * sc); q = c.createLinearGradient(0, 0, W, 0); q.addColorStop(0, 'rgba(255,220,150,.22)'); q.addColorStop(0.5, 'rgba(255,220,150,0)'); q.addColorStop(1, 'rgba(40,14,34,.26)'); c.fillStyle = q; c.fillRect(0, 0, W, oriz); }
+      c.save(); c.globalCompositeOperation = 'lighter'; for (const [a, w, f] of [[-0.05, 0.13, 0.09], [0.16, 0.07, 0.06], [0.3, 0.16, 0.05]]) { q = c.createLinearGradient(0, alto, 0, suolo + 30 * sc); q.addColorStop(0, `rgba(255,232,170,${f * 1.5})`); q.addColorStop(1, 'rgba(255,232,170,0)'); c.fillStyle = q; c.beginPath(); c.moveTo(W * a, alto); c.lineTo(W * (a + w), alto); c.lineTo(W * (a + w * 1.7 + 0.42), H); c.lineTo(W * (a + 0.34), H); c.fill(); }
+      q = c.createRadialGradient(W * 0.46, suolo, 0, W * 0.46, suolo, W * 0.5); q.addColorStop(0, 'rgba(255,236,180,.22)'); q.addColorStop(1, 'rgba(255,236,180,0)'); c.save(); c.translate(0, suolo * 0.78); c.scale(1, 0.22); c.fillStyle = q; c.fillRect(0, suolo - W, W, W * 2); c.restore(); c.restore();
+      q = c.createRadialGradient(W / 2, suolo - 60 * sc, Math.min(W, H) * 0.42, W / 2, suolo - 60 * sc, Math.max(W, H) * 0.86); q.addColorStop(0, 'rgba(40,12,20,0)'); q.addColorStop(1, 'rgba(40,12,20,.42)'); c.fillStyle = q; c.fillRect(0, 0, W, H);
+    }
+    /** Una figura con il sole da sinistra: prima si disegna da parte, poi la luce si stende solo dove c'è lei. */
+    function illumina(f, x, y, k) {
+      const s = sc * k, w = 380 * s, h = 330 * s, pw = Math.ceil(w * D), ph = Math.ceil(h * D); if (!posa) posa = tela(1, 1); if (posa.width < pw || posa.height < ph) { posa.width = Math.max(pw, posa.width); posa.height = Math.max(ph, posa.height); }
+      const c = posa.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, pw + 2, ph + 2); c.setTransform(D * s, 0, 0, D * s, (w / 2) * D, (h - 42 * s) * D); Figure.disegna(c, f);
+      c.setTransform(D * s, 0, 0, D * s, (w / 2) * D, (h - 42 * s) * D); c.globalCompositeOperation = 'source-atop'; let q = c.createLinearGradient(-62, -150, 66, -96); q.addColorStop(0, 'rgba(255,236,176,.42)'); q.addColorStop(0.34, 'rgba(255,236,176,.08)'); q.addColorStop(0.56, 'rgba(60,18,44,.05)'); q.addColorStop(1, 'rgba(52,14,46,.46)'); c.fillStyle = q; c.fillRect(-190, -288, 380, 330);
+      q = c.createLinearGradient(0, -70, 0, 12); q.addColorStop(0, 'rgba(70,24,16,0)'); q.addColorStop(1, 'rgba(70,24,16,.34)'); c.fillStyle = q; c.fillRect(-190, -70, 380, 112); c.globalCompositeOperation = 'source-over';
+      g.drawImage(posa, 0, 0, pw, ph, x - w / 2, y - (h - 42 * s), w, h);
     }
     const passoFila = () => 31 * sc, cima = () => oriz - muro - passoFila() * file * 0.93;
 
@@ -839,7 +861,7 @@ const Scena = (() => {
     const polvere = (x, n = 8, f = 1) => { for (let i = 0; i < n; i++) part.push({ k: 'p', x: x + (Math.random() - 0.5) * 50, y: -2, vx: (Math.random() - 0.5) * 90 * f, vy: -20 - Math.random() * 40 * f, r: 5 + Math.random() * 9, t: 0, d: 0.5 + Math.random() * 0.5 }); };
     const scintille = (x, y, n = 10, col = '#fff3c4') => { for (let i = 0; i < n; i++) { const a = Math.random() * TAU, v = 120 + Math.random() * 260; part.push({ k: 's', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: 2 + Math.random() * 2, t: 0, d: 0.2 + Math.random() * 0.25, col }); } };
     const scritta = (testo, x, y, o = {}) => { scritte.push({ testo, x, y, t: 0, d: o.d || 1, col: o.col || '#fff', g: o.g || 26 }); if (scritte.length > 6) scritte.shift(); };
-    const lampo = (x, y, r = 40, col = '#fff') => lampi.push({ x, y, r, t: 0, col });
+    const orma = (x, w = 20) => { orme.push({ x: x + (Math.random() - 0.5) * 12, y: 3 + Math.random() * 13, w: w * (0.8 + Math.random() * 0.5) }); if (orme.length > 90) orme.shift(); }, lampo = (x, y, r = 40, col = '#fff') => lampi.push({ x, y, r, t: 0, col });
     function effetti(dt, X) {
       part = part.filter((p) => (p.t += dt) < p.d); for (const p of part) { p.x += p.vx * dt; p.y += p.vy * dt; if (p.k === 's') p.vy += 500 * dt; else { p.vx *= 1 - 2 * dt; p.vy += 30 * dt; } const u = p.t / p.d; if (p.k === 'p') { g.globalAlpha = 0.5 * (1 - u); g.fillStyle = L.sabbia[0]; g.beginPath(); g.arc(X(p.x), suolo + p.y * sc, p.r * (1 + u) * sc, 0, TAU); g.fill(); } else { g.globalAlpha = 1 - u; g.strokeStyle = p.col; g.lineWidth = p.r * sc; g.lineCap = 'round'; g.beginPath(); g.moveTo(X(p.x), suolo + p.y * sc); g.lineTo(X(p.x - p.vx * 0.03), suolo + (p.y - p.vy * 0.03) * sc); g.stroke(); } }
       lampi = lampi.filter((p) => (p.t += dt) < 0.16); for (const p of lampi) { const u = p.t / 0.16; g.globalAlpha = 1 - u; g.fillStyle = p.col; g.save(); g.translate(X(p.x), suolo + p.y * sc); g.beginPath(); for (let i = 0; i < 16; i++) { const a = (i / 16) * TAU, q = (i % 2 ? 0.35 : 1) * p.r * (0.5 + u) * sc; g.lineTo(Math.cos(a) * q, Math.sin(a) * q); } g.fill(); g.restore(); }
@@ -852,22 +874,33 @@ const Scena = (() => {
       t += dt; scossa = Math.max(0, scossa - dt * 30); const z = o.zoom || 1, X = (x) => W / 2 + x * sc;
       g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(0, 0, W, H); if (!fondo) return;
       g.save(); g.translate(o.spX || 0, o.spY || 0); const fy = suolo - 90 * sc, dx = (Math.random() - 0.5) * scossa, dy = (Math.random() - 0.5) * scossa; g.translate(W / 2 + dx, fy + dy); g.scale(z, z); g.translate(-W / 2 - (o.guarda || 0) * sc * (z - 1), -fy);
-      if (o.spX) g.drawImage(fondo, 0, 0, fondo.width, fondo.height, W - 1, 0, W, H); g.drawImage(fondo, 0, 0, W, H); pubblico(o.ecc || 0, o.modo); palco(o.mano); velario();
+      if (o.spX) g.drawImage(fondo, 0, 0, fondo.width, fondo.height, W - 1, 0, W, H); g.drawImage(fondo, 0, 0, W, H); pubblico(o.ecc || 0, o.modo); palco(o.mano); velario(); if (!luci) faiLuci(); g.drawImage(luci, o.spX ? -Math.abs(o.spX) : 0, 0, W + (o.spX ? Math.abs(o.spX) * 2 : 0), H);
+      for (const p of orme) { const x = X(p.x), y = suolo + p.y * sc, w = p.w * sc; g.fillStyle = 'rgba(96,52,24,.17)'; g.beginPath(); g.ellipse(x, y, w, w * 0.2, 0, 0, TAU); g.fill(); g.fillStyle = 'rgba(255,240,204,.26)'; g.beginPath(); g.ellipse(x + w * 0.16, y + w * 0.16, w * 0.86, w * 0.08, 0, 0, TAU); g.fill(); }
       if (L.velo) { g.fillStyle = 'rgba(70,30,20,.10)'; g.beginPath(); g.moveTo(0, oriz); g.lineTo(W * 0.42, oriz); g.lineTo(W * 0.2, H); g.lineTo(0, H); g.fill(); }
       if (o.prima) o.prima(g, X, suolo, sc);
       const F = [...o.figure].sort((a, b) => (a.piano || 0) - (b.piano || 0));
-      for (const f of F) { const y = suolo + (f.y || 0) * sc, k = f.scala || 1; g.save(); g.translate(X(f.x), y); g.transform(1, 0, -0.75, 0.2, 0, 0); g.globalAlpha = 0.24; g.scale(sc * k, sc * k); Figure.disegna(g, { ...f, ombra: '#3a1a10' }); g.restore(); }
-      for (const f of F) { const y = suolo + (f.y || 0) * sc, k = f.scala || 1; g.save(); g.translate(X(f.x), y); g.scale(sc * k, sc * k); Figure.disegna(g, f); if (f.rete) Figure.rete(g, 6 * f.verso, -78, 62, t, 1); g.restore(); }
-      if (o.dopo) o.dopo(g, X, suolo, sc); if (o.buio) { g.fillStyle = `rgba(24,9,6,${o.buio})`; g.fillRect(-W, -H, W * 3, H * 3); } effetti(dt, X); g.restore();
+      for (const f of F) { const y = suolo + (f.y || 0) * sc, k = f.scala || 1; g.save(); g.translate(X(f.x), y); g.transform(1, 0, -0.75, 0.2, 0, 0); g.globalAlpha = 0.27; g.scale(sc * k, sc * k); Figure.disegna(g, { ...f, ombra: '#3a1420' }); g.restore(); const q = f.corpo; for (const a of [q.fx, q.bx]) { g.globalAlpha = 0.3; g.fillStyle = '#3a1420'; g.beginPath(); g.ellipse(X(f.x) + (a * f.verso + 6) * sc * k, y + 2 * sc * k, 23 * sc * k, 5 * sc * k, 0, 0, TAU); g.fill(); } g.globalAlpha = 1; }
+      for (const f of F) { const y = suolo + (f.y || 0) * sc, k = f.scala || 1; illumina({ ...f, scala: 1 }, X(f.x), y, k); if (f.scia) sciaDi(f, X(f.x), y, sc * k); g.save(); g.translate(X(f.x), y); g.scale(sc * k, sc * k); if (f.rete) Figure.rete(g, 6 * f.verso, -78, 62, t, 1); g.restore(); }
+      pulviscolo(dt); if (o.dopo) o.dopo(g, X, suolo, sc); if (o.buio) { g.fillStyle = `rgba(24,9,6,${o.buio})`; g.fillRect(-W, -H, W * 3, H * 3); } effetti(dt, X); g.restore();
     }
 
-    function luogo(q) { if (q === id && fondo) return; id = q; L = LUOGHI[q]; part = []; scritte = []; if (fondo) faiFondo(); }
+    /** La scia bianca dell'arma: dritta per l'affondo, ad arco per il colpo pesante. */
+    function sciaDi(f, x, y, s) {
+      const a = f.scia; g.save(); g.translate(x, y); g.scale(s * f.verso, s); g.globalCompositeOperation = 'lighter';
+      if (f.sciaM === 'h') { const q = g.createLinearGradient(-20, -230, 120, -90); q.addColorStop(0, 'rgba(255,240,200,0)'); q.addColorStop(1, `rgba(255,240,200,${0.62 * a})`); g.fillStyle = q; g.beginPath(); g.moveTo(-30, -226); g.quadraticCurveTo(118, -232, 140, -84); g.quadraticCurveTo(96, -178, -30, -226); g.fill(); }
+      else for (const [dy, w, l] of [[0, 5, 120], [-9, 2.4, 82], [8, 2.4, 70]]) { const q = g.createLinearGradient(128 - l, 0, 134, 0); q.addColorStop(0, 'rgba(255,244,214,0)'); q.addColorStop(1, `rgba(255,244,214,${0.6 * a})`); g.fillStyle = q; g.beginPath(); g.moveTo(134 - l, -118 + dy); g.lineTo(136, -118 + dy - w / 2); g.lineTo(136, -118 + dy + w / 2); g.fill(); }
+      g.restore();
+    }
+    /** Polvere nell'aria: si vede solo dove batte il sole. */
+    function pulviscolo(dt) { for (const p of aria) { p.x += dt * 0.008 * p.v; p.y += Math.sin(t * 0.5 * p.v + p.x * 9) * dt * 0.012; if (p.x > 1) p.x = 0; const a = lim(1.1 - p.x, 0, 1) * (0.35 + 0.35 * Math.sin(t * p.v + p.y * 20)); if (a <= 0.02) continue; g.globalAlpha = a; g.fillStyle = '#fff2c8'; g.beginPath(); g.arc(p.x * W, alto + p.y * (suolo - alto), p.r * Math.max(1, sc), 0, TAU); g.fill(); } g.globalAlpha = 1; }
+
+    function luogo(q) { luci = null; orme = q === id ? orme : []; if (q === id && fondo) return; id = q; L = LUOGHI[q]; part = []; scritte = []; if (fondo) faiFondo(); }
     /** Le misure arrivano da chi impagina: spazio occupato sopra, sotto e ai lati. */
     function misura(w, h, o = {}) {
       W = w; H = h; D = Math.min(2, window.devicePixelRatio || 1); cv.width = W * D; cv.height = H * D; cv.style.width = W + 'px'; cv.style.height = H + 'px'; alto = o.alto || 0;
-      const largo = W - (o.sx || 0) - (o.dx || 0), libero = H - alto - (o.basso || 0); sc = lim(Math.min(largo / 400, libero / 330), 0.45, 2.3); suolo = H - (o.basso || 0) - Math.max(16, 26 * sc); if (libero > 480 * sc) suolo -= (libero - 480 * sc) * 0.32; oriz = suolo - 58 * sc; muro = 74 * sc; faiPubblico(); faiFondo();
+      const largo = W - (o.sx || 0) - (o.dx || 0), libero = H - alto - (o.basso || 0); sc = lim(Math.min(largo / 400, libero / 330), 0.45, 2.3); suolo = H - (o.basso || 0) - Math.max(16, 26 * sc); if (libero > 480 * sc) suolo -= (libero - 480 * sc) * 0.32; oriz = suolo - 58 * sc; muro = 74 * sc; luci = null; posa = null; faiPubblico(); faiFondo();
     }
-    return { misura, luogo, disegna, polvere, scintille, scritta, lampo, scuoti: (v) => { scossa = Math.max(scossa, v); }, pulisci() { part = []; scritte = []; lampi = []; }, get sc() { return sc; }, get suolo() { return suolo; }, get id() { return id; }, X: (x) => W / 2 + x * sc };
+    return { misura, luogo, disegna, polvere, scintille, scritta, lampo, orma, scuoti: (v) => { scossa = Math.max(scossa, v); }, pulisci() { orme = []; part = []; scritte = []; lampi = []; }, get sc() { return sc; }, get suolo() { return suolo; }, get id() { return id; }, X: (x) => W / 2 + x * sc };
   }
   return { crea, LUOGHI };
 })();
@@ -912,8 +945,35 @@ const Dati = {
     verona: { reziario: ['Generoso', 'La sua lapide è a Verona: reziario di Alessandria, 27 combattimenti, mai sconfitto.'] },
     nemausus: { reziario: ['Lucio Pompeo', 'La sua lapide è a Nîmes: reziario, morto a venticinque anni.'], mirmillone: ['Colombo', 'La sua lapide è a Nîmes: mirmillone, morto a venticinque anni.'] },
     puteoli: { trace: ['Ilaro', 'Un graffito di Pompei gli dà 14 combattimenti e 12 vittorie. Poi incontrò un esordiente e perse.'], mirmillone: ['Marco Attilio', 'L’esordiente che, secondo un graffito di Pompei, batté il famoso Ilaro.'], reziario: ['Crescente', 'Reziario davvero esistito: il suo nome è inciso sui muri di Pompei.'], secutor: ['Astianatte', 'È in un mosaico romano: preso nella rete, vinse lo stesso.'] },
-    roma: { secutor: ['Flamma', 'Siriano: 34 combattimenti, 21 vittorie, 9 pari, 4 volte graziato. È sulla sua lapide.'], reziario: ['Calendione', 'È nel mosaico con Astianatte: tirò la rete per primo, e perse.'], trace: ['Celado', 'I muri di Pompei lo chiamano il sospiro delle ragazze.'], mirmillone: ['Spiculo', 'Il preferito di Nerone, che gli regalò case e terre degne di un generale in trionfo.'] },
+    roma: { secutor: ['Flamma', 'Siriano: 34 combattimenti, 21 vittorie, 9 pari, 4 volte graziato. È sulla sua lapide.'], reziario: ['Calendione', 'È nel mosaico con Astianatte: tirò la rete per primo, e perse.'], trace: ['Celado', 'I muri di Pompei lo chiamano il sospiro delle ragazze.'], mirmillone: ['Spiculo', 'Porta il nome del preferito di Nerone, che allo Spiculo vero regalò case e terre degne di un generale in trionfo.'] },
   },
+  /** La storia della scuola: Numerio, il maestro, e Sestio, il rivale, sono inventati. */
+  STORIA: [
+    { t: 'Un ludus in eredità', x: ['Tuo zio ti ha lasciato un cortile, un palo da allenamento e un debito. In un angolo c’è ancora Numerio, il maestro: ha un occhio solo e ci vede meglio di tutti.', '“Tuo zio aveva promesso di portare un uomo al Colosseo e di riportarlo a casa libero”, dice. “È morto prima. Tu hai da fare?”'] },
+    { t: 'La strada per Nemausus', x: ['Verona vi saluta con due forme di formaggio e una multa per il carro. Numerio dorme seduto, con la mano sull’elsa.', 'Alla locanda vi raggiunge Sestio, lanista ricco e profumato. Guarda i tuoi e ride: “Ci vediamo a Roma. Se ci arrivate”. Numerio apre l’occhio buono. “Io ci sono già stato”, dice, e lo richiude.'] },
+    { t: 'Il mare di Puteoli', x: ['Al porto scaricano grano, vetro e pantere. I tuoi non avevano mai visto il mare: ci entrano con i sandali.', 'Di notte Numerio racconta. Il gladiatore che lo zio voleva liberare era lui. Mancava un duello. Poi arrivò Sestio, offrì il doppio per un altro nome, e il programma cambiò.'] },
+    { t: 'Roma', x: ['Cinquantamila posti, e da sotto sembrano di più. Sestio ha già i suoi campioni affissi sui muri, a lettere rosse.', 'Numerio si ferma davanti alla porta degli atleti e per la prima volta non trova una battuta. “Qui ho perso l’occhio”, dice. “E lì in alto, terza fila, ho visto tuo zio piangere. Entriamo.”'] },
+  ],
+  FINALE: 'Numerio guarda la spada di legno e non dice niente per un po’. Poi: “Tuo zio avrebbe pianto di nuovo”. Tre file più su, Sestio sta già uscendo, e nessuno si gira a guardarlo.',
+  /** Le frasi di Numerio al ludus: a = apertura, f = ferito, v = dopo una vittoria, p = dopo una sconfitta, r = tanti soldi. */
+  NUMERIO: {
+    a: ['Il palo non si è mai lamentato. Impara da lui.', 'Chi para tutto vince niente.', 'La spada è corta. Fai un passo in più.', 'Guarda le spalle, non la lama. Le spalle non sanno mentire.', 'Il fiato è come i soldi: si nota quando finisce.', 'Se il pubblico sbadiglia, hai già perso.', 'Prima si impara a cadere. Poi si impara a farci cadere gli altri.', 'Ho visto giganti finire a terra. Fanno solo più rumore.'],
+    f: ['Quello zoppica. Il medico costa meno di una lapide.', 'Il coraggio non chiude i tagli. L’ago sì.', 'Riposo oggi, o riposo per sempre. Scegli tu.'],
+    v: ['Bene. Adesso non crederci troppo.', 'Hai vinto. Lava la tunica e ricominciamo.', 'La folla urlava il tuo nome. Domani ne urlerà un altro.', 'Non male. Lo zio avrebbe detto “non male”. Era il suo massimo.'],
+    p: ['Hai perso e sei qui a raccontarlo. È già un mestiere.', 'Una sconfitta insegna. Due stancano.', 'Ti ha battuto uno più bravo. Per oggi.'],
+    r: ['Con quella borsa io passerei dal fabbro.', 'I sesterzi non parano i colpi. Il ferro del Norico sì.'],
+  },
+  /** Cosa dice l'avversario prima del duello, secondo l'indole. */
+  SFIDE: {
+    prudente: ['Ho tutto il giorno.', 'Vieni tu. Io aspetto.', 'Il mio scudo ha seppellito tre spade.'],
+    furioso: ['Finiamola prima di pranzo.', 'Ho detto al cuoco di tenermi caldo il piatto.', 'Saluta il cielo. È l’ultima cosa dritta che vedi.'],
+    astuto: ['A destra. O era a sinistra?', 'Ti insegno un trucco. Costa caro.', 'Guardami bene. Non servirà.'],
+    tenace: ['Cadrò. Domani, forse.', 'Il muro si stanca prima di me.', 'Picchia pure. Ho avuto fratelli maggiori.'],
+  },
+  /** Cosa dice il tuo quando vince. */
+  VINCE: ['Il prossimo.', 'Avevi detto qualcosa del pranzo?', 'Numerio, contalo.', 'Lo scudo te lo tengo io.', 'Bel colpo. Il mio, intendo.', 'Ho sudato. Poco.', 'Raccontalo ai nipoti.', 'La sabbia è morbida. Riposati.'],
+  /** Il pubblico annoiato gridava davvero così: Seneca, Lettere a Lucilio 7. */
+  FOLLA: ['Verbera!', 'Occide!', 'Ure!'],
   CAMPIONI: ['Massimo', 'Vittore', 'Ferocio', 'Invitto'],
 };
 
@@ -1023,9 +1083,14 @@ const PILLOLE = [
   }
   function ludus() {
     if (P.finita) return finale(); if (!P.glad.length) { const g = nuovo(scegli(Object.keys(M.TIPI)), Math.max(1, citta().st - 1)); P.glad.push(g); scelto = 0; salva(); return volontario(g); }
+    if ((P.cap ?? -1) < P.citta && !P.libera) return capitolo();
     const g = G(), T = M.TIPI[g.tipo], vm = M.vitaDi(g), altri = P.glad.filter((x) => x !== g);
-    mostra('ludus', testa_() + (P.glad.length > 1 ? `<div class="tipi">${P.glad.map((x, i) => `<button data-glad="${i}" aria-pressed="${x === g}">${x.nome}</button>`).join('')}</div>` : '') + `<section class="scheda"><h2>${g.nome}<small>${T.nome}. ${vps(g)}</small></h2><p class="riga">Salute ${barra(g.vita, vm)} <span>${Math.round(g.vita)}/${vm}</span></p><p class="tre">${Object.entries(STAT).map(([k, v]) => `<span>${v[0]} ${pip(g[k], 5)}</span>`).join('')}</p></section>${B('offerte', P.vinte >= citta().serve && !P.libera ? 'Sfida il campione' : 'Nell’arena', 'm grande')}<div class="quattro">${B('fabbro', 'Fabbro<small>Armi ed elmo</small>')}${B('allena', `Palestra<small>${P.fatto === P.giorno ? 'Già allenato' : 'Un esercizio al giorno'}</small>`)}${B('medico', `Medico<small>${g.vita >= vm ? 'Sta bene' : HS(Math.ceil((vm - g.vita) * 8))}</small>`, '', g.vita >= vm)}${B('mercato', `Mercato<small>${P.glad.length} di 4 gladiatori</small>`)}</div><p class="nota">${B('titolo', 'Menù', 'lnk')}</p>`, { luogo: 'ludus', figure: [...altri.slice(0, 3).map((x, i) => aspetto(x, 'calmo', [-150, 130, -90][i], { y: -26, scala: 0.72, piano: -1 })), aspetto(g, 'calmo', 0)] });
+    mostra('ludus', testa_() + (P.glad.length > 1 ? `<div class="tipi">${P.glad.map((x, i) => `<button data-glad="${i}" aria-pressed="${x === g}">${x.nome}</button>`).join('')}</div>` : '') + `<section class="scheda"><h2>${g.nome}<small>${T.nome}. ${vps(g)}</small></h2><p class="riga">Salute ${barra(g.vita, vm)} <span>${Math.round(g.vita)}/${vm}</span></p><p class="tre">${Object.entries(STAT).map(([k, v]) => `<span>${v[0]} ${pip(g[k], 5)}</span>`).join('')}</p></section><p class="voce"><b>Numerio</b>${numerio(g, vm)}</p>${B('offerte', P.vinte >= citta().serve && !P.libera ? 'Sfida il campione' : 'Nell’arena', 'm grande')}<div class="quattro">${B('fabbro', 'Fabbro<small>Armi ed elmo</small>')}${B('allena', `Palestra<small>${P.fatto === P.giorno ? 'Già allenato' : 'Un esercizio al giorno'}</small>`)}${B('medico', `Medico<small>${g.vita >= vm ? 'Sta bene' : HS(Math.ceil((vm - g.vita) * 8))}</small>`, '', g.vita >= vm)}${B('mercato', `Mercato<small>${P.glad.length} di 4 gladiatori</small>`)}</div><p class="nota">${B('titolo', 'Menù', 'lnk')}</p>`, { luogo: 'ludus', figure: [...altri.slice(0, 3).map((x, i) => aspetto(x, 'calmo', [-150, 130, -90][i], { y: -26, scala: 0.72, piano: -1 })), aspetto(g, 'calmo', 0)] });
   }
+  /** Il maestro commenta come vanno le cose. La frase resta la stessa per tutto il giorno. */
+  function numerio(g, vm) { const N = D.NUMERIO, k = g.vita < vm * 0.5 ? 'f' : P.esito && (P.giorno % 2 || P.esito === 'p') ? P.esito : P.soldi > 4000 ? 'r' : 'a'; return N[k][(P.giorno * 5 + P.citta * 3 + P.vinte) % N[k].length]; }
+  /** La storia va avanti a ogni città nuova. */
+  function capitolo() { const s = D.STORIA[P.citta]; P.cap = P.citta; salva(); mostra('capitolo', `<p class="nota">${citta().nome}</p><h1>${s.t}</h1>${s.x.map((q) => `<p class="sint">${q}</p>`).join('')}${B('ludus', 'Andiamo', 'm grande')}`, { luogo: P.citta === 3 ? 'roma' : 'ludus', ecc: 0.4, figure: [aspetto(G(), 'calmo', 0)] }); }
   function volontario(g) { mostra('volontario', `<h1>Un volontario</h1><p>Il ludus è vuoto. La sera bussa ${g.nome}, ${M.TIPI[g.tipo].nome.toLowerCase()}: vuole firmare il contratto. Non chiede niente, solo di combattere.</p><p class="nota">Chi sceglieva questo mestiere si chiamava auctoratus.</p>${B('ludus', 'Prendilo con te', 'm grande')}`, { luogo: 'ludus', figure: [aspetto(g, 'saluto', 0)] }); }
   function fabbro(nuovoK) {
     const g = G(), Q = M.migliorie(g.tipo);
@@ -1041,7 +1106,7 @@ const PILLOLE = [
   }
   function programma() {
     const g = G(), c = citta(), camp = P.vinte >= c.serve && !P.libera, L = camp ? [avversario(g, P.off[0], true)] : P.off.map((o) => avversario(g, o)); programma.L = L; programma.i = Math.min(programma.i || 0, L.length - 1); const b = L[programma.i], vm = M.vitaDi(g);
-    mostra('offerte', `<header><div><h1>${camp ? 'Il campione' : 'Il programma'}</h1><p>${c.testo}</p></div></header>${camp ? '' : `<div class="tipi">${L.map((x, i) => `<button data-off="${i}" aria-pressed="${i === programma.i}">${i ? 'Il più forte' : 'Alla pari'}</button>`).join('')}</div>`}<section class="scheda"><h2>${b.nome}<small>${M.TIPI[b.tipo].nome}, ${M.INDOLI[b.indole].nome.toLowerCase()}</small></h2><p>${camp ? b.nota : M.INDOLI[b.indole].testo}</p>${camp ? `<p>${M.INDOLI[b.indole].testo}</p>` : ''}<p class="riga">Premio <strong>${HS(b.premio)}</strong></p></section>${g.vita < vm * 0.45 ? `<p class="att">${g.nome} è ferito: ${Math.round(g.vita)} di salute su ${vm}. Fallo vedere dal medico.</p>` : ''}${B('combatti', `Combatti con ${g.nome}`, 'm grande')}${B('ludus', 'Torna al ludus')}`, { luogo: c.id, ecc: 0.25, figure: [aspetto(g, 'calmo', -98), aspetto(b, 'calmo', 98, { verso: -1 })] });
+    mostra('offerte', `<header><div><h1>${camp ? 'Il campione' : 'Il programma'}</h1><p>${c.testo}</p></div></header>${camp ? '' : `<div class="tipi">${L.map((x, i) => `<button data-off="${i}" aria-pressed="${i === programma.i}">${i ? 'Il più forte' : 'Alla pari'}</button>`).join('')}</div>`}<section class="scheda"><h2>${b.nome}<small>${M.TIPI[b.tipo].nome}, ${M.INDOLI[b.indole].nome.toLowerCase()}</small></h2><p>${camp ? b.nota : M.INDOLI[b.indole].testo}</p>${camp ? `<p>${M.INDOLI[b.indole].testo}</p>` : ''}<p class="voce">“${D.SFIDE[b.indole][(b.seme + P.giorno) % 3]}”</p><p class="riga">Premio <strong>${HS(b.premio)}</strong></p></section>${g.vita < vm * 0.45 ? `<p class="att">${g.nome} è ferito: ${Math.round(g.vita)} di salute su ${vm}. Fallo vedere dal medico.</p>` : ''}${B('combatti', `Combatti con ${g.nome}`, 'm grande')}${B('ludus', 'Torna al ludus')}`, { luogo: c.id, ecc: 0.25, figure: [aspetto(g, 'calmo', -98), aspetto(b, 'calmo', 98, { verso: -1 })] });
   }
 
   // ---------- Duello
@@ -1059,13 +1124,13 @@ const PILLOLE = [
       const x = e.chi ? 88 : -88, v = e.chi ? 1 : -1, S = scena;
       switch (e.k) {
         case 'annuncio': if (e.chi === 1 || Q.o.demo) { Q.segno = { m: e.m, t: 0, chi: e.chi }; Suono.suona(e.m === 'h' ? 'pesante' : e.m === 'a' ? 'arte' : 'segno'); } break;
-        case 'fischio': Suono.suona('fischio'); S.polvere(-x * 0.2 + x * 0.8, 4, 0.7); if (e.chi === 1) Q.segno = null; break;
-        case 'schiva': Suono.suona('schiva'); S.polvere(x, 7); break;
+        case 'fischio': Suono.suona('fischio'); S.polvere(-x * 0.2 + x * 0.8, 4, 0.7); S.orma(x * 0.45, 15); if (e.chi === 1) Q.segno = null; break;
+        case 'schiva': Suono.suona('schiva'); S.polvere(x, 7); S.orma(x + v * 26, 24); break;
         case 'evitato': S.scritta('Schivata', x, -196, { g: 22, col: '#d8f0ff' }); ecc += 0.08; if (!e.chi) lentezza(0.12, 0.45); break;
         case 'scudo': Suono.suona('scudo'); S.scintille(x * 0.45, -112, 7); S.scuoti(3); Q.dx[e.chi] += v * 7; break;
         case 'perfetta': Suono.suona('perfetta'); S.lampo(x * 0.4, -112, 62, '#fff6d0'); S.scintille(x * 0.4, -112, 18, '#ffe08a'); S.scritta('Parata perfetta!', x * 0.5, -205, { g: 30, col: '#ffe08a' }); S.scuoti(5); ecc += 0.2; lentezza(0.32, 0.25); break;
         case 'spezzata': Suono.suona('spezza'); S.scintille(x * 0.45, -112, 12, '#ffb070'); S.scritta('Guardia rotta', x, -200, { g: 24, col: '#ffb070' }); S.scuoti(8); Q.dx[e.chi] += v * 18; ecc += 0.1; break;
-        case 'colpito': { const forte = e.m !== 'q' || e.aperto; Suono.suona(forte ? 'forte' : 'colpo'); S.lampo(x * 0.72, -118, forte ? 56 : 38); S.polvere(x, forte ? 10 : 5); S.scuoti(forte ? 9 : 4); Q.dx[e.chi] += v * (forte ? 22 : 12); S.scritta('−' + Math.max(1, Math.round(e.danno)), x + v * 14, -150, { g: forte ? 30 : 22, col: e.chi ? '#fff' : '#ff9a80', d: 0.7 }); ecc += forte ? 0.16 : 0.07; if (forte && I.t - Q.habet > 4) { Q.habet = I.t; S.scritta('HABET!', 0, -232, { g: 34, col: '#ffd766', d: 1.2 }); Suono.suona('boato'); } if (e.interrotto) S.scritta('Interrotto', x, -205, { g: 22, col: '#ffd766' }); break; }
+        case 'colpito': { const forte = e.m !== 'q' || e.aperto; Suono.suona(forte ? 'forte' : 'colpo'); S.lampo(x * 0.72, -118, forte ? 56 : 38); S.polvere(x, forte ? 10 : 5); S.scuoti(forte ? 9 : 4); Q.dx[e.chi] += v * (forte ? 22 : 12); S.orma(x + v * 20, forte ? 26 : 17); S.scritta('−' + Math.max(1, Math.round(e.danno)), x + v * 14, -150, { g: forte ? 30 : 22, col: e.chi ? '#fff' : '#ff9a80', d: 0.7 }); ecc += forte ? 0.16 : 0.07; if (forte && I.t - Q.habet > 4) { Q.habet = I.t; S.scritta('HABET!', 0, -232, { g: 34, col: '#ffd766', d: 1.2 }); Suono.suona('boato'); } if (e.interrotto) S.scritta('Interrotto', x, -205, { g: 22, col: '#ffd766' }); break; }
         case 'arte': S.scritta(M.TIPI[e.tipo].arte, e.chi ? 88 : -88, -214, { g: 26, col: '#ffe08a', d: 1.1 }); ecc += 0.12; if (e.tipo === 'reziario') Q.rete[e.chi] = 5; break;
         case 'pronta': if (!e.chi) { Suono.suona('pronta'); S.scritta('Arte pronta', x, -205, { g: 22, col: '#ffe08a' }); } break;
         case 'rete': S.scritta('Nella rete!', x, -200, { g: 28, col: '#fff3c4' }); Suono.suona('spezza'); break;
@@ -1078,17 +1143,18 @@ const PILLOLE = [
     I.ev.length = 0;
   }
   function passoDuello(dt) {
-    const Q = duello, I = Q.I; Q.tf += dt; if (Q.fase === 'pronti') { if (Q.tf > 1.5) { Q.fase = 'lotta'; Q.tf = 0; } }
-    else if (Q.fase === 'lotta') { let q = dt; if (Q.lento > 0) { Q.lento -= dt; q *= Q.k; } Q.acc += q; while (Q.acc >= 1 / 60) { Q.acc -= 1 / 60; I.passo(1 / 60, COM); visti(); if (I.fine) break; } if (Q.segno) Q.segno.t += q; if (Q.o.tut) Q.o.tut.passo(q); eventi(); const [a, b] = I.f; bersaglio = 0.18 + 0.75 * Math.max(a.favore, b.favore) / 100; if (I.fine) { Q.fase = 'fine'; Q.tf = 0; comandi(); } }
+    const Q = duello, I = Q.I; Q.tf += dt; if (Q.fase === 'pronti') { if (Q.tf < 0.95 && (Q.passi = (Q.passi || 0) + dt) > 0.2) { Q.passi = 0; for (const s of [-1, 1]) { const x = s * (92 + entrata(Q.tf)); scena.polvere(x, 2, 0.5); scena.orma(x, 13); } } if (Q.tf > 2.1) { Q.fase = 'lotta'; Q.tf = 0; } }
+    else if (Q.fase === 'lotta') { let q = dt; if (Q.lento > 0) { Q.lento -= dt; q *= Q.k; } Q.acc += q; while (Q.acc >= 1 / 60) { Q.acc -= 1 / 60; I.passo(1 / 60, COM); visti(); if (I.fine) break; } if (Q.segno) Q.segno.t += q; if (Q.o.tut) Q.o.tut.passo(q); eventi(); const [a, b] = I.f; if (!Q.o.tut && Math.min(a.noia, b.noia) > 4.5 && I.t - (Q.grida || 0) > 9) { Q.grida = I.t; scena.scritta(D.FOLLA[(I.t | 0) % 3], (I.t | 0) % 2 ? 120 : -120, -262, { g: 24, col: '#ffd9b0', d: 1.6 }); Suono.suona('boato'); } bersaglio = 0.18 + 0.75 * Math.max(a.favore, b.favore) / 100; if (I.fine) { Q.fase = 'fine'; Q.tf = 0; comandi(); } }
     else if (Q.fase === 'fine' && Q.tf > (I.fine.modo === 'resa' ? 1.5 : 1.1)) { Q.fase = 'attesa'; Q.o.finito(I); }
     for (let i = 0; i < 2; i++) Q.rete[i] = Math.max(0, Q.rete[i] - dt), Q.dx[i] *= Math.exp(-dt * 7);
-    const k = Q.fase === 'pronti' ? (Q.tf < 0.9 ? 'saluto' : 'fermo') : 0, q = Q.lento > 0 ? dt * 0.45 : dt; Q.posa = [0, 1].map((i) => k || (Q.pose && Q.pose[i]) || F.posaDi(I.f[i], M.PIENA)); for (let i = 0; i < 2; i++) F.anima(Q.corpi[i], Q.posa[i], q); F.anima(Q.corpi[2], Q.fase === 'fine' || Q.fase === 'attesa' ? 'ferma' : 'calmo', dt);
+    const k = Q.fase === 'pronti' ? (Q.tf < 0.95 ? (Math.floor(Q.tf * 5) % 2 ? 'passo2' : 'passo1') : Q.tf < 1.65 ? 'saluto' : 'fermo') : 0, q = Q.lento > 0 ? dt * 0.45 : dt; Q.posa = [0, 1].map((i) => k || (Q.pose && Q.pose[i]) || F.posaDi(I.f[i], M.PIENA)); for (let i = 0; i < 2; i++) F.anima(Q.corpi[i], Q.posa[i], q); F.anima(Q.corpi[2], Q.fase === 'fine' || Q.fase === 'attesa' ? 'ferma' : 'calmo', dt);
     barre();
   }
   let hB = {}; const put = (id, v) => { if (hB[id] !== v) { hB[id] = v; $(id).style.width = v + '%'; } };
   function barre() { const [a, b] = duello.I.f, p = (v, m) => +lim((v / m) * 100, 0, 100).toFixed(1); put('#v0', p(a.vita, a.vitaMax)); put('#v1', p(b.vita, b.vitaMax)); put('#f0', p(a.fiato, a.fiatoMax)); put('#f1', p(b.fiato, b.fiatoMax)); put('#fav', p(a.favore, 100)); put('#pa', p(a.arte, 100)); $('#arte').classList.toggle('su', a.arte >= 100); $('#fav').parentNode.classList.toggle('ok', a.favore >= SOGLIA[opt.diff]); const r = Math.ceil(duello.I.durata - duello.I.t), s = duello.o.tut ? '' : r > 0 ? `${r}` : '0'; if (hB.t !== s) { hB.t = s; $('#tempo').textContent = s; } }
+  const entrata = (u) => 190 * (1 - lim(u / 0.95, 0, 1)) ** 1.3;
   function figureDuello() {
-    const Q = duello, I = Q.I, R = [0, 1].map((i) => { const f = I.f[i], g = i ? Q.b : Q.a; return { x: (i ? 92 : -92) + Q.dx[i], tipo: g.tipo, verso: i ? -1 : 1, corpo: Q.corpi[i], pelle: g.pelle, seme: g.seme, mig: mig(g), legno: Q.o.legno, reteInMano: g.tipo === 'reziario' && !Q.rete[i], rete: f.st === 'rete', disarmato: f.st === 'resa', palma: Q.palma === i, piano: f.st === 'colpo' ? 1 : 0 }; });
+    const Q = duello, I = Q.I, R = [0, 1].map((i) => { const f = I.f[i], g = i ? Q.b : Q.a; const e = Q.fase === 'pronti' ? entrata(Q.tf) : 0, giro_ = f.st === 'fermo' && Q.fase === 'lotta' ? Math.sin(I.t * 1.5 + i * 2.2) * 6 : 0; Q.gx = Q.gx || [0, 0]; Q.gx[i] += (giro_ - Q.gx[i]) * 0.12; return { x: (i ? 92 + e : -92 - e) + Q.dx[i] + Q.gx[i], scia: Q.fase !== 'lotta' ? 0 : f.st === 'colpo' || (f.st === 'ripresa' && f.t < 0.1) ? (f.st === 'colpo' ? 1 : 1 - f.t * 10) : 0, sciaM: f.m, tipo: g.tipo, verso: i ? -1 : 1, corpo: Q.corpi[i], pelle: g.pelle, seme: g.seme, mig: mig(g), legno: Q.o.legno, reteInMano: g.tipo === 'reziario' && !Q.rete[i], rete: f.st === 'rete', disarmato: f.st === 'resa', palma: Q.palma === i, piano: f.st === 'colpo' ? 1 : 0 }; });
     if (scena.id !== 'ludus') R.push({ x: orizz ? 215 : 168, y: -24, scala: 0.86, tipo: 'arbitro', verso: -1, corpo: Q.corpi[2], pelle: 1, seme: 2, piano: -1 }); return R;
   }
   /** Il segnale sopra chi sta per colpire: bianco si para, arancione si schiva. */
@@ -1130,17 +1196,17 @@ const PILLOLE = [
     P.soldi += b.premio + extra; P.fama += 10 + (camp ? 20 : 0) + (salvo && ch ? 5 : 0); g.vinte++; if (salvo) { const s = { ...b, id: ids++, ia: undefined, graziato: true, vinte: 0, perse: 1, pari: 0, presa: 0 }; for (const k of ['liv', 'lento', 'premio', 'nota', 'vero', 'mult']) delete s[k]; s.forza = Math.min(5, s.forza); s.vita = M.vitaDi(s); s.prezzo = Math.round((lim(valore(s), 3000, 15000) * 0.55) / 100) * 100; P.graziati = [s]; }
     let msg = ''; if (camp) { if (P.citta < 3) { P.citta++; P.vinte = 0; msg = `<p class="nuova">${c.nome} è tua. La scuola parte per <b>${citta().nome}</b>.</p>`; } else { P.finita = g.id; msg = '<p class="nuova">L’imperatore si alza in piedi.</p>'; } } else P.vinte++;
     prossimo(); salva(); Suono.suona('soldi');
-    sopra(`<h1>Vittoria</h1>${msg}${righe([['Premio', HS(b.premio)], extra && ['Regali della folla', HS(extra)], ['Parate perfette', f.conta.perfette], ['Schivate', f.conta.schivate], [b.nome, salvo ? 'Graziato: lo trovi al mercato' : 'Uscito dalla porta sbagliata']])}${B('avanti', 'Avanti', 'm grande')}`);
+    P.esito = 'v'; salva(); sopra(`<h1>Vittoria</h1><p class="voce">“${scegli(D.VINCE)}”</p>${msg}${righe([['Premio', HS(b.premio)], extra && ['Regali della folla', HS(extra)], ['Parate perfette', f.conta.perfette], ['Schivate', f.conta.schivate], [b.nome, salvo ? 'Graziato: lo trovi al mercato' : 'Uscito dalla porta sbagliata']])}${B('avanti', 'Avanti', 'm grande')}`);
   }
   function subisce(I, g, b) {
     duello.pose = ['resa', 'ferma']; const salvo = opt.diff === 0 || I.f[0].favore >= SOGLIA[opt.diff];
     sopra(`<h1>${g.nome} alza il dito</h1><p>Tocca alla folla. Ha visto ${I.f[0].favore >= SOGLIA[opt.diff] ? 'un uomo che non si è risparmiato' : 'troppa prudenza'}.</p>${B('sentenza', 'Aspetta il verdetto', 'm grande')}`);
-    duello.sentenza = () => verdetto(salvo, () => { const cons = salvo ? Math.round(b.premio / 500) * 100 : 0; g.perse++; P.soldi += cons; if (salvo) g.vita = Math.max(g.vita, M.vitaDi(g) * 0.15); else { P.glad = P.glad.filter((x) => x !== g); scelto = 0; } duello.pose = [salvo ? 'calmo' : 'resa', 'vittoria']; if (salvo) I.f[0].st = 'fermo'; duello.palma = 1; prossimo(); salva(); sopra(`<h1>${salvo ? 'Graziato' : `Addio, ${g.nome}`}</h1><p>${salvo ? `${g.nome} torna al ludus sulle sue gambe. Il pubblico ricorda chi ha coraggio.` : `${g.vinte ? `Aveva vinto ${g.vinte} ${g.vinte === 1 ? 'volta' : 'volte'}. ` : ''}I compagni gli pagano una lapide con il suo nome.`}</p>${righe([cons && ['Paga da sconfitto', HS(cons)]])}${B('avanti', 'Avanti', 'm grande')}`); });
+    duello.sentenza = () => verdetto(salvo, () => { const cons = salvo ? Math.round(b.premio / 500) * 100 : 0; g.perse++; P.esito = 'p'; P.soldi += cons; if (salvo) g.vita = Math.max(g.vita, M.vitaDi(g) * 0.15); else { P.glad = P.glad.filter((x) => x !== g); scelto = 0; } duello.pose = [salvo ? 'calmo' : 'resa', 'vittoria']; if (salvo) I.f[0].st = 'fermo'; duello.palma = 1; prossimo(); salva(); sopra(`<h1>${salvo ? 'Graziato' : `Addio, ${g.nome}`}</h1><p>${salvo ? `${g.nome} torna al ludus sulle sue gambe. Il pubblico ricorda chi ha coraggio.` : `${g.vinte ? `Aveva vinto ${g.vinte} ${g.vinte === 1 ? 'volta' : 'volte'}. ` : ''}I compagni gli pagano una lapide con il suo nome.`}</p>${righe([cons && ['Paga da sconfitto', HS(cons)]])}${B('avanti', 'Avanti', 'm grande')}`); });
   }
   function pari(I, g, b) { duello.pose = ['vittoria', 'vittoria']; const c = Math.round(b.premio / 200) * 100; g.pari++; P.soldi += c; P.fama += 5; prossimo(); salva(); modo = 'panni'; bersaglio = 0.8; sopra(`<h1>Stantes missi</h1><p>Nessuno dei due ha ceduto: congedati in piedi, con onore.</p>${righe([['Metà premio', HS(c)]])}${B('avanti', 'Avanti', 'm grande')}`); }
   function finale() {
     const g = P.glad.find((x) => x.id === P.finita) || G();
-    mostra('finale', `<h1>La spada di legno</h1><p>L’imperatore scende tre gradini e porge a ${g.nome} la rudis. Vale meno di una pagnotta, e vuol dire <b>libertà</b>.</p><p>${vps(g)}. Da stasera combatte solo se ne ha voglia.</p>${B('libero', `Libera ${g.nome} e continua`, 'm grande')}${B('titolo', 'Menù')}`, { luogo: 'roma', ecc: 1, figure: [aspetto(g, 'vittoria', 0, { palma: true })] }); modo = 'panni';
+    mostra('finale', `<h1>La spada di legno</h1><p>L’imperatore scende tre gradini e porge a ${g.nome} la rudis. Vale meno di una pagnotta, e vuol dire <b>libertà</b>.</p><p>${D.FINALE}</p><p>${vps(g)}. Da stasera ${g.nome} combatte solo se ne ha voglia.</p>${B('libero', `Libera ${g.nome} e continua`, 'm grande')}${B('titolo', 'Menù')}`, { luogo: 'roma', ecc: 1, figure: [aspetto(g, 'vittoria', 0, { palma: true })] }); modo = 'panni';
   }
 
   // ---------- Sfida del giorno e duello veloce

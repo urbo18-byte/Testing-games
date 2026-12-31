@@ -18,6 +18,7 @@
 - Cavalli con nome attestato: Cotynus, Acceptor, Delicatus, Circius (Crescente); Passerinus, Tigris, Andraemon (Marziale); Hirpinus, Coryphaeus (Giovenale 8, Marziale 3,63); Incitatus (Svetonio); Victor (iscrizione). Sono di epoche diverse. Inventati: Fusco, Nigello, Rustico, Veloce, Lampo.
 
 ## Libertà del gioco
+- Fulvia, la mamma, le lettere e le battute degli altri aurighi sono inventate (la battuta di Diocle e Crescente compresa).
 - Piste accorciate (un giro è circa 230-280 m) e una gara dura circa due minuti.
 - Dopo un naufragio si riparte con un altro carro: non succedeva.
 - Nomi delle gare e premi in Spagna sono inventati. I premi di Roma restano nell'ordine di grandezza delle iscrizioni.

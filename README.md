@@ -1,12 +1,14 @@
 # Giochi
 
-Dodici giochi da browser, per telefono e PC. Non serve installare nulla.
+Quattordici giochi da browser, per telefono e PC (i due Pietra e polvere chiedono mouse e tastiera). Non serve installare nulla.
 
 | Cartella | Gioco |
 |---|---|
 | `circo` | Sette giri, corse di quadrighe; fatti storici e parti inventate in `circo/FONTI.md` |
 | `uncinetto` | Ancora un giro, uncinetto rilassante |
 | `asia` | Un anno in Asia, governare una provincia romana |
+| `pietra` | Pietra e polvere: la storia, strategia in pixel; fonti in `pietra/FONTI.md` |
+| `pietra-3d` | Pietra e polvere 3D, partita libera |
 | `missio` | MISSIO, gladiatori |
 | `acquedotto` | Acquedotto, rompicapo rilassante |
 | `orbita` | Ultima orbita, sparatutto arcade |
@@ -17,4 +19,4 @@ Dodici giochi da browser, per telefono e PC. Non serve installare nulla.
 | `atterraggio` | Ultimo atterraggio, due motori |
 | `limes` | LIMES CXVII, conquista a dadi da 2 a 6 sullo stesso dispositivo |
 
-Record e partite restano nel browser di chi gioca. Le licenze dei caratteri usati da LIMES sono in `limes/licenze`.
+Record e partite restano nel browser di chi gioca. Le licenze dei caratteri usati da LIMES sono in `limes/licenze`. Pietra e polvere 3D usa Three.js, licenza MIT.

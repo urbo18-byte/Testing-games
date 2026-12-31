@@ -1,9 +1,10 @@
 # Giochi
 
-Undici giochi da browser, per telefono e PC. Non serve installare nulla.
+Dodici giochi da browser, per telefono e PC. Non serve installare nulla.
 
 | Cartella | Gioco |
 |---|---|
+| `circo` | Sette giri, corse di quadrighe; fatti storici e parti inventate in `circo/FONTI.md` |
 | `uncinetto` | Ancora un giro, uncinetto rilassante |
 | `asia` | Un anno in Asia, governare una provincia romana |
 | `missio` | MISSIO, gladiatori |

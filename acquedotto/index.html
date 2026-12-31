@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Acquedotto</title>
+<meta name="description" content="Rompicapo rilassante in italiano, a colori pastello, per telefono e computer. Trascini il canale di un acquedotto romano per portare l'acqua dalla sorgente alla città, con la pendenza giusta e le pietre contate. Dodici acquedotti veri, da Segovia al Pont du Gard fino alla Fontana di Trevi, poi valli sempre nuove. Senza tempo e senza sconfitte; i progressi si salvano da soli.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Averia+Sans+Libre:wght@400;700&family=Averia+Serif+Libre:wght@700&display=swap">
+<style>
+:root { --inch: #54425f; --carta: #fffaf5; --rosa: #f6b9bd; --rosa2: #f2a3aa; --lilla: #ece0f4; --acqua: #a9dde6; --grigio: #7b6886; color-scheme: light; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #fdeee6; color: var(--inch); font: 400 17px/1.42 "Averia Sans Libre", "Trebuchet MS", sans-serif; }
+#gioco { position: fixed; inset: 0; overflow: hidden; user-select: none; -webkit-user-select: none; }
+#cv { position: absolute; left: 0; top: 0; display: block; } body[data-stato=gioco] #cv, body[data-stato=scorre] #cv { touch-action: none; }
+h1, h2 { font-family: "Averia Serif Libre", Georgia, serif; font-weight: 700; margin: 0; line-height: 1.05; text-wrap: balance; } h1 { font-size: 46px; } h2 { font-size: 27px; } p { margin: 0; } small { display: block; font-size: 15px; line-height: 1.2; color: var(--grigio); font-weight: 400; }
+button { font: 700 17px/1.15 "Averia Sans Libre", sans-serif; color: var(--inch); background: var(--lilla); border: 0; border-radius: 16px; min-height: 48px; padding: 9px 16px; cursor: pointer; touch-action: manipulation; transition: background .15s, transform .1s; } button:hover { background: #e2d2ee; } button:active { transform: scale(.98); } button:focus-visible { outline: 3px solid #8f6fae; outline-offset: 2px; }
+button.m { background: var(--rosa); min-height: 54px; font-size: 19px; } button.m:hover { background: var(--rosa2); } .lnk { background: none; color: var(--grigio); text-decoration: underline; text-underline-offset: 3px; font-weight: 400; font-size: 16px; padding: 6px; min-height: 44px; } .lnk:hover { background: none; color: var(--inch); }
+.fila { display: flex; gap: 9px; } .fila button { flex: 1; }
+#casa, #carta { position: absolute; background: var(--carta); display: grid; gap: 13px; padding: 24px 24px 16px; }
+#casa { left: 0; right: 0; bottom: 0; border-radius: 28px 28px 0 0; } #carta { left: 0; right: 0; bottom: 0; border-radius: 28px 28px 0 0; padding-bottom: 22px; }
+.nota { color: var(--grigio); font-size: 16px; }
+#testa { position: absolute; left: 0; right: 0; top: 0; display: flex; align-items: center; gap: 12px; padding: 10px 12px; pointer-events: none; } #testa button { pointer-events: auto; background: rgba(255, 250, 245, .9); } #testa div { min-width: 0; flex: 1; } #testa h2 { font-size: 22px; } #testa small { color: var(--inch); }
+#barra { position: absolute; left: 0; right: 0; bottom: 0; background: var(--carta); border-radius: 24px 24px 0 0; padding: 13px 14px 14px; display: grid; gap: 10px; }
+#detto { min-height: 2.6em; line-height: 1.3; display: flex; align-items: center; } #detto.forte { color: #a3404d; font-weight: 700; }
+.conti { display: flex; flex-wrap: wrap; gap: 4px 18px; align-items: baseline; font-size: 17px; } .conti b { font-size: 21px; font-variant-numeric: tabular-nums; } .conti > span, #cose span { white-space: nowrap; } #cose { display: contents; } .conti .ok b { color: #3b8557; } .conti i { font-style: normal; color: var(--grigio); font-size: 16px; }
+.tasti { display: grid; grid-template-columns: auto auto 1fr; gap: 8px; } .tasti button { padding: 9px 14px; }
+#album { position: absolute; inset: 0; overflow-y: auto; background: #fdf1ec; padding: 12px 14px 28px; user-select: none; } #album header { display: flex; align-items: center; gap: 14px; max-width: 1180px; margin: 0 auto 14px; } .griglia { display: grid; grid-template-columns: repeat(auto-fill, minmax(158px, 1fr)); gap: 12px; max-width: 1180px; margin: 0 auto; }
+.cartolina { background: #fff; padding: 7px 7px 11px; text-align: left; border-radius: 14px; display: grid; gap: 3px; align-content: start; } .cartolina:hover { background: #fff; box-shadow: 0 0 0 3px var(--rosa); } .cartolina canvas { width: 100%; aspect-ratio: 16 / 9; border-radius: 9px; display: block; margin-bottom: 5px; } .cartolina strong { font: 700 18px/1.1 "Averia Serif Libre", serif; padding: 0 4px; } .cartolina small, .cartolina .da, .cartolina .fiori { padding: 0 4px; } .da { font-size: 15px; font-weight: 400; color: var(--grigio); }
+.fiori { display: inline-flex; gap: 4px; } .fiore { width: 22px; height: 22px; fill: #e9dfe9; transition: transform .35s cubic-bezier(.3, 1.8, .5, 1); } .fiore.si { fill: #f4a3b0; } .fiore.si circle { fill: #f6cf7d; } #carta .fiore { width: 42px; height: 42px; transform: scale(.8); } #carta .fiore.si { transform: scale(1); }
+#torna { position: absolute; right: 14px; bottom: 14px; background: rgba(255, 250, 245, .9); }
+@media (min-width: 700px) and (min-aspect-ratio: 11/10) {
+  #casa, #carta { left: 34px; right: auto; bottom: 34px; width: 392px; border-radius: 26px; padding: 26px 26px 18px; } #carta { padding-bottom: 26px; } h1 { font-size: 54px; }
+  #barra { left: 50%; right: auto; bottom: 14px; transform: translateX(-50%); width: min(1020px, calc(100% - 28px)); border-radius: 22px; grid-template-columns: 1fr auto; grid-template-areas: "detto tasti" "conti tasti"; gap: 3px 22px; padding: 12px 14px 12px 20px; align-items: center; } #detto { grid-area: detto; min-height: 1.4em; } .conti { grid-area: conti; } .tasti { grid-area: tasti; } .griglia { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 18px; }
+}
+@media (max-height: 480px) and (min-width: 560px) {
+  #casa, #carta { left: 10px; right: auto; bottom: 10px; width: 350px; max-height: calc(100% - 20px); overflow-y: auto; border-radius: 20px; padding: 14px 16px 10px; gap: 8px; } h1 { font-size: 34px; } #casa p { font-size: 16px; line-height: 1.3; } button.m { min-height: 46px; } #carta .fiore { width: 30px; height: 30px; }
+  #barra { bottom: 0; width: 100%; border-radius: 16px 16px 0 0; padding: 6px 10px 6px 14px; } #detto { font-size: 15px; } .conti { font-size: 15px; } .conti b { font-size: 18px; } #testa { padding: 6px 10px; } #testa h2 { font-size: 18px; }
+}
+@media (max-width: 359px) { .tasti { grid-template-columns: 1fr 1fr; } .tasti .m { grid-column: 1 / -1; } h1 { font-size: 40px; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+.goccia { display: grid; grid-template-columns: 18px 1fr; gap: 11px; align-items: start; text-align: left; font-weight: 400; font-size: 16px; line-height: 1.35; background: #e3f3f6; border-radius: 16px; padding: 11px 14px; } .goccia:hover { background: #d6ecf0; } .goccia svg { width: 18px; margin-top: 1px; fill: #7cc4d2; }
+@media (max-height: 480px) and (min-width: 560px) { #casa > p { display: none; } .goccia { font-size: 15px; line-height: 1.28; padding: 8px 12px; } }
+
+#tre { color: var(--grigio); } #tre b { font-size: 18px; } .conti .no b { color: #a3404d; } #apri.attesa { background: #f3e3e4; color: #6d5a77; } #apri.attesa:hover { background: #efd7d9; }
+#detto.scossa { animation: scossa .32s; } @keyframes scossa { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+@media (prefers-reduced-motion: reduce) { #detto.scossa { animation: none; } }
+</style>
+<link rel="stylesheet" href="../etichetta.css"><script src="../etichetta.js"></script>
+</head>
+<body>
+<main id="gioco">
+  <canvas id="cv" tabindex="0" role="img" aria-label="La valle con il canale. Frecce sinistra e destra per scegliere un punto, su e giù per spostarlo."></canvas>
+  <header id="testa" hidden><button data-a="casa">Menù</button><div><h2 id="nome"></h2><small id="luogo"></small></div><button id="cambia" data-a="cambia" hidden>Cambia valle</button></header>
+  <section id="barra" hidden>
+    <p id="detto" aria-live="polite"></p>
+    <div class="conti"><span>Pietre <b id="pietre"></b> <i id="su"></i></span><span id="tre">Tre fiori con <b id="meta"></b></span><div id="cose"></div></div>
+    <div class="tasti"><button data-a="aiuto">Aiuto</button><button data-a="capo">Da capo</button><button class="m" id="apri" data-a="acqua">Apri l’acqua</button></div>
+  </section>
+  <section id="casa" hidden></section>
+  <section id="album" hidden></section>
+  <section id="carta" hidden aria-live="polite"></section>
+  <button id="torna" data-a="torna" hidden>Torna</button>
+</main>
+<script>
+'use strict';
+/**
+ * Le regole. Il canale è una linea di altezze intere, una per nodo: tra un nodo e l'altro resta in piano
+ * o scende di uno, non sale mai. Sopra il terreno servono pilastri, sotto serve una galleria.
+ */
+const Logica = (() => {
+  const GALLERIA = 2, lim = (x, a, b) => Math.max(a, Math.min(b, x));
+  const caso = (s) => () => { s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  /** Da pochi punti [nodo, altezza] a un profilo intero, con curve morbide. */
+  function profilo(P) {
+    const n = P[P.length - 1][0], g = [];
+    for (let i = 0, k = 0; i <= n; i++) { while (k < P.length - 2 && i > P[k + 1][0]) k++; const [a, ha] = P[k], [b, hb] = P[k + 1], t = (i - a) / (b - a), u = (1 - Math.cos(Math.PI * t)) / 2; g.push(Math.round(ha + (hb - ha) * u)); }
+    return g;
+  }
+  /** livello: { punti, da, a, fontane: [[nodo, altezza]], roccia: [[nodo1, nodo2, sotto, sopra]], alberi: [[nodo, altezza]], mulini: [nodo] } */
+  function prepara(L) {
+    const g = profilo(L.punti), N = g.length - 1, S = L.da ?? g[0], T = L.a ?? g[N], no = g.map(() => []);
+    for (const [a, b, lo, hi] of L.roccia || []) for (let i = a; i <= b; i++) no[i].push([lo, hi, 'roccia']);
+    for (const [i, h] of L.alberi || []) for (const k of [i, i + 1]) no[k].push([g[k] - 1, g[k] + h, 'quercia']);
+    const V = { ...L, g, N, S, T, no, fontane: L.fontane || [], mulini: L.mulini || [], alberi: L.alberi || [], roccia: L.roccia || [] };
+    V.ottimo = migliore(V, true); V.par = V.ottimo ? pietre(V, V.ottimo) : 0; V.meta = V.par + Math.max(2, Math.round(V.par * 0.05));
+    // Le pietre che la cava può dare: oltre non si costruisce. Solo il primo livello (scuola) è libero.
+    V.limite = Math.max(V.meta + 2, V.par + Math.round(V.par * (L.margine ?? 0.15))); V.due = Math.round((V.meta + V.limite) / 2); return V;
+  }
+  const costo = (V, i, h) => (h > V.g[i] ? h - V.g[i] : h < V.g[i] ? GALLERIA : 0);
+  const pietre = (V, w) => w.reduce((s, h, i) => s + costo(V, i, h), 0);
+  const vietato = (V, i, h) => V.no[i].find(([lo, hi]) => h >= lo && h <= hi) || null;
+  const fontanaOk = (w, [i, h]) => w[i] === h, mulinoOk = (w, i) => w[i] - w[i + 3] === 3;
+  const inizio = (V) => V.g.map((_, i) => Math.round(V.S + ((V.T - V.S) * i) / V.N));
+
+  /** Il percorso con meno pietre: da sinistra a destra, tenendo per ogni altezza il modo più economico di arrivarci. */
+  function migliore(V, conTutto) {
+    const { N, S, T } = V, F = new Map(conTutto ? V.fontane : []), giu = new Set(); if (conTutto) for (const m of V.mulini) for (let k = 0; k < 3; k++) giu.add(m + k);
+    let c = new Map([[S, 0]]); const da = [];
+    for (let i = 1; i <= N; i++) {
+      const q = new Map(), d = new Map();
+      for (const [h, v] of c) for (const s of giu.has(i - 1) ? [1] : [0, 1]) { const k = h - s; if (k < T || k > T + (N - i) || (F.has(i) && F.get(i) !== k) || vietato(V, i, k)) continue; const z = v + costo(V, i, k); if (!q.has(k) || z < q.get(k)) { q.set(k, z); d.set(k, h); } }
+      c = q; da.push(d);
+    }
+    if (!c.has(T)) return null; const w = [T]; for (let i = N; i > 0; i--) w.unshift(da[i - 1].get(w[0])); return w;
+  }
+  /** Tira il nodo k all'altezza h: i vicini lo seguono quanto basta perché l'acqua possa ancora scendere. */
+  function tira(V, w, k, h) {
+    if (k <= 0 || k >= V.N) return w; h = lim(Math.round(h), Math.max(V.T, V.S - k), Math.min(V.S, V.T + (V.N - k))); const r = [...w]; r[k] = h;
+    for (let j = k + 1; j <= V.N; j++) r[j] = lim(r[j], r[j - 1] - 1, r[j - 1]); for (let j = k - 1; j >= 0; j--) r[j] = lim(r[j], r[j + 1], r[j + 1] + 1); return r;
+  }
+  function esito(V, w) {
+    const blocchi = []; for (let i = 0; i <= V.N; i++) { const b = vietato(V, i, w[i]); if (b) blocchi.push({ i, tipo: b[2] }); }
+    const p = pietre(V, w), f = V.fontane.map((x) => fontanaOk(w, x)), m = V.mulini.map((x) => mulinoOk(w, x)), tutte = [...f, ...m].every(Boolean);
+    const passa = !blocchi.length && tutte && (V.scuola || p <= V.limite);
+    return { pietre: p, fontane: f, mulini: m, tutte, poche: p <= V.meta, troppe: !V.scuola && p > V.limite, blocchi, passa, fiori: !passa ? 0 : p <= V.meta ? 3 : p <= V.due ? 2 : 1 };
+  }
+  /** Una linea salvata vale solo se parte e arriva dove deve e non risale mai. */
+  const buona = (V, w) => Array.isArray(w) && w.length === V.N + 1 && w[0] === V.S && w[V.N] === V.T && w.every((h, i) => !i || w[i - 1] - h === 0 || w[i - 1] - h === 1);
+  /** Vero se basta tirare un punto solo: troppo facile. */
+  function inUna(V) { const w = inizio(V); for (let k = 1; k < V.N; k++) for (let h = V.T; h <= V.S; h++) if (esito(V, tira(V, w, k, h)).passa) return true; return false; }
+  /** Valli inventate, una per numero: sempre risolvibili e mai banali. */
+  function valle(num) {
+    for (let k = 0; k < 2500; k++) {
+      const r = caso(num * 7919 + k * 104729), n = 24 + ((r() * 5) | 0), T = 5 + ((r() * 4) | 0), S = T + 7 + ((r() * 6) | 0), P = [[0, S]]; let x = 0, su = r() < 0.4;
+      while (x < n - 8) { x += 4 + ((r() * 4) | 0); const base = S + ((T - S) * x) / n; P.push([x, Math.round(lim(su ? base + 2 + r() * 6 : base - 4 - r() * 11, 1, 28))]); su = !su; }
+      P.push([n - 2, T], [n, T]); const L = { punti: P, tema: ['alba', 'menta', 'pesca', 'lavanda', 'mare'][(r() * 5) | 0], fontane: [], mulini: [], roccia: [], alberi: [] }, g = profilo(P);
+      const facile = migliore(prepara(L), false), nf = num > 2 ? 3 : 2; for (let q = 0; q < nf; q++) { const i = Math.round(n * (0.24 + (0.52 * q) / (nf - 1)) + r() * 2); L.fontane.push([i, facile[i] + (r() < 0.5 ? 1 : -1) * (r() < 0.45 ? 1 : 2)]); }
+      for (let q = 0, m = num > 6 && r() < 0.5 ? 2 : r() < 0.6 ? 1 : 0; q < m; q++) L.mulini.push(3 + ((((q + r()) / m) * (n - 9)) | 0));
+      if (r() < 0.45) { const i = 4 + ((r() * (n - 9)) | 0); if (g[i] > facile[i]) L.roccia.push([i, Math.min(n - 2, i + 2), facile[i] - 1, facile[i] + 1]); else L.alberi.push([i, 4]); }
+      const V = prepara(L); if (!V.ottimo || V.par < 22 || V.par > 110) continue; const e = esito(V, inizio(V)); if (e.passa || V.par * 1.3 > e.pietre || e.fontane.some(Boolean) || V.par <= pietre(V, facile) + 3 || inUna(V)) continue;
+      return { ...V, nome: `Valle ${num}`, luogo: 'Da qualche parte nell’impero', id: 'v' + num };
+    }
+    return null;
+  }
+  return { buona, prepara, pietre, costo, esito, tira, inizio, migliore, valle, vietato, caso, lim, profilo, GALLERIA };
+})();
+
+
+/** Dodici acquedotti veri. Il terreno è semplificato, le notizie no. */
+const Livelli = [
+  { id: 'appia', nome: 'Aqua Appia', luogo: 'Roma, 312 avanti Cristo', tema: 'alba', punti: [[0, 15], [4, 15], [9, 7], [14, 11], [17, 9], [20, 9]], scuola: true,
+    aiuto: 'Trascina il canale su o giù. L’acqua scende sempre e non risale mai. Meno pietre usi, più fiori spuntano.', fatto: 'Il primo acquedotto di Roma lo volle Appio Claudio, lo stesso della via Appia. Era lungo circa 16 chilometri e correva quasi tutto sottoterra.' },
+  { id: 'tarraco', nome: 'Les Ferreres', luogo: 'Tarragona, Spagna', tema: 'pesca', punti: [[0, 20], [4, 19], [8, 6], [13, 4], [17, 15], [20, 16], [24, 10]], fontane: [[16, 14]],
+    aiuto: 'Da qui le pietre sono contate, e la fontana vuole l’acqua proprio alla sua altezza.', fatto: 'Due file di archi, 11 sotto e 25 sopra, alte circa 27 metri. La gente lo chiama ponte del Diavolo.' },
+  { id: 'segovia', nome: 'Segovia', luogo: 'Segovia, Spagna', tema: 'menta', punti: [[0, 21], [3, 21], [8, 11], [13, 8], [18, 13], [21, 18], [26, 14]], fontane: [[10, 16], [16, 15]],
+    aiuto: 'Due fontane. Le colline si passano anche sotto: ogni tratto di galleria costa 2 pietre.', fatto: 'Più di 160 archi di granito, alti fino a 28 metri. I blocchi stanno su senza malta, solo per il loro peso.' },
+  { id: 'eifel', nome: 'Aqua dell’Eifel', luogo: 'Colonia, Germania', tema: 'bosco', punti: [[0, 21], [4, 23], [9, 12], [13, 20], [18, 7], [22, 14], [26, 8]], fontane: [[11, 17], [20, 12]], alberi: [[5, 4]],
+    aiuto: 'Nel bosco conviene stare vicini al terreno. La grande quercia non si tocca: passale sopra, o sotto le radici.', fatto: 'Portava l’acqua a Colonia per 95 chilometri, quasi sempre un metro sotto terra. Così d’inverno non gelava.' },
+  { id: 'gard', nome: 'Pont du Gard', luogo: 'Nîmes, Francia', tema: 'pesca', punti: [[0, 24], [5, 23], [9, 8], [12, 2], [15, 3], [18, 14], [22, 24], [28, 15]], fontane: [[7, 19], [19, 16]], alberi: [[4, 4]], margine: 0.09, fiume: [10, 16],
+    aiuto: 'Un fiume profondo e una fontana per sponda. Decidi dove scendere: prima, dopo, o un po’ e un po’.', fatto: 'Tre file di archi alte quasi 49 metri. L’acquedotto faceva circa 50 chilometri per portare a Nîmes l’acqua di sorgenti molto più vicine.' },
+  { id: 'milagros', nome: 'Los Milagros', luogo: 'Mérida, Spagna', tema: 'lavanda', punti: [[0, 20], [5, 14], [10, 7], [16, 6], [20, 9], [26, 9]], fontane: [[7, 15], [14, 11], [22, 10]], alberi: [[10, 4]], cicogne: true, strisce: true,
+    aiuto: 'Tre fontane, e in mezzo una quercia. Ogni gradino che scendi adesso ti manca dopo.', fatto: 'Granito grigio e mattoni rossi, a strisce. In cima ai pilastri ci fanno il nido le cicogne.' },
+  { id: 'cesarea', nome: 'Cesarea', luogo: 'Cesarea Marittima, Israele', tema: 'mare', punti: [[0, 18], [4, 21], [9, 6], [13, 3], [19, 4], [23, 7], [28, 5]], fontane: [[9, 12], [16, 9], [25, 7]],
+    aiuto: 'Tre fontane, una dopo l’altra. Tutte sul mare.', fatto: 'Gli archi corrono sulla spiaggia, a pochi passi dalle onde. Il primo canale è di Erode, il secondo lo aggiunse Adriano.' },
+  { id: 'barbegal', nome: 'Barbegal', luogo: 'Arles, Francia', tema: 'grano', punti: [[0, 22], [6, 18], [10, 20], [14, 12], [18, 6], [24, 5], [28, 5]], fontane: [[16, 13]], mulini: [3, 11, 22],
+    aiuto: 'La ruota di un mulino gira se lì l’acqua scende tre volte di fila. Qui i mulini sono tre.', fatto: 'Sedici ruote in due file, giù per una collina, macinavano farina per la città di Arles. È uno dei più grandi impianti dell’antichità.' },
+  { id: 'gier', nome: 'Aqua del Gier', luogo: 'Lione, Francia', tema: 'bosco', punti: [[0, 24], [4, 11], [8, 26], [12, 9], [16, 22], [20, 7], [24, 17], [28, 12]], fontane: [[6, 22], [19, 15]], mulini: [13], roccia: [[23, 25, 13, 16]],
+    aiuto: 'Il granito non si scava. Passaci sopra o sotto.', fatto: 'Circa 86 chilometri per arrivare a Lione. Dove la valle era troppo profonda, l’acqua scendeva e risaliva dentro tubi di piombo: un sifone.' },
+  { id: 'zaghouan', nome: 'Zaghouan', luogo: 'Cartagine, Tunisia', tema: 'deserto', punti: [[0, 23], [5, 9], [10, 8], [14, 18], [18, 6], [24, 5], [30, 9]], fontane: [[6, 19], [12, 16], [24, 10]], alberi: [[20, 4]],
+    aiuto: 'Una pianura lunga e secca. Ogni fontana qui fa un giardino.', fatto: 'Con tutti i rami arrivava a 132 chilometri, uno dei più lunghi dell’impero. Alla sorgente c’è ancora un santuario dell’acqua.' },
+  { id: 'valente', nome: 'Acquedotto di Valente', luogo: 'Costantinopoli', tema: 'lavanda', punti: [[0, 22], [4, 24], [10, 9], [15, 6], [20, 10], [25, 21], [30, 14]], fontane: [[14, 17], [22, 14]], mulini: [8, 17], roccia: [[3, 5, 18, 21]],
+    aiuto: 'Un ponte lungo da una collina all’altra. Due mulini, due fontane e il granito subito all’inizio.', fatto: 'Finito nel 368, univa due colline della città per quasi un chilometro. Ha continuato a portare acqua anche con i bizantini e gli ottomani.' },
+  { id: 'virgo', nome: 'Aqua Virgo', luogo: 'Roma, 19 avanti Cristo', tema: 'sera', punti: [[0, 21], [4, 25], [9, 12], [13, 20], [17, 8], [21, 13], [26, 6], [30, 6]], fontane: [[10, 17], [19, 11], [27, 7]], mulini: [5], roccia: [[22, 24, 5, 8]], trevi: true,
+    aiuto: 'L’ultimo, e il più fitto. Poi l’acqua arriva dritta alla Fontana di Trevi.', fatto: 'La costruì Agrippa, e porta ancora acqua a Roma: è quella che esce dalla Fontana di Trevi.' },
+];
+
+
+/** Disegna una valle: cielo, monti, terreno, piante, acquedotto e acqua. Tutto a tinte piatte e pastello. */
+const Pittura = (() => {
+  const TAU = Math.PI * 2, lim = (x, a, b) => Math.max(a, Math.min(b, x)), morbido = (x) => { x = lim(x, 0, 1); return x * x * (3 - 2 * x); };
+  const INCH = '#5a4866', ACQUA = '#7fcbdc', ACQUA2 = '#c9f0f3', CORALLO = '#ee8f8a', ORO = '#f6cf7d';
+  const TEMI = {
+    alba: { cielo: ['#f3cfdc', '#fdf0dd'], monti: ['#dccbe6', '#cfd4ea', '#cfe2dc'], secco: '#ecdab9', vivo: '#b5dcb1', sotto: ['#e2c5a8', '#d3ae96'], piante: ['cipresso', 'pino', 'ulivo'], astro: '#fff3c9' },
+    menta: { cielo: ['#c3e6ee', '#f5f8e6'], monti: ['#c0d6e8', '#c6e2de', '#d2ebd0'], secco: '#eadfbd', vivo: '#a9dab0', sotto: ['#dfc8a9', '#cdb095'], piante: ['pino', 'ulivo', 'cespuglio'], astro: '#fffbe0' },
+    pesca: { cielo: ['#fdd3c4', '#fff2da'], monti: ['#efc5cc', '#e4cfe2', '#d9dfca'], secco: '#f0d8b4', vivo: '#bcdca6', sotto: ['#e8c3a2', '#d8aa8e'], piante: ['ulivo', 'cipresso', 'vite'], astro: '#fff0c0' },
+    lavanda: { cielo: ['#cfc4ec', '#fbe4ee'], monti: ['#bfb4e2', '#d0c4ea', '#cddcd8'], secco: '#eadac6', vivo: '#b8d9b4', sotto: ['#dbc0b4', '#c7a7a4'], piante: ['pino', 'lavanda', 'cipresso'], astro: '#fff4d6' },
+    mare: { cielo: ['#b8e2ee', '#fdf4e2'], monti: ['#c9d8ec', '#cfe4e6'], mare: ['#9ed8df', '#b9e6e4'], secco: '#f3e2bd', vivo: '#c3e0ae', sotto: ['#ecd0a5', '#dcb892'], piante: ['palma', 'pino', 'cespuglio'], astro: '#fffbe2' },
+    bosco: { cielo: ['#c9e4e4', '#f4f4df'], monti: ['#a8cccb', '#b6d8c8', '#cbe4c6'], secco: '#e0d9b8', vivo: '#9fd0a4', sotto: ['#d2bd9f', '#bfa38c'], piante: ['abete', 'abete', 'cespuglio'], astro: '#fffbe0' },
+    grano: { cielo: ['#fbe0b0', '#fdf6e0'], monti: ['#d8cfe6', '#e6d9c0', '#dfe2b8'], secco: '#eedcab', vivo: '#c9dc9a', sotto: ['#e2c595', '#cfac82'], piante: ['cipresso', 'lavanda', 'grano'], astro: '#fff6cf' },
+    deserto: { cielo: ['#f9cfbb', '#fdeed0'], monti: ['#efc6b4', '#f2d3b4', '#f0dcba'], secco: '#f2dbb0', vivo: '#bedcab', sotto: ['#e8c396', '#d8a985'], piante: ['palma', 'cespuglio', 'palma'], astro: '#fff1c4' },
+    sera: { cielo: ['#9d99d2', '#f5c6cf'], monti: ['#8f8cc8', '#a99fd2', '#a9bccb'], secco: '#d9c9c0', vivo: '#9ccbae', sotto: ['#c6abaa', '#ad9199'], piante: ['pino', 'cipresso', 'pino'], astro: '#fff8dd', notte: true },
+  };
+  const memo = new Map();
+  /** Mescola due colori esadecimali. */
+  function mix(a, b, t) { t = Math.round(lim(t, 0, 1) * 24) / 24; const k = a + b + t; let r = memo.get(k); if (r) return r; const A = parseInt(a.slice(1), 16), B = parseInt(b.slice(1), 16), c = (s) => Math.round(((A >> s) & 255) + (((B >> s) & 255) - ((A >> s) & 255)) * t); r = '#' + ((c(16) << 16) | (c(8) << 8) | c(0)).toString(16).padStart(6, '0'); memo.set(k, r); return r; }
+  /** Curva morbida attraverso le altezze dei nodi: non risale mai se i nodi non risalgono. */
+  function curva(a, x) { const n = a.length - 1, i = lim(Math.round(x), 0, n), f = x - i, p = a[Math.max(0, i - 1)], q = a[Math.min(n, i + 1)]; if (x < 0) return a[0]; if (x > n) return a[n]; return 0.5 * (0.5 - f) ** 2 * p + (0.75 - f * f) * a[i] + 0.5 * (0.5 + f) ** 2 * q; }
+
+  /** Geometria della scena dentro un rettangolo W×H, con spazio libero sopra e sotto. */
+  function misura(V, W, H, alto = 0, basso = 0, sin = 0) {
+    const sx = sin + lim((W - sin) * 0.055, 16, 90), dx = lim((W - sin) * 0.17, 58, 250), cw = (W - sx - dx) / V.N, hMax = Math.max(...V.g, V.S) + 2, libero = H - alto - basso, u = Math.min(cw * (W < 560 ? 1.75 : 1.2), (libero * 0.8) / hMax), base = H - basso - lim(libero * 0.07, 14, 60) - Math.max(0, (libero - hMax * u - 150) * 0.3);
+    return { W, H, sx, dx, cw, u, base, k: lim(u / 15, 0.42, 1.5), X: (i) => sx + i * cw, Y: (h) => base - h * u };
+  }
+
+  function piante(V, M) {
+    const r = Logica.caso(V.g.reduce((s, h, i) => s + h * (i + 3), V.N * 31)), T = TEMI[V.tema], out = [], n = Math.round(lim(M.W / (24 * M.k + 8), 14, 46));
+    for (let j = 0; j < n; j++) { const x = -1.2 + ((j + r() * 0.8) / n) * (V.N + 1.6), fuori = V.alberi.some(([i]) => Math.abs(x - i - 0.5) < 2.2) || V.mulini.some((m) => x > m - 0.4 && x < m + 3.6) || (V.fiume && x > V.fiume[0] - 0.3 && x < V.fiume[1] + 0.3); if (fuori) continue; out.push({ x, tipo: T.piante[(r() * T.piante.length) | 0], s: 0.7 + r() * 0.55, f: r() * TAU, dietro: r() < 0.6 }); }
+    for (let j = 0; j < n * 1.6; j++) { const x = -1.2 + r() * (V.N + 1.6); if (V.fiume && x > V.fiume[0] && x < V.fiume[1]) continue; out.push({ x, tipo: 'fiore', s: 0.7 + r() * 0.6, f: r() * TAU, c: ['#f7b4c4', '#fff3b8', '#d2bdf0', '#ffffff', '#f9c6a4'][(r() * 5) | 0] }); } return out;
+  }
+
+  function crea(cv) {
+    const g = cv.getContext('2d'); let D = 1, W = 0, H = 0, V = null, M = null, T = null, P = [], fondo = null, gocce = [], uccelli = [];
+    const forma = (c, fn) => { g.fillStyle = c; g.beginPath(); fn(); g.fill(); }, tratto = (c, w, fn) => { g.strokeStyle = c; g.lineWidth = w; g.lineCap = g.lineJoin = 'round'; g.beginPath(); fn(); g.stroke(); }, disco = (c, x, y, r, ry = r) => forma(c, () => g.ellipse(x, y, Math.max(0, r), Math.max(0, ry), 0, 0, TAU));
+    const yT = (x) => M.Y(curva(V.g, x));
+
+    function luogo(v, w, h, o = {}) { V = v; W = w; H = h; D = Math.min(2, o.dens || window.devicePixelRatio || 1); cv.width = W * D; cv.height = H * D; if (!o.libera) { cv.style.width = W + 'px'; cv.style.height = H + 'px'; } T = TEMI[V.tema]; M = misura(V, W, H, o.alto, o.basso, o.sin); P = piante(V, M); gocce = []; faiFondo(); uccelli = Array.from({ length: V.cicogne ? 3 : 2 }, (_, i) => ({ x: Math.random() * W, y: H * (0.12 + 0.07 * i) + (o.alto || 0) * 0.6, v: 9 + Math.random() * 9, f: i * 2 })); return M; }
+
+    /** Cielo e monti non cambiano: si disegnano una volta. */
+    function faiFondo() {
+      fondo = document.createElement('canvas'); fondo.width = cv.width; fondo.height = cv.height; const c = fondo.getContext('2d'), r = Logica.caso(V.N * 97 + V.g[3] * 13 + V.S); c.scale(D, D); const oriz = M.Y(Math.max(6, V.T)) - 10;
+      const s = c.createLinearGradient(0, 0, 0, oriz); s.addColorStop(0, T.cielo[0]); s.addColorStop(1, T.cielo[1]); c.fillStyle = s; c.fillRect(0, 0, W, H);
+      if (T.notte) for (let i = 0; i < 70; i++) { c.fillStyle = `rgba(255,250,225,${0.3 + r() * 0.6})`; c.beginPath(); c.arc(r() * W, r() * oriz * 0.6, 0.6 + r() * 1.3, 0, TAU); c.fill(); }
+      const ax = W * (0.68 + r() * 0.12), ay = Math.max(M.Y(Math.max(...V.g)) - 70 * M.k, 40 + H * 0.1), ar = lim(W * 0.035, 17, 44); c.globalAlpha = 0.35; c.fillStyle = T.astro; c.beginPath(); c.arc(ax, ay, ar * 1.7, 0, TAU); c.fill(); c.globalAlpha = 1; c.beginPath(); c.arc(ax, ay, ar, 0, TAU); c.fill();
+      T.monti.forEach((col, i) => { const a = r() * 9, b = r() * 9, alt = (T.monti.length - i) * 34 * M.k + H * 0.04, y0 = oriz - (T.monti.length - i - 1) * 10 * M.k; c.fillStyle = col; c.beginPath(); c.moveTo(0, H); for (let x = 0; x <= W + 8; x += 8) { const q = (x / W) * (4 + i * 2.2); c.lineTo(x, y0 - alt * (0.75 + 0.45 * Math.sin(q + a) + 0.22 * Math.sin(q * 2.3 + b))); } c.lineTo(W, H); c.fill(); });
+      if (T.mare) { const y = oriz - 34 * M.k; c.fillStyle = T.mare[0]; c.fillRect(0, y, W, H - y); c.fillStyle = T.mare[1]; for (let i = 0; i < 26; i++) { const q = y + 6 + r() ** 1.3 * (H - y) * 0.5; c.beginPath(); c.ellipse(r() * W, q, 14 + r() * 40, 1.3 + r(), 0, 0, TAU); c.fill(); } }
+    }
+
+    // ---------- Natura
+    function pianta(p, t, v) {
+      const x = M.X(p.x), y = yT(p.x) + 2, s = p.s * M.k * (0.72 + 0.28 * v) * (1 + 0.08 * Math.sin(Math.min(1, v) * Math.PI)), o = Math.sin(t * 0.9 + p.f) * 0.02, vv = (a, b) => mix(a, b, v);
+      g.save(); g.translate(x, y); g.rotate(o); g.scale(s, s); const tronco = (w, h, c = '#b9947c') => forma(c, () => g.rect(-w / 2, -h, w, h));
+      switch (p.tipo) {
+        case 'cipresso': tronco(4, 10); forma(vv('#c5cfae', '#83b795'), () => { g.moveTo(0, -66); g.quadraticCurveTo(13, -30, 8, -8); g.quadraticCurveTo(0, -3, -8, -8); g.quadraticCurveTo(-13, -30, 0, -66); }); break;
+        case 'pino': tronco(5, 34); forma(vv('#ccd4ae', '#8fc49a'), () => { g.ellipse(0, -42, 29, 12, 0, 0, TAU); g.ellipse(-9, -48, 17, 10, 0, 0, TAU); g.ellipse(11, -49, 15, 9, 0, 0, TAU); }); break;
+        case 'ulivo': tronco(6, 16); forma(vv('#d3d6b8', '#a9cba4'), () => { for (const [a, b, q] of [[-8, -22, 12], [8, -23, 12], [0, -31, 13]]) { g.moveTo(a + q, b); g.arc(a, b, q, 0, TAU); } }); break;
+        case 'abete': tronco(4, 10); for (const [a, b, h] of [[17, 0, 26], [14, 14, 24], [10, 28, 22]]) forma(vv('#b9ccae', b === 14 ? '#7fb898' : '#8ac2a0'), () => { g.moveTo(-a, -8 - b); g.lineTo(0, -8 - b - h); g.lineTo(a, -8 - b); }); break;
+        case 'palma': tratto('#c9a183', 4, () => { g.moveTo(0, 0); g.quadraticCurveTo(5, -22, 2, -44); }); for (const a of [-2.7, -2.1, -1.5, -0.9, -0.35]) tratto(vv('#cfd3a6', '#8fc58e'), 5, () => { g.moveTo(2, -44); g.quadraticCurveTo(2 + Math.cos(a) * 15, -44 + Math.sin(a) * 15 - 3, 2 + Math.cos(a) * 25, -44 + Math.sin(a) * 15 + 9); }); break;
+        case 'vite': for (let i = -2; i <= 2; i++) { forma('#b9947c', () => g.rect(i * 11 - 1, -12, 2, 12)); disco(vv('#cfd4ab', '#9ccb8e'), i * 11, -14, 6.5, 6); if (v > 0.6) disco('#b7a0dc', i * 11 + 2, -10, 2.4); } break;
+        case 'lavanda': for (let i = -3; i <= 3; i++) { tratto(vv('#cbd0ae', '#a5cba0'), 2.4, () => { g.moveTo(i * 5, 0); g.lineTo(i * 6.4, -11); }); disco(vv('#d8d0ce', '#bda6e6'), i * 6.6, -14, 3, 5.4); } break;
+        case 'grano': for (let i = -4; i <= 4; i++) { tratto(vv('#e4d2a0', '#f0cf7e'), 2, () => { g.moveTo(i * 4, 0); g.quadraticCurveTo(i * 4, -10, i * 5, -17); }); disco(vv('#e4d2a0', '#f3cb6c'), i * 5.1, -19, 2.2, 4.4); } break;
+        case 'cespuglio': forma(vv('#d2d5b0', '#9fcfa2'), () => { for (const [a, b, q] of [[-8, -6, 8], [8, -6, 8], [0, -10, 10]]) { g.moveTo(a + q, b); g.arc(a, b, q, 0, TAU); } }); break;
+        default: if (v < 0.35) break; { const q = morbido((v - 0.35) / 0.65); tratto('#9ccb9a', 1.8, () => { g.moveTo(0, 0); g.lineTo(0, -8 * q); }); for (let i = 0; i < 5; i++) { const a = (i / 5) * TAU; disco(p.c, Math.cos(a) * 3 * q, -10 * q + Math.sin(a) * 3 * q, 2.3 * q); } disco(ORO, 0, -10 * q, 1.7 * q); }
+      }
+      g.restore();
+    }
+    function quercia([i, h], t, v) { const x = M.X(i + 0.5), y = yT(i + 0.5) + 3, s = (h * M.u) / 82; g.save(); g.translate(x, y); g.scale(s, s); forma('#b08c78', () => { g.moveTo(-9, 0); g.quadraticCurveTo(-4, -20, -6, -40); g.lineTo(6, -40); g.quadraticCurveTo(4, -20, 10, 0); }); const c = mix('#c6cda2', '#8dc392', v); forma(c, () => { for (const [a, b, r] of [[-24, -46, 19], [24, -46, 19], [0, -60, 24], [-14, -62, 17], [15, -62, 17], [0, -42, 20]]) { g.moveTo(a + r, b); g.arc(a, b, r, 0, TAU); } }); g.globalAlpha = 0.35; for (const [a, b, r] of [[-14, -58, 8], [12, -66, 7], [22, -48, 7]]) disco('#e6f3c9', a, b, r); g.restore(); }
+    function pecora(x, t, i) { const y = yT(x), s = 0.62 * M.k, giu = Math.sin(t * 0.5 + i * 2) > 0; g.save(); g.translate(M.X(x), y); g.scale(i % 2 ? s : -s, s); for (const q of [-7, -3, 4, 8]) tratto('#8a7484', 2.4, () => { g.moveTo(q, -6); g.lineTo(q, 1); }); forma('#fffaf2', () => { for (const [a, b, r] of [[-7, -12, 7], [0, -14, 8], [8, -12, 7], [1, -9, 8]]) { g.moveTo(a + r, b); g.arc(a, b, r, 0, TAU); } }); disco('#8a7484', 16, giu ? -5 : -14, 4.6, 5.4); g.restore(); }
+
+    // ---------- Terreno
+    function terreno(fr) {
+      const giro = (giu = 0) => { g.moveTo(-4, H + 4); g.lineTo(-4, yT(0) + giu); for (let x = 0; x <= V.N; x += 0.25) g.lineTo(M.X(x), yT(x) + giu); g.lineTo(W + 4, yT(V.N) + giu); g.lineTo(W + 4, H + 4); g.closePath(); };
+      forma(T.secco, () => giro()); g.save(); g.beginPath(); giro(); g.clip();
+      const xf = M.X(fr); if (fr > -1.5) { const s = g.createLinearGradient(xf - 60 * M.k, 0, xf, 0); s.addColorStop(0, T.vivo); s.addColorStop(1, T.vivo + '00'); g.fillStyle = fr > V.N + 3 ? T.vivo : s; g.fillRect(0, 0, fr > V.N + 3 ? W : xf, H); }
+      const sp = Math.max(9, M.u * 1.1); forma(T.sotto[0], () => giro(sp)); forma(T.sotto[1], () => { g.moveTo(-4, H + 4); for (let x = Math.floor(-M.sx / M.cw) - 2; x <= V.N + 14; x += 0.5) g.lineTo(M.X(x), yT(lim(x, 0, V.N)) + sp * 3.4 + Math.sin(x * 0.8) * 4 * M.k + (M.base - yT(lim(x, 0, V.N))) * 0.32); g.lineTo(W + 60, H + 4); });
+      const r = Logica.caso(V.S * 77 + V.N); for (let i = 0; i < 34; i++) { const x = r() * (V.N + 5), y = yT(lim(x, 0, V.N)) + sp * 1.6 + r() * (H - yT(lim(x, 0, V.N))); disco(T.sotto[i % 2], M.X(x), y, (2 + r() * 4) * M.k, (1.6 + r() * 2.4) * M.k); }
+      g.restore();
+      if (V.fiume) { const [a, b] = V.fiume, h = Math.min(...V.g.slice(a, b + 1)) + 1.7, y = M.Y(h); g.save(); g.beginPath(); g.rect(M.X(a - 1), y, M.X(b + 1) - M.X(a - 1), H); g.clip(); forma('#9fd9e0', () => { g.moveTo(M.X(a - 1), y); g.lineTo(M.X(b + 1), y); for (let x = b + 1; x >= a - 1; x -= 0.25) g.lineTo(M.X(x), Math.max(y, yT(x))); }); g.restore(); }
+    }
+    function granito([a, b, lo, hi], male) { const r = Logica.caso(a * 31 + lo), x0 = M.X(a - 0.55), x1 = M.X(b + 0.55), y0 = M.Y(hi + 0.5), y1 = M.Y(lo - 0.5), n = 7, w = x1 - x0, h = y1 - y0; g.fillStyle = male ? mix('#c3bdd6', CORALLO, 0.45) : '#c3bdd6'; g.beginPath(); g.roundRect(x0, y0, w, h, Math.min(w, h) * 0.28); g.fill(); g.save(); g.clip(); for (let i = 0; i < n; i++) { forma(i % 2 ? '#d6d1e4' : '#b1aac8', () => { const x = x0 + r() * w, y = y0 + r() * h, q = (0.13 + r() * 0.12) * Math.min(w, h) * 1.6; for (let k = 0; k < 5; k++) { const z = (k / 5) * TAU + r(); g.lineTo(x + Math.cos(z) * q, y + Math.sin(z) * q * 0.7); } }); } g.restore(); tratto('#a79fc2', 1.6, () => g.roundRect(x0, y0, w, h, Math.min(w, h) * 0.28)); }
+
+    // ---------- Acquedotto
+    function linea(w, a, b, giu = 0) { g.moveTo(M.X(a), M.Y(curva(w, a)) + giu); for (let x = Math.ceil(a * 4) / 4; x < b; x += 0.25) g.lineTo(M.X(x), M.Y(curva(w, x)) + giu); g.lineTo(M.X(b), M.Y(curva(w, b)) + giu); }
+    function arcate(w, dw) {
+      const pp = M.cw >= 24 ? 1 : M.cw * 2 >= 17 ? 2 : 3, passo = M.cw * pp, pw = lim(passo * 0.3, 3.4, 15), r = (passo - pw) / 2, luce = V.tema === 'sera' ? '#efe2dc' : '#fdf3e6', om = V.tema === 'sera' ? '#cbb6bd' : '#e6cfbd', rosa = '#eeb7a4', yW = (x) => M.Y(curva(w, x)) + dw * 0.3;
+      g.save(); g.beginPath(); g.moveTo(-9, -9); g.lineTo(-9, yT(0)); for (let x = 0; x <= V.N; x += 0.25) g.lineTo(M.X(x), yT(x) + 2.5); g.lineTo(W + 9, yT(V.N)); g.lineTo(W + 9, -9); g.closePath(); g.clip();
+      const arco = (xa, ya, xb, yb, col) => { const p = Math.max(ya, yb) + dw * 0.25 + r; forma(col, () => { g.moveTo(xa, ya); g.lineTo(xb, yb); g.lineTo(xb, p); g.lineTo(xb - pw / 2, p); g.arc((xa + xb) / 2, p, r, 0, Math.PI, true); g.lineTo(xa, p); }); };
+      for (let i = 0; i < V.N; i += pp) {
+        const j = Math.min(V.N, i + pp), xa = M.X(i), xb = M.X(j), ya = yW(i), yb = yW(j), ga = yT(i), gb = yT(j), ha = ga - ya, hb = gb - yb; if (ha <= 1 && hb <= 1 && yT((i + j) / 2) - yW((i + j) / 2) <= 1) continue;
+        if (Math.max(ha, hb) < r * 1.5 || j - i < pp) { forma(luce, () => { g.moveTo(xa, ya); g.lineTo(xb, yb); g.lineTo(xb, Math.max(gb, yb) + 6); g.lineTo(xa, Math.max(ga, ya) + 6); }); continue; }
+        arco(xa, ya, xb, yb, luce);
+        for (let L = 8; L < 40; L += 8) { const y = M.Y(L); if (y - Math.max(ya, yb) > r + M.u * 2.4 && Math.min(ga, gb) - y > M.u * 1.6) { arco(xa, y, xb, y, luce); forma(om, () => g.rect(xa - pw / 2, y - 2 * M.k, xb - xa + pw, Math.max(2, 3.4 * M.k))); } }
+      }
+      for (let i = 0; i <= V.N; i += pp) { const x = M.X(i), y = yW(i), b = yT(i) + 6; if (b - y < 8) continue; g.fillStyle = luce; g.fillRect(x - pw / 2, y, pw, b - y); if (V.strisce) { g.fillStyle = rosa; for (let q = y + dw; q < b; q += Math.max(6, 9 * M.k)) g.fillRect(x - pw / 2, q, pw, Math.max(1.6, 2.6 * M.k)); } g.fillStyle = om; g.fillRect(x + pw * 0.18, y, pw * 0.32, b - y); if (pw > 8 && !V.strisce) { g.fillStyle = om; for (let q = y + 9; q < b; q += 11) g.fillRect(x - pw / 2, q, pw * 0.6, 1.3); } }
+      g.restore();
+    }
+    function gallerie(w, dw) {
+      g.save(); g.beginPath(); g.moveTo(-9, H + 9); g.lineTo(-9, yT(0)); for (let x = 0; x <= V.N; x += 0.25) g.lineTo(M.X(x), yT(x)); g.lineTo(W + 9, yT(V.N)); g.lineTo(W + 9, H + 9); g.closePath(); g.clip();
+      const pozzi = []; let da = -1; for (let i = 0; i <= V.N + 1; i++) { const sotto = i <= V.N && w[i] < V.g[i]; if (sotto && da < 0) da = i; if (!sotto && da >= 0) { const a = Math.max(0, da - 0.8), b = Math.min(V.N, i - 0.2); tratto(mix(T.sotto[1], INCH, 0.28), dw * 2.3, () => linea(w, a, b)); tratto('#f5e3cd', dw * 1.75, () => linea(w, a, b)); tratto(mix(T.sotto[1], INCH, 0.18), dw * 1.35, () => linea(w, a, b));
+        for (let q = da; q < i; q++) if ((q - da) % 3 === 1 && V.g[q] - w[q] > 2) { pozzi.push(q); g.fillStyle = mix(T.sotto[1], INCH, 0.14); g.fillRect(M.X(q) - dw * 0.26, yT(q), dw * 0.52, M.Y(curva(w, q)) - yT(q)); } da = -1; } }
+      g.restore(); for (const q of pozzi) { const x = M.X(q), y = yT(q); forma('#fdf3e6', () => g.roundRect(x - dw * 0.62, y - dw * 0.62, dw * 1.24, dw * 0.95, dw * 0.2)); forma('#d9c3b2', () => g.ellipse(x, y - dw * 0.56, dw * 0.46, dw * 0.14, 0, 0, TAU)); }
+    }
+    function canale(w, dw, fr, t, bl) {
+      tratto(V.tema === 'sera' ? '#dccbc9' : '#ecd9c8', dw, () => linea(w, 0, V.N)); tratto(V.tema === 'sera' ? '#f3e8e2' : '#fffaf1', dw * 0.78, () => linea(w, 0, V.N, -dw * 0.08)); tratto('#d9c3b2', dw * 0.42, () => linea(w, 0, V.N, -dw * 0.12));
+      for (const b of bl) tratto(CORALLO, dw * 0.95, () => linea(w, Math.max(0, b.i - 0.5), Math.min(V.N, b.i + 0.5)));
+      if (fr > 0) { const f = Math.min(fr, V.N); tratto(ACQUA, dw * 0.5, () => linea(w, 0, f, -dw * 0.12)); g.save(); g.setLineDash([M.cw * 0.35, M.cw * 0.9]); g.lineDashOffset = -t * M.cw * 1.9; tratto(ACQUA2, Math.max(1.3, dw * 0.17), () => linea(w, 0, f, -dw * 0.2)); g.restore(); if (fr < V.N) { const x = M.X(f), y = M.Y(curva(w, f)); for (let i = 0; i < 3; i++) disco(ACQUA2, x + Math.sin(t * 20 + i * 2) * dw * 0.4, y - dw * (0.2 + 0.25 * i), dw * (0.34 - i * 0.07)); } }
+    }
+
+    // ---------- Fontane, mulini, sorgente, città
+    const zampillo = (x, y, s, t, n = 5) => { for (let i = 0; i < n; i++) { const a = -Math.PI / 2 + (i - (n - 1) / 2) * 0.32, q = 1 + 0.12 * Math.sin(t * 7 + i); tratto(i % 2 ? ACQUA : ACQUA2, 2.6 * s, () => { g.moveTo(x, y); g.quadraticCurveTo(x + Math.cos(a) * 15 * s * q, y - 26 * s * q, x + Math.cos(a) * 38 * s, y + 4 * s); }); } };
+    function fontana([i, h], ok, v, t, pul) {
+      const x = M.X(i), y = M.Y(h), b = yT(i), s = M.k, r = lim(M.cw * 0.62, 9, 17);
+      if (b > y + 8) { forma('#e9d3e2', () => { g.moveTo(x - 6 * s, y); g.lineTo(x + 6 * s, y); g.lineTo(x + 9 * s, b + 4); g.lineTo(x - 9 * s, b + 4); }); forma('#d5bbd3', () => g.rect(x + 2 * s, y, 4 * s, b - y + 2)); disco('#fff6f2', x, b + 1, 19 * s, 5.4 * s); disco(v > 0.5 ? ACQUA : '#d9c6cf', x, b, 15 * s, 3.6 * s); if (v > 0.5) for (const k of [-1, 1]) tratto(ACQUA, 3 * s, () => { g.moveTo(x + k * 5 * s, y + 8 * s); g.quadraticCurveTo(x + k * 13 * s, y + 14 * s, x + k * 12 * s, b); }); }
+      return () => { const q = r * (1 + (ok ? 0 : 0.09 * Math.sin(t * 3.2)) + pul * 0.35); disco('#ffffff', x, y, q + 2.5); disco(ok ? ACQUA : '#f3dff0', x, y, q); forma(ok ? '#ffffff' : '#b58fb8', () => { const z = q * 0.62; g.moveTo(x, y - z); g.bezierCurveTo(x + z * 0.35, y - z * 0.35, x + z * 0.72, y, x + z * 0.62, y + z * 0.35); g.arc(x, y + z * 0.32, z * 0.62, 0, Math.PI); g.bezierCurveTo(x - z * 0.72, y, x - z * 0.35, y - z * 0.35, x, y - z); }); if (v > 0.5) zampillo(x, y - q, s * 0.8, t); };
+    }
+    function mulino(m, w, ok, v, t) {
+      const x = M.X(m + 1.5), b = yT(m + 1.5), y = M.Y(curva(w, m + 1.5)), s = M.k, R = lim(M.cw * 1.15, 13, 34); g.fillStyle = 'rgba(255,255,255,.26)'; g.beginPath(); const top = M.Y(Math.max(w[m], V.g[m]) + 3.4); g.roundRect(M.X(m) - 3, top, M.cw * 3 + 6, Math.max(b, y) - top + 10, 8); g.fill();
+      return () => { const cy = y + R * 1.12; g.save(); g.translate(x, cy); g.rotate(ok && v > 0.4 ? t * 1.7 : 0.2); tratto(ok ? '#c59a7c' : '#d5bfb2', Math.max(2.4, 3.6 * s), () => g.arc(0, 0, R, 0, TAU)); tratto(ok ? '#c59a7c' : '#d5bfb2', Math.max(1.6, 2.4 * s), () => { for (let i = 0; i < 8; i++) { const a = (i / 8) * TAU; g.moveTo(0, 0); g.lineTo(Math.cos(a) * R * 1.16, Math.sin(a) * R * 1.16); } }); disco('#fff6ea', 0, 0, R * 0.22); g.restore(); if (ok && v > 0.4) tratto(ACQUA, 3 * s, () => { g.moveTo(x - R * 0.7, cy - R * 0.9); g.quadraticCurveTo(x + R * 1.25, cy - R * 0.5, x + R * 1.1, cy + R * 0.9); }); for (let i = 0; i < 3; i++) disco(w[m + i] - w[m + i + 1] === 1 ? ACQUA : '#e4d2e4', x + (i - 1) * lim(M.cw * 0.62, 9, 16), top - 1, lim(M.cw * 0.22, 3.4, 6)); };
+    }
+    function sorgente(t, fr) { const x = M.X(0), y = yT(0), s = M.k; forma('#c9c1da', () => { g.moveTo(x - 60 * s, y + 6); g.quadraticCurveTo(x - 50 * s, y - 40 * s, x - 22 * s, y - 34 * s); g.quadraticCurveTo(x - 4 * s, y - 30 * s, x + 4 * s, y + 6); }); forma('#dcd6e8', () => { g.moveTo(x - 50 * s, y + 6); g.quadraticCurveTo(x - 44 * s, y - 27 * s, x - 26 * s, y - 24 * s); g.quadraticCurveTo(x - 12 * s, y - 18 * s, x - 10 * s, y + 6); }); disco(mix(T.vivo, '#7fb898', 0.3), x - 34 * s, y - 34 * s, 9 * s, 5 * s); disco(ACQUA, x - 10 * s, y + 2, 15 * s, 4.5 * s); tratto(ACQUA2, 3 * s, () => { g.moveTo(x - 20 * s, y - 20 * s); g.quadraticCurveTo(x - 13 * s, y - 14 * s + Math.sin(t * 6) * s, x - 11 * s, y); }); if (fr <= 0) disco(ACQUA2, x - 10 * s + Math.sin(t * 2) * 6 * s, y + 1, 4 * s, 1.6 * s); }
+    const CASE = ['#f7cdbf', '#fbe3b8', '#d9cdee', '#f6bfc7', '#cfe4d6', '#fdf1dc'], TETTI = ['#e59f8c', '#e8ad86', '#d99aa6'];
+    function citta(v, t) {
+      const x0 = M.X(V.N), y = yT(V.N) + 2, s = Math.min((W - x0) / 200, M.k * 1.35), r = Logica.caso(V.S * 7 + V.T); g.save(); g.translate(x0, y); g.scale(s, s);
+      const casa = (x, w, h, c, tt) => { forma(c, () => g.rect(x, -h, w, h + 2)); forma(tt, () => { g.moveTo(x - 5, -h); g.lineTo(x + w / 2, -h - w * 0.3); g.lineTo(x + w + 5, -h); }); for (let a = x + 7; a < x + w - 9; a += 14) for (let b = 12; b < h - 11; b += 20) { g.fillStyle = v > 0.6 ? '#fff0b0' : '#b9a3bb'; g.beginPath(); g.roundRect(a, -h + b, 7, 10, [3.5, 3.5, 0, 0]); g.fill(); } };
+      for (let i = 0, x = 26; x < 215; i++) { const w = 30 + r() * 16; casa(x, w, 62 + r() * 48, mix(CASE[(i + V.N) % 6], '#ffffff', 0.25), TETTI[i % 3]); x += w * 0.86; }
+      if (V.trevi) { forma('#fdf6ec', () => g.rect(52, -92, 104, 92)); forma('#eadccd', () => { g.moveTo(48, -92); g.lineTo(104, -112); g.lineTo(160, -92); }); forma('#e2d0c4', () => g.roundRect(90, -72, 28, 60, [14, 14, 0, 0])); for (const a of [58, 76, 124, 142]) forma('#e8d8c9', () => g.rect(a, -84, 7, 76)); disco('#fffaf3', 104, -40, 6); forma('#fffaf3', () => g.roundRect(98, -34, 12, 24, 5)); }
+      else for (let i = 0, x = 44; x < 215; i++) { const w = 32 + r() * 14; casa(x, w, 30 + r() * 26, CASE[(i * 2 + V.S) % 6], TETTI[(i + 1) % 3]); x += w * 0.96; }
+      forma('#f1dfd2', () => g.roundRect(-4, -16, 34, 20, 4)); forma('#fffaf2', () => g.roundRect(-8, -21, 42, 7, 3)); const fx = V.trevi ? 104 : 84; disco('#fffaf2', fx, 3, V.trevi ? 62 : 36, 9); disco(v > 0.3 ? ACQUA : '#dccbd2', fx, 1, V.trevi ? 55 : 30, 6); forma('#fff6ee', () => g.rect(fx - 3.5, -22, 7, 23)); disco('#fffaf2', fx, -22, 12, 4);
+      g.restore(); if (v > 0.3) zampillo(x0 + fx * s, y - 24 * s, s * 1.25 * morbido(v), t, 7);
+      if (v > 0.5) for (let i = 0; i < 4; i++) { const px = x0 + (30 + i * 46 + Math.sin(t * 0.4 + i) * 9) * s, sa = Math.abs(Math.sin(t * 3 + i * 1.4)) * 5 * s; forma(['#f4a9a8', '#a8cbe6', '#f6d58c', '#b9a2e0'][i], () => { g.moveTo(px - 6 * s, y + 4 * s - sa); g.lineTo(px, y - 15 * s - sa); g.lineTo(px + 6 * s, y + 4 * s - sa); }); disco('#d9a483', px, y - 18 * s - sa, 4.4 * s); }
+    }
+    function volo(dt, t) { for (const b of uccelli) { b.x += b.v * dt * (0.6 + M.k); if (b.x > W + 30) b.x = -30; const a = Math.sin(t * (V.cicogne ? 2.4 : 5) + b.f) * 5, s = V.cicogne ? 1.5 * M.k + 0.3 : 0.7 * M.k + 0.3; tratto(V.cicogne ? '#ffffff' : '#9b8aa8', (V.cicogne ? 3.4 : 2) * s, () => { g.moveTo(b.x - 9 * s, b.y - a * s); g.quadraticCurveTo(b.x - 4 * s, b.y - 4 * s, b.x, b.y); g.quadraticCurveTo(b.x + 4 * s, b.y - 4 * s, b.x + 9 * s, b.y - a * s); }); if (V.cicogne) tratto('#ee9d8a', 2 * s, () => { g.moveTo(b.x + 1, b.y); g.lineTo(b.x + 9 * s, b.y + 1); }); } }
+    const nuvole = (t) => { for (let i = 0; i < 4; i++) { const s = (0.6 + ((i * 37) % 10) / 14) * (M.k * 0.7 + 0.35), l = 150 * s, x = ((i * 0.31 * W + t * (3 + i) + l) % (W + l * 2)) - l, y = 60 + ((i * 53) % 90) * M.k + H * 0.03; g.globalAlpha = T.notte ? 0.28 : 0.75; forma('#ffffff', () => { for (const [a, b, r] of [[-26, 0, 15], [0, -8, 21], [24, -2, 17], [44, 3, 11]]) { g.moveTo(x + (a + r) * s, y + b * s); g.arc(x + a * s, y + b * s, r * s, 0, TAU); } g.rect(x - 28 * s, y - 2 * s, 72 * s, 15 * s); }); g.globalAlpha = 1; } };
+
+    /** st: { w, fronte, t, dt, esito, sel, tira, guida, pulsa:{}, soloTerra } */
+    function disegna(st) {
+      const { w, t, fronte: fr } = st, dw = Math.max(5.4, M.u * 0.78), vita = (x) => morbido((fr - x) / 2.6), E = st.esito; g.setTransform(D, 0, 0, D, 0, 0); g.drawImage(fondo, 0, 0, W, H); nuvole(t); volo(st.dt || 0, t); citta(vita(V.N - 0.5), t); sorgente(t, fr);
+      const sopra = []; for (const q of V.alberi) quercia(q, t, vita(q[0])); for (const p of P) if (p.dietro) pianta(p, t, vita(p.x)); V.fontane.forEach((f, i) => sopra.push(fontana(f, E.fontane[i], E.fontane[i] ? vita(f[0]) : 0, t, (st.pulsa && st.pulsa['f' + i]) || 0))); if (w) V.mulini.forEach((m, i) => sopra.push(mulino(m, w, E.mulini[i], vita(m + 2), t)));
+      if (w) arcate(w, dw); terreno(fr); for (const r of V.roccia) granito(r, E.blocchi.some((b) => b.tipo === 'roccia' && b.i >= r[0] && b.i <= r[1])); if (w) gallerie(w, dw); for (const p of P) if (!p.dietro) pianta(p, t, vita(p.x));
+      [0.24, 0.27, 0.62, 0.88].forEach((q, i) => { const x = q * V.N + Math.sin(t * 0.07 + i) * 0.7; if (vita(x) > 0.8 && !(V.fiume && x > V.fiume[0] - 1 && x < V.fiume[1] + 1)) pecora(x, t, i); });
+      if (w) canale(w, dw, fr, t, E.blocchi); if (st.guida) { g.save(); g.setLineDash([1, Math.max(8, dw * 1.1)]); g.globalAlpha = Math.min(1, st.guida); tratto('#ffffff', Math.max(6, dw * 0.8), () => linea(V.ottimo, st.pezzo ? st.pezzo[0] : 0, st.pezzo ? st.pezzo[1] : V.N)); tratto('#7d5aa3', Math.max(3.6, dw * 0.5), () => linea(V.ottimo, st.pezzo ? st.pezzo[0] : 0, st.pezzo ? st.pezzo[1] : V.N)); g.restore(); } for (const f of sopra) f();
+      if (st.sel != null && w) { const x = M.X(st.sel), y = M.Y(curva(w, st.sel)), r = st.tira ? 13 : 10; disco('#ffffff', x, y, r + 2.5); disco(st.tira ? '#f4a9b4' : '#f7c6cd', x, y, r); g.lineWidth = 2.6; tratto('#ffffff', 2.6, () => { for (const k of [-1, 1]) { g.moveTo(x - 4, y + k * 3); g.lineTo(x, y + k * 7); g.lineTo(x + 4, y + k * 3); } }); }
+    }
+    return { luogo, disegna, get M() { return M; }, nodo: (px, py) => ({ i: lim(Math.round((px - M.sx) / M.cw), 1, V.N - 1), h: (M.base - py) / M.u }), curva };
+  }
+  return { crea, TEMI, curva, mix };
+})();
+
+/** Una musica che non finisce mai, fatta di poche note, e l'acqua che scorre. Tutto sintetizzato. */
+const Suono = (() => {
+  let A = null, usc, eco, acqua, acceso = true, pross = 0, passo = 0, timer = 0; const SCALA = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24], BASE = 261.63, f = (n) => BASE * 2 ** (n / 12);
+  const nota = (hz, t, d, v, tipo = 'sine') => { const o = A.createOscillator(), g = A.createGain(); o.type = tipo; o.frequency.value = hz; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g); g.connect(usc); g.connect(eco); o.start(t); o.stop(t + d + 0.05); };
+  const pizzico = (n, t, v = 0.1) => { nota(f(n), t, 1.7, v, 'triangle'); nota(f(n) * 2, t, 0.5, v * 0.28); };
+  const ACCORDI = [[0, 7, 16], [-3, 4, 12], [5, 9, 16], [-5, 7, 14]];
+  function suona() {
+    if (!A || document.hidden) return; while (pross < A.currentTime + 0.5) { const b = passo % 32, k = ACCORDI[(passo >> 3) % 4]; if (b % 8 === 0) { nota(f(k[0] - 12), pross, 4.4, 0.085); nota(f(k[1]), pross + 0.03, 4, 0.03); nota(f(k[2]), pross + 0.05, 4, 0.022); } if (Math.random() < (b % 2 ? 0.26 : 0.52)) pizzico(SCALA[(Math.random() * 9) | 0], pross + Math.random() * 0.02, 0.045 + Math.random() * 0.04); pross += 0.42; passo++; }
+  }
+  function avvia() {
+    if (A) { if (A.state === 'suspended') A.resume(); return; }
+    try {
+      A = new (window.AudioContext || window.webkitAudioContext)(); usc = A.createGain(); usc.gain.value = acceso ? 0.75 : 0; usc.connect(A.destination); eco = A.createDelay(1); eco.delayTime.value = 0.37; const r = A.createGain(), l = A.createBiquadFilter(); r.gain.value = 0.36; l.type = 'lowpass'; l.frequency.value = 1700; eco.connect(l); l.connect(r); r.connect(eco); r.connect(usc);
+      const b = A.createBuffer(1, A.sampleRate * 3, A.sampleRate), d = b.getChannelData(0); let q = 0; for (let i = 0; i < d.length; i++) { q = 0.97 * q + 0.03 * (Math.random() * 2 - 1); d[i] = q * 6; } const s = A.createBufferSource(), p = A.createBiquadFilter(); s.buffer = b; s.loop = true; p.type = 'bandpass'; p.frequency.value = 900; p.Q.value = 0.5; acqua = A.createGain(); acqua.gain.value = 0; s.connect(p); p.connect(acqua); acqua.connect(usc); s.start(); pross = A.currentTime + 0.2; timer = setInterval(suona, 180);
+    } catch (e) { A = null; }
+  }
+  const S = { sposta: (h) => pizzico(SCALA[Math.max(0, Math.min(10, Math.round(h / 2.6)))], A.currentTime, 0.09), ok: () => { pizzico(12, A.currentTime, 0.13); pizzico(19, A.currentTime + 0.1, 0.12); }, apri: () => [0, 4, 7, 12, 16].forEach((n, i) => pizzico(n, A.currentTime + i * 0.11, 0.12)), festa: () => [12, 16, 19, 24, 19, 24, 28].forEach((n, i) => pizzico(n, A.currentTime + i * 0.13, 0.12)), tocco: () => pizzico(7, A.currentTime, 0.07), no: () => { pizzico(2, A.currentTime, 0.1); pizzico(-1, A.currentTime + 0.14, 0.09); }, fiore: (k) => pizzico([12, 16, 19][k] || 24, A.currentTime, 0.15) };
+  return { avvia, fai(k, x) { if (A && acceso && S[k]) try { S[k](x); } catch (e) { /* una nota in meno */ } }, acqua(v) { if (A) acqua.gain.setTargetAtTime(v * 0.2, A.currentTime, 0.5); }, accendi(v) { acceso = v; if (A) usc.gain.setTargetAtTime(v ? 0.75 : 0, A.currentTime, 0.05); } };
+})();
+
+/** Gocce: curiosità vere e tranquille, una all'apertura e una dopo ogni valle nuova. Fonti in FONTI.md. */
+const GOCCE = [
+  'Plinio il Vecchio dava i voti anche all’acqua. La Marcia era la più fresca da bere, la Vergine la più fresca da toccare.',
+  'A Roma si lamentavano del vino troppo caro. Augusto rispose che per la sete bastava suo genero Agrippa: aveva riempito la città di acquedotti.',
+  'Vitruvio preferiva i tubi di terracotta a quelli di piombo: l’acqua è più sana e, se si rompono, li aggiusta chiunque.',
+  'Frontino curava gli acquedotti di Roma e ne era fiero: provate a confrontarli, scrisse, con le piramidi, che non servono a niente.',
+  'A Saldae, in Algeria, due squadre scavavano la stessa galleria dai due lati del monte. Andarono storte tutte e due. L’ingegnere tornò, rimise i segni e si ricominciò con calma.',
+  'Nicomedia spese più di tre milioni di sesterzi per un acquedotto lasciato a metà, poi ne cominciò un altro e lasciò anche quello. Qui, almeno, si può ritoccare.',
+  'Raccontavano che la sorgente dell’Acqua Vergine l’avesse mostrata una ragazza a dei soldati assetati. Da lei il nome.',
+  'In un anno solo Agrippa aprì a Roma settecento bacini e cinquecento fontane, e ci mise trecento statue. Noi una fontana alla volta, senza correre.',
+  'Per vuotare il lago del Fucino, Claudio fece scavare una galleria di tre miglia: undici anni di lavoro e trentamila uomini. Le tue gallerie costano due pietre.',
+  'Pausania passò da Panopeo, in Grecia, e si chiese se fosse davvero una città: non c’era nemmeno una fontana.',
+  'L’acqua di Roma spariva per strada. Frontino scoprì perché: qualcuno bucava i condotti e la rivendeva, con tubi nascosti sotto il selciato.',
+  'Plinio il Giovane voleva portare l’acqua a Sinope da sedici miglia. L’imperatore disse di sì, ma prima controlla se il terreno regge.',
+];
+
+(() => {
+  const $ = (q, e = document) => e.querySelector(q), $$ = (q, e = document) => [...e.querySelectorAll(q)], L = Logica, cv = $('#cv'), P = Pittura.crea(cv), calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const LS = { get(k, d) { try { return JSON.parse(localStorage.getItem('acqua_' + k)) ?? d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('acqua_' + k, JSON.stringify(v)); } catch (e) { /* si gioca lo stesso */ } } };
+  const fatti = LS.get('fatti', {}), opt = Object.assign({ audio: true, valle: 1 }, LS.get('opt', {})), bozze = LS.get('bozze', {}), PRONTI = Livelli.map((l) => null), liv = (i) => PRONTI[i] || (PRONTI[i] = { ...L.prepara(Livelli[i]), num: i });
+  let V = null, w = null, E = null, stato = 'casa', fronte = -2, t = 0, sel = null, presa = null, guida = 0, pulsa = {}, W = 0, H = 0, vel = 0, pas = 0, attesa = 0, tocco = matchMedia('(pointer:coarse)').matches, provato = false, passo = 0, pezzo = null;
+  // Le regole sono cambiate: un livello vale come fatto solo se la sua linea passa anche adesso.
+  for (const l of Livelli) { const f = fatti[l.id]; if (!f) continue; const v = liv(Livelli.indexOf(l)), e = L.buona(v, f.w) ? L.esito(v, f.w) : null; if (e && e.passa) { f.fiori = e.fiori; f.pietre = e.pietre; } else delete fatti[l.id]; }
+  /** La copertina prima di cominciare: una valle a parte, per non svelare nessun livello. */
+  const copertina = () => L.prepara({ ...Livelli[2], fontane: [[13, 19]] });
+  const salva = () => { LS.set('fatti', fatti); LS.set('opt', opt); LS.set('bozze', bozze); };
+  const FIORE = (si) => `<svg class="fiore ${si ? 'si' : ''}" viewBox="0 0 24 24" aria-hidden="true">${[0, 72, 144, 216, 288].map((a) => `<ellipse cx="12" cy="6.4" rx="3.7" ry="4.9" transform="rotate(${a} 12 12)"/>`).join('')}<circle cx="12" cy="12" r="3.1"/></svg>`, fiori = (n) => `<span class="fiori" role="img" aria-label="${n} fiori su 3">${[1, 2, 3].map((i) => FIORE(i <= n)).join('')}</span>`;
+
+  // ---------- Impaginazione
+  function impagina() {
+    const R = $('#gioco').getBoundingClientRect(); W = R.width; H = R.height; const gioca = stato === 'gioco' || stato === 'scorre', bar = $('#barra'), alto = $('#testa'); let o = { alto: 20, basso: 0 };
+    if (gioca) o = { alto: alto.offsetHeight + 6, basso: bar.offsetHeight + 4 }; else if ((stato === 'casa' || stato === 'fine') && W > H * 1.1 && W > 560) o = { alto: H < 480 ? 16 : 34, basso: 0, sin: H < 480 ? 340 : 400 }; else if (stato === 'casa') o = W > H ? { alto: 30, basso: 0 } : { alto: H * 0.02, basso: Math.max(H * 0.42, $('#casa').offsetHeight * 0.94) }; else if (stato === 'fine') o = { alto: 20, basso: W > H * 1.1 ? 0 : $('#carta').offsetHeight * 0.9 };
+    if (V) P.luogo(V, W, H, o);
+  }
+  function stai(s) { stato = s; document.body.dataset.stato = s; $('#testa').hidden = $('#barra').hidden = !(s === 'gioco' || s === 'scorre'); $('#casa').hidden = s !== 'casa'; $('#album').hidden = s !== 'album'; $('#carta').hidden = s !== 'fine'; $('#torna').hidden = s !== 'guarda'; }
+
+  // ---------- Schermate
+  /** Una goccia a turno; toccandola arriva la successiva. */
+  const goccia = (avanti) => { if (avanti || opt.goccia == null) { opt.goccia = ((opt.goccia ?? Math.floor(Math.random() * GOCCE.length)) + 1) % GOCCE.length; salva(); } return `<button class="goccia" data-a="goccia"><svg viewBox="0 0 20 26" aria-hidden="true"><path d="M10 1C13 7 18 11 18 17a8 8 0 0 1-16 0C2 11 7 7 10 1z"/></svg><span>${GOCCE[opt.goccia]}</span></button>`; };
+  const prossimo = () => { const i = Livelli.findIndex((l) => !fatti[l.id]); return i < 0 ? 0 : i; };
+  function casa() {
+    const n = Object.keys(fatti).filter((k) => Livelli.some((l) => l.id === k)).length, i = prossimo(), c = Livelli[i];
+    $('#casa').innerHTML = `<h1>Acquedotto</h1>${n ? '' : '<p>Porta l’acqua dalla sorgente alla città. Senza fretta: non c’è tempo, non si perde mai.</p>'}<button class="m" data-liv="${i}">${n ? `Continua: ${c.nome}` : 'Comincia'}</button><div class="fila"><button data-a="album">Cartoline<small>${n} di ${Livelli.length}</small></button><button data-a="valle">Una valle nuova<small>${opt.valli ? `${opt.valli} già verdi` : 'Sempre diversa'}</small></button></div><button class="lnk" data-a="audio">${opt.audio ? 'Musica accesa' : 'Musica spenta'}</button>${goccia(!casa.vista)}`; casa.vista = true;
+    const k = Livelli.findIndex((l) => l.id === (Object.keys(fatti).filter((q) => Livelli.some((x) => x.id === q)).pop())); V = n ? liv(k) : copertina(); w = (fatti[V.id] && fatti[V.id].w) || V.ottimo; E = L.esito(V, w); fronte = V.N + 9; sel = null; guida = 0; stai('casa'); impagina(); Suono.acqua(0.5);
+  }
+  function album() {
+    stai('album'); Suono.acqua(0.15); $('#album').innerHTML = `<header><button data-a="casa">Indietro</button><h2>Cartoline</h2></header><div class="griglia">${Livelli.map((l, i) => `<button class="cartolina" data-liv="${i}"><canvas width="1" height="1"></canvas><strong>${l.nome}</strong><small>${l.luogo}</small>${fatti[l.id] ? fiori(fatti[l.id].fiori) : '<span class="da">Da costruire</span>'}</button>`).join('')}</div>`; $('#album').scrollTop = 0;
+    $$('.cartolina canvas').forEach((c, i) => { const v = liv(i), f = fatti[v.id], q = Pittura.crea(c), x = (f && f.w) || null; q.luogo(v, 420, 236, { alto: 14, basso: 0, dens: 1, libera: true }); q.disegna({ w: x, fronte: f ? v.N + 9 : -9, t: 4, esito: L.esito(v, x || L.inizio(v)) }); });
+  }
+  function apri(v) {
+    V = v; w = L.buona(v, bozze[v.id]) ? bozze[v.id] : L.inizio(v); passo = 0; E = L.esito(V, w); fronte = -2; guida = 0; sel = null; provato = false; stai('gioco'); $('#cambia').hidden = V.num != null; $('#nome').textContent = V.nome; $('#luogo').textContent = V.luogo; dico(V.aiuto || (V.mulini.length ? 'Il mulino gira se lì l’acqua scende tre volte di fila.' : 'Trascina il canale e tieni le pietre basse.')); conta(); impagina(); Suono.acqua(0.12);
+  }
+  const dico = (s, ora) => { const e = $('#detto'); e.textContent = s; e.classList.toggle('forte', !!ora); };
+  function conta() {
+    $('#pietre').textContent = E.pietre; $('#su').textContent = V.scuola ? '' : `su ${V.limite}`; $('#meta').textContent = V.meta; const q0 = $('#pietre').parentNode.classList; q0.toggle('ok', !E.troppe && !V.scuola); q0.toggle('no', E.troppe); $('#tre').classList.toggle('ok', E.poche); $('#apri').classList.toggle('attesa', !E.passa); const n = V.fontane.length, m = V.mulini.length, o = E.fontane.filter(Boolean).length, q = E.mulini.filter(Boolean).length;
+    $('#cose').innerHTML = [n && `<span class="${o === n ? 'ok' : ''}">${n > 1 ? 'Fontane' : 'Fontana'} <b>${o}/${n}</b></span>`, m && `<span class="${q === m ? 'ok' : ''}">${m > 1 ? 'Mulini' : 'Mulino'} <b>${q}/${m}</b></span>`].filter(Boolean).join('');
+  }
+  /** Cosa manca per aprire l'acqua, detto in una frase. */
+  function manca() {
+    if (E.blocchi.length) return E.blocchi[0].tipo === 'roccia' ? 'Il canale finisce nel granito. Spostalo dove è rosso.' : 'La quercia è di mezzo. Sposta il canale dove è rosso.';
+    const f = E.fontane.filter((x) => !x).length, m = E.mulini.filter((x) => !x).length, a = [];
+    if (f) a.push(f > 1 ? `${f} fontane sono asciutte: il canale deve passare proprio nella goccia.` : `${V.fontane.length > 1 ? 'Una' : 'La'} fontana è asciutta: il canale deve passare proprio nella goccia.`);
+    if (m && !f) a.push(m > 1 ? `${m} mulini sono fermi: lì l’acqua deve scendere tre volte di fila.` : 'Un mulino è fermo: lì l’acqua deve scendere tre volte di fila.');
+    if (E.troppe && !a.length) a.push(`Servono ${E.pietre} pietre e la cava ne dà ${V.limite}. Accorcia i pilastri più alti.`);
+    return a.join(' ');
+  }
+  function acqua() { if (!E.passa) { Suono.fai('no'); E.fontane.forEach((x, k) => { if (!x) pulsa['f' + k] = 1; }); dico(manca(), true); const d = $('#detto'); d.classList.remove('scossa'); void d.offsetWidth; d.classList.add('scossa'); return; } stai('scorre'); sel = null; guida = 0; fronte = 0; vel = V.N / (calmo ? 2.5 : 6.5); pas = -1; Suono.fai('apri'); Suono.acqua(0.8); dico('Tocca per arrivare subito in fondo.'); }
+  function fine() {
+    const prec = fatti[V.id], n = E.fiori; if (!prec || n > prec.fiori || (n === prec.fiori && E.pietre <= prec.pietre)) { delete fatti[V.id]; fatti[V.id] = { fiori: n, pietre: E.pietre, w: [...w] }; } const libera = V.num == null; if (libera && opt.valle === +V.id.slice(1)) opt.valle++; if (libera) { delete fatti[V.id]; opt.valli = (opt.valli || 0) + 1; } delete bozze[V.id]; salva();
+    const ult = !libera && V.num === Livelli.length - 1, ancora = E.fiori < 3 ? `Con ${V.meta} pietre spuntano tutti e tre i fiori. Tu ne hai usate ${E.pietre}.` : '';
+    $('#carta').innerHTML = `${fiori(0)}<h2>${ult ? 'Tutta Roma beve' : libera ? 'La valle è verde' : V.nome}</h2><p>${V.fatto || ['Le pecore ringraziano.', 'Qualcuno ha già steso i panni alla fontana.', 'Stasera in paese si fa il bagno.', 'Il mugnaio dice che un’acqua così non la vedeva da anni.', 'I bambini hanno scoperto la fontana. Non si torna indietro.'][(V.par + V.N) % 5]}</p>${ancora ? `<p class="nota">${ancora}</p>` : `<p class="nota">${E.pietre} pietre${E.pietre <= V.par ? ', meglio non si può' : ''}.</p>`}${libera ? goccia(true) : ''}<button class="m" data-a="${libera ? 'valle' : ult ? 'album' : 'dopo'}">${libera ? 'Un’altra valle' : ult ? 'Guarda le cartoline' : `Avanti: ${Livelli[V.num + 1].nome}`}</button><div class="fila"><button data-a="ritocca">Ritocca</button><button data-a="guarda">Resta a guardare</button></div>`;
+    stai('fine'); impagina(); Suono.fai('festa'); const F = $$('#carta .fiore'); for (let i = 0; i < n; i++) setTimeout(() => { F[i].classList.add('si'); Suono.fai('fiore', i); }, 350 + i * 380); $('#carta .fiori').setAttribute('aria-label', `${n} fiori su 3`);
+  }
+  const AZ = { casa, album, goccia(b) { b.outerHTML = goccia(true); impagina(); }, guarda() { stai('guarda'); impagina(); }, torna() { stai('fine'); impagina(); }, dopo: () => apri(liv(V.num + 1)), valle() { let v = L.valle(opt.valle); while (!v) v = L.valle(++opt.valle); apri(v); }, ritocca() { const k = [...w]; const v = V; bozze[v.id] = k; apri(v); }, acqua, cambia() { delete bozze[V.id]; opt.valle++; salva(); AZ.valle(); }, capo() { w = L.inizio(V); E = L.esito(V, w); delete bozze[V.id]; conta(); dico(V.aiuto || 'Trascina il canale e tieni le pietre basse.'); }, aiuto() { guida = 5; pezzo = [Math.round((V.N * passo) / 4), Math.round((V.N * (passo + 1)) / 4)]; passo = (passo + 1) % 4; dico('Un pezzo della strada buona. Tocca ancora Aiuto per vedere il prossimo.'); }, audio(b) { opt.audio = !opt.audio; salva(); Suono.accendi(opt.audio); $$('[data-a=audio]').forEach((x) => { x.textContent = opt.audio ? 'Musica accesa' : 'Musica spenta'; }); } };
+  $('#gioco').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; Suono.avvia(); if (b.dataset.a !== 'acqua') Suono.fai('tocco'); if (b.dataset.liv != null) apri(liv(+b.dataset.liv)); else if (AZ[b.dataset.a]) AZ[b.dataset.a](b); });
+
+  // ---------- Trascinare il canale
+  const qui = (e) => { const R = cv.getBoundingClientRect(); return P.nodo(e.clientX - R.left, e.clientY - R.top); };
+  cv.addEventListener('pointerdown', (e) => { Suono.avvia(); if (stato === 'scorre') { fronte = Math.max(fronte, V.N); return; } if (stato === 'guarda') return AZ.torna(); if (stato !== 'gioco') return; const q = qui(e); sel = q.i; presa = { id: e.pointerId, i: q.i, h0: w[q.i], y0: q.h, w0: [...w] }; try { cv.setPointerCapture(e.pointerId); } catch (x) { /* basta il puntatore */ } e.preventDefault(); });
+  cv.addEventListener('pointermove', (e) => { if (stato !== 'gioco') return; const q = qui(e); if (presa && presa.id === e.pointerId) { const n = L.tira(V, presa.w0, presa.i, presa.h0 + q.h - presa.y0); if (n.some((x, k) => x !== w[k])) metti(n, presa.i); } else if (e.pointerType === 'mouse') { sel = q.i; cv.style.cursor = 'grab'; } });
+  /** Riparte sempre dalla linea di quando si è preso il canale: tornando indietro col dito, torna com'era. */
+  function metti(n, i) { const prima = E; w = n; E = L.esito(V, w); bozze[V.id] = w; conta(); Suono.fai('sposta', w[i]); provato = true; E.fontane.forEach((x, k) => { if (x && !prima.fontane[k]) { pulsa['f' + k] = 1; Suono.fai('ok'); } }); E.mulini.forEach((x, k) => { if (x && !prima.mulini[k]) Suono.fai('ok'); }); commenta(); }
+  function commenta() { if (E.blocchi.length) dico(E.blocchi[0].tipo === 'roccia' ? 'Qui c’è granito: passa sopra o sotto.' : 'Qui c’è la quercia: passale sopra, o sotto le radici.', true); else if (E.passa) dico(E.poche ? 'Bello così. Quando vuoi, apri l’acqua.' : V.scuola ? V.aiuto : 'Si può aprire l’acqua. Con meno pietre spuntano più fiori.'); else if ($('#detto').classList.contains('forte')) dico(V.aiuto || 'Trascina il canale e tieni le pietre basse.'); }
+  const via = (e) => { if (presa && presa.id === e.pointerId) { presa = null; salva(); if (e.pointerType !== 'mouse') sel = null; } }; cv.addEventListener('pointerup', via); cv.addEventListener('pointercancel', via); cv.addEventListener('pointerleave', () => { if (!presa) sel = null; });
+  addEventListener('keydown', (e) => { if (stato === 'guarda' && (e.key === 'Escape' || e.key === 'Enter')) { e.preventDefault(); return AZ.torna(); } if (stato !== 'gioco') return; const k = e.key; if (k === 'Escape') return casa(); if (!k.startsWith('Arrow')) return; e.preventDefault(); if (sel == null) sel = Math.round(V.N / 2); if (k === 'ArrowLeft') sel = Math.max(1, sel - 1); else if (k === 'ArrowRight') sel = Math.min(V.N - 1, sel + 1); else { const n = L.tira(V, w, sel, w[sel] + (k === 'ArrowUp' ? 1 : -1)); if (n.some((x, q) => x !== w[q])) { metti(n, sel); salva(); } } });
+
+  // ---------- Ciclo
+  let prima = 0; function giro(q) {
+    requestAnimationFrame(giro); const dt = Math.min(0.05, (q - prima) / 1000 || 0.016); prima = q; if (document.hidden || !V || stato === 'album') return; t += calmo ? dt * 0.4 : dt; guida = Math.max(0, guida - dt); for (const k in pulsa) pulsa[k] = Math.max(0, pulsa[k] - dt * 2.2);
+    if (stato === 'scorre') { fronte += vel * dt * (fronte > V.N ? 1.6 : 1); const i = Math.floor(fronte); if (i !== pas && i <= V.N) { pas = i; V.fontane.forEach(([x], k) => { if (x === i && E.fontane[k]) { Suono.fai('ok'); pulsa['f' + k] = 1; } }); } if (fronte > V.N + 5) { fronte = V.N + 9; fine(); } }
+    P.disegna({ w, fronte, t, dt, esito: E, sel: stato === 'gioco' ? sel ?? (!provato && !presa && Object.keys(fatti).length === 0 ? Math.round(V.N * 0.5) : null) : null, tira: !!presa, guida: Math.min(1, guida), pezzo, pulsa });
+  }
+  let att; addEventListener('resize', () => { clearTimeout(att); att = setTimeout(impagina, 60); }); if (document.fonts) document.fonts.ready.then(() => impagina()); addEventListener('visibilitychange', () => { if (document.hidden) salva(); });
+  Suono.accendi(opt.audio); window.ACQUA = { get V() { return V; }, get w() { return w; }, set w(x) { w = x; E = L.esito(V, w); conta(); }, get E() { return E; }, get stato() { return stato; }, get M() { return P.M; }, AZ, apri, liv, fatti }; casa(); requestAnimationFrame(giro);
+})();
+</script>
+</body>
+</html>

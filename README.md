@@ -1,9 +1,13 @@
 # Giochi
 
-Sette giochi da browser, per telefono e PC. Non serve installare nulla.
+Undici giochi da browser, per telefono e PC. Non serve installare nulla.
 
 | Cartella | Gioco |
 |---|---|
+| `uncinetto` | Ancora un giro, uncinetto rilassante |
+| `asia` | Un anno in Asia, governare una provincia romana |
+| `missio` | MISSIO, gladiatori |
+| `acquedotto` | Acquedotto, rompicapo rilassante |
 | `orbita` | Ultima orbita, sparatutto arcade |
 | `discesa` | Ultima discesa, prima persona |
 | `fuga` | Ultima fuga, moto ed equilibrio |

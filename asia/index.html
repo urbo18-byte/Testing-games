@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8"><title>Un anno in Asia</title>
+<meta name="description" content="Gioco in italiano sull'amministrazione della provincia romana d'Asia al tempo di Antonino Pio. Per dodici mesi scegli dove tenere udienza, decidi casi presi da lettere, leggi e iscrizioni vere, mandi quattro aiutanti a risolvere guai e tieni in equilibrio popolo, notabili, imperatore e tributo. Mappa e ritratti a mosaico, per telefono e computer.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&family=Marcellus&display=swap" rel="stylesheet">
+<style>:root{--marmo:#e6eae8;--lastra:#f8f9f7;--ink:#1d2a33;--sec:#4c5b65;--riga:#c3cbc9;--mare:#17587f;--mare2:#0f4364;--rosso:#a5243d;--oro:#e0a526;--verde:#4f6f33;color-scheme:light}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--marmo);color:var(--ink);font:400 17px/1.42 "Alegreya Sans","Gill Sans","Trebuchet MS",sans-serif;overflow-wrap:break-word}
+h1,h2,h3{font-family:Marcellus,"Trajan Pro",Georgia,serif;font-weight:400;line-height:1.12;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,9.5vw,52px)}h2{font-size:27px}h3{font-size:19px}p{margin:0}
+button,input{font:inherit;color:inherit}button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--rosso);outline-offset:2px}[tabindex="-1"]:focus{outline:none}
+#gioco{max-width:1500px;margin:0 auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+#testa{background:var(--lastra);border-bottom:1px solid var(--riga);padding:6px 10px 8px;position:sticky;top:0;z-index:5}
+.riga1{display:flex;align-items:center;gap:8px;min-height:44px}.riga1 b{font:400 20px Marcellus,Georgia,serif;flex:1}.riga1 b::first-letter{text-transform:uppercase}.riga1 b small{font:400 15px "Alegreya Sans",sans-serif;color:var(--sec);text-transform:none}
+.mini{background:none;border:1px solid var(--riga);border-radius:3px;min-height:44px;padding:0 12px;font-size:15px}
+#barre{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:4px}
+.bar span{display:flex;justify-content:space-between;font-size:14px;line-height:1.25}.bar span b{font-weight:700;font-variant-numeric:tabular-nums}
+.bar i{display:grid;grid-template-columns:repeat(10,1fr);gap:1px;margin-top:2px}.bar i u{height:9px;background:#cfd6d4}.bar i u.on{background:var(--k)}.bar.giu b{color:var(--rosso)}.bar.giu i u.on{background:var(--rosso)}
+#mappa{position:relative;width:min(100%,calc(54vh*.95));margin:0 auto;flex:none;line-height:0}
+#mappa canvas{width:100%;display:block}#luci{position:absolute;inset:0;height:100%;pointer-events:none}#via{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.citta{position:absolute;transform:translate(-22px,-50%);display:flex;align-items:center;background:none;border:0;padding:0;height:38px;line-height:1.1;gap:0}
+.citta.sx{flex-direction:row-reverse;transform:translate(calc(-100% + 22px),-50%)}
+.citta .pin{width:44px;display:grid;place-items:center}.citta .pin i{width:15px;height:15px;background:var(--oro);border:2px solid var(--ink);transform:rotate(45deg)}
+.citta .nome{background:rgba(248,249,247,.94);border:1px solid #6e6a5b;padding:2px 5px;font-size:15px;font-weight:700;margin-left:-9px;white-space:nowrap;border-radius:2px}.citta.sx .nome{margin:0 -9px 0 0}
+.citta .bol{min-width:19px;height:19px;padding:0 3px;border-radius:2px;background:var(--rosso);color:#fff;font-size:13px;font-weight:700;display:grid;place-items:center;margin-left:3px;border:1px solid #fff}.citta .bol.lv{background:var(--oro);color:var(--ink)}.citta.sx .bol{margin:0 3px 0 0}
+.citta .bol[hidden]{display:none}.citta.sel .nome{background:var(--rosso);color:#fff;border-color:var(--rosso)}.citta.sel .pin i{background:var(--rosso)}
+.citta:disabled{cursor:default;opacity:1;color:var(--ink)}.menu .citta .bol{display:none}
+#tu{position:absolute;width:30px;height:40px;transform:translate(-112%,-72%);transition:left .75s ease-in-out,top .75s ease-in-out;pointer-events:none;z-index:2}
+#tu.dx{transform:translate(12%,-72%)}.menu #tu,.menu #via{display:none}
+#pan{flex:1;padding:14px 14px 0;width:100%;max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+.meandro{height:21px;width:100%;display:block;image-rendering:auto}
+.sec{color:var(--sec)}.pic{font-size:15.5px}
+.prim{background:var(--mare);color:#fff;border:0;border-radius:3px;min-height:50px;padding:8px 18px;font-size:18px;font-weight:700;width:100%}.prim:hover{background:var(--mare2)}.prim:disabled{background:#9fadb1;cursor:default}
+.seco{background:var(--lastra);border:1px solid #8b989c;border-radius:3px;min-height:50px;padding:8px 14px;font-weight:700}.seco:hover,.mini:hover{border-color:var(--ink)}
+.piede{position:sticky;bottom:0;background:linear-gradient(transparent,var(--marmo) 12px);padding:16px 0 max(12px,env(safe-area-inset-bottom));display:flex;gap:8px;margin-top:auto;z-index:3}.piede .seco{flex:none}
+.scelte{display:grid;gap:8px;padding-bottom:16px}.scelta{display:flex;align-items:stretch;text-align:left;background:var(--lastra);border:1px solid #8b989c;border-radius:3px;padding:0;min-height:52px;font-size:18px;font-weight:500;line-height:1.25}
+.scelta::before{content:"";width:9px;flex:none;background:var(--oro)}.scelta.let::before{background:#7a2a57}.scelta span{padding:12px 12px;align-self:center}.scelta:hover{border-color:var(--ink);background:#fff}
+.lista{list-style:none;margin:0;padding:0;border-top:1px solid var(--riga)}.lista>li{border-bottom:1px solid var(--riga)}
+.guaio{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;padding:6px 0;min-height:52px}
+.guaio svg{flex:none;width:28px;height:28px}.guaio .tx{flex:1;line-height:1.2}.guaio .tx small{display:block;font-size:14.5px;color:var(--sec)}
+.liv{display:inline-flex;gap:2px;margin-left:6px;vertical-align:1px}.liv i{width:9px;height:9px;background:#cdd4d2}.liv i.on{background:var(--rosso)}
+.med{width:42px;height:42px;border-radius:50%;flex:none;display:block}.vuoto{width:42px;height:42px;border-radius:50%;border:2px dashed #8b989c;flex:none;display:grid;place-items:center;font-size:22px;color:var(--sec)}
+.chi{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:2px 0 10px}.chi button{background:var(--lastra);border:1px solid var(--riga);border-radius:3px;padding:6px 2px;display:grid;justify-items:center;gap:2px;font-size:14px;line-height:1.15;align-content:start}
+.chi button.suo{border:2px solid var(--verde)}.chi button.ora{background:#dfe9d6}.chi small{font-size:13px;color:var(--sec)}
+.scheda{background:var(--lastra);border:1px solid var(--riga);border-left:9px solid var(--rosso);padding:10px 12px;display:grid;gap:6px}
+.mano{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid #8b989c;border-radius:3px;overflow:hidden;background:var(--lastra)}.mano button{background:none;border:0;border-right:1px solid #8b989c;min-height:46px;padding:4px;line-height:1.15}.mano button:last-child{border:0}.mano button[aria-pressed=true]{background:var(--ink);color:#fff;font-weight:700}
+.volto{width:min(218px,34vh);margin:0 auto;display:block}
+.conv{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center}.conv .picc{width:104px;display:block}.testo{font-size:19px;line-height:1.4}
+.effetti{display:flex;flex-wrap:wrap;gap:6px}.effetti span{background:var(--lastra);border:1px solid var(--riga);padding:3px 9px;border-radius:2px;font-size:16px}.effetti .su{border-color:var(--verde)}.effetti .su b{color:var(--verde)}.effetti .gi{border-color:var(--rosso)}.effetti .gi b{color:var(--rosso)}
+.vero{background:#dfe8ec;padding:12px 14px;display:grid;gap:5px}.vero h3{color:var(--mare2)}.vero small{font-size:14px;color:var(--sec)}
+.lettera{display:grid;grid-template-columns:64px 1fr;gap:12px;background:var(--lastra);border:1px solid var(--riga);padding:10px 12px}.lettera canvas{width:64px}.lettera p{font-style:italic;font-size:18px}.lettera small{font-size:14.5px;color:var(--sec)}
+.rap{list-style:none;margin:0;padding:0;display:grid;gap:7px}.rap li{display:flex;gap:10px;align-items:center;line-height:1.25}.rap .med{width:34px;height:34px}.rap .male{color:var(--rosso);font-weight:700}
+.lapide{background:#f4f4ef;border:1px solid #bfc3bb;outline:6px solid #dcdfd8;outline-offset:-1px;margin:8px 6px;padding:22px 12px;text-align:center;font:400 17px/1.55 Marcellus,Georgia,serif;letter-spacing:.05em;white-space:pre-line;color:#5a1a28}
+.campo{display:grid;gap:4px}.campo input{font-size:18px;min-height:48px;border:1px solid #8b989c;border-radius:3px;padding:6px 12px;background:var(--lastra);width:100%}
+.modi{display:grid;grid-template-columns:1fr 1fr;gap:8px}.modi button{padding:10px 10px;text-align:left;line-height:1.2;display:grid;gap:3px;align-content:start}.modi b{font-size:19px}.modi small{font-size:15px;font-weight:400}.modi .prim small{color:#dcebf3}
+#velo{position:fixed;inset:0;background:var(--marmo);z-index:20;overflow:auto;padding:0 14px 24px}#velo>div{max-width:680px;margin:0 auto;display:grid;gap:12px}#velo .cima{position:sticky;top:0;background:var(--marmo);display:flex;justify-content:space-between;align-items:center;padding:10px 0;gap:10px;z-index:1}
+#velo ul{margin:0;padding-left:20px;display:grid;gap:7px}#velo[hidden]{display:none}
+.menu #testa{display:none}.udi #mappa{display:none}
+@media(max-width:350px){.citta .bol{position:absolute;top:-5px;right:-7px;margin:0!important}.citta.sx .bol{right:auto;left:-7px}.bar span{font-size:13px}#barre{gap:6px}.citta .nome{font-size:14px;padding:1px 4px}.testo{font-size:18px}h2{font-size:24px}.volto{width:150px}}
+@media(min-width:760px),(orientation:landscape) and (min-width:640px){
+ #gioco{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,430px);grid-template-rows:auto 1fr;height:100vh;height:100dvh;min-height:0}
+ #mappa,.udi #mappa{display:block;grid-row:1/3;grid-column:1;width:min(100%,calc(100vh*.949));width:min(100%,calc(100dvh*.949));align-self:center;justify-self:center}
+ #testa{grid-column:2;grid-row:1;position:static}#pan{grid-column:2;grid-row:2;overflow:auto;max-width:none;min-height:0;border-left:1px solid var(--riga)}#testa{border-left:1px solid var(--riga)}.menu #pan{grid-row:1/3;padding-top:clamp(14px,5vh,60px)}}
+@media(orientation:landscape) and (max-height:480px){#gioco{grid-template-columns:minmax(0,1fr) minmax(400px,480px)}.volto{width:120px;float:none}.citta .nome{font-size:14px;padding:1px 4px}.riga1{min-height:44px}.citta{height:32px}h1{font-size:32px}}
+@media(min-width:1200px) and (min-height:700px){#gioco{grid-template-columns:minmax(0,1fr) 500px}#pan{padding:22px 26px 0}#testa{padding:10px 26px 12px}.citta .nome{font-size:18px;padding:3px 8px}.volto{width:min(260px,30vh)}}
+@media(prefers-reduced-motion:reduce){#tu{transition:none}}
+</style>
+<link rel="stylesheet" href="../etichetta.css"><script src="../etichetta.js"></script><style>#gioco{position:static;inset:auto;transform:none;min-height:calc(100dvh - var(--sotto))}
+body{padding-bottom:var(--sotto)}.piede{bottom:var(--sotto)}#velo{padding-bottom:calc(24px + var(--sotto))}
+@media(min-width:760px),(orientation:landscape) and (min-width:640px){#gioco{height:calc(100dvh - var(--sotto));min-height:0}.piede{bottom:0}#mappa,.udi #mappa{width:min(100%,calc((100dvh - var(--sotto))*.949))}}</style></head>
+<body class="menu"><div id="gioco">
+<header id="testa"><div class="riga1"><b id="mese"></b><button class="mini" data-f="come">Aiuto</button><button class="mini" data-f="menu">Menu</button></div><div id="barre"></div></header>
+<div id="mappa"><canvas id="terra" role="img" aria-label="Mappa a mosaico della provincia d'Asia"></canvas><canvas id="luci" aria-hidden="true"></canvas><svg id="via" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true"></svg>
+<svg id="tu" viewBox="0 0 30 40" aria-hidden="true"><path d="M15 3v36" stroke="#1d2a33" stroke-width="3"/><path d="M4 7h22v17l-3.6-3-3.7 3-3.7-3-3.7 3-3.6-3L4 24z" fill="#a5243d" stroke="#f8f9f7" stroke-width="1.5"/><path d="M15 9.5l1.6 3.4 3.6.4-2.7 2.4.8 3.6-3.3-1.9-3.3 1.9.8-3.6-2.7-2.4 3.6-.4z" fill="#e0a526"/><path d="M2 6h26" stroke="#e0a526" stroke-width="3"/></svg></div>
+<main id="pan"></main></div><div id="velo" role="dialog" aria-modal="true" aria-label="Finestra" hidden></div>
+<script>{
+// ---------- Dati: città, aiutanti, casi. I testi sono nostri, le fonti in FONTI.md
+const MESI=['luglio','agosto','settembre','ottobre','novembre','dicembre','gennaio','febbraio','marzo','aprile','maggio','giugno'];
+const CITTA={
+ ef:{n:'Efeso',x:27.34,y:37.94,w:10,d:'La capitale. Ha un porto che si insabbia e un\'altissima opinione di sé.'},
+ sm:{n:'Smirne',x:27.14,y:38.42,w:9,d:'Bella, colta, permalosa. Qui i professori hanno più scorta dei generali.'},
+ pe:{n:'Pergamo',x:27.18,y:39.12,w:9,d:'Vecchia capitale dei re. Il dio Asclepio riceve in sogno, su appuntamento.'},
+ sa:{n:'Sardi',x:28.04,y:38.49,w:7,d:'La città di Creso. Tutti sperano ancora di trovare qualcosa scavando.'},
+ mi:{n:'Mileto',x:27.28,y:37.53,w:6,d:'Quattro porti, un teatro enorme e un oracolo a mezza giornata di strada.'},
+ al:{n:'Alicarnasso',x:27.42,y:37.04,w:5,d:'Il Mausoleo è qui. I turisti chiedono sempre se si può salire.'},
+ ad:{n:'Adramittio',x:26.94,y:39.50,w:4,d:'Olio, navi e poche chiacchiere. Il posto dove i governatori si riposano.'},
+ ci:{n:'Cizico',x:27.87,y:40.39,w:7,d:'Marinai e un tempio ad Adriano con colonne alte più di venti metri.'},
+ ap:{n:'Apamea',x:30.17,y:38.07,w:7,d:'Il grande mercato dell\'interno. Qui passa tutto quello che ha quattro zampe.'},
+ si:{n:'Sinnada',x:30.55,y:38.53,w:5,d:'Montagna, vento e il marmo a venature viola che vogliono tutti.'}};
+const COSTA=['ef','sm','pe','mi','al','ad','ci'];
+const COMPITI={
+ tribunale:{n:'Fila in tribunale',k:'fila',fa:'smaltisce la fila',m:5},
+ strade:{n:'Briganti',k:'br',fa:'ripulisce le strade',m:3},
+ conti:{n:'Conti sospetti',k:'conti',fa:'apre i registri',m:2},
+ cantieri:{n:'Cantiere pericoloso',k:'cant',fa:'sistema il cantiere',m:3}};
+const AIUTI={
+ q:{n:'Celere',i:'Lucio Nonio Celere',r:'questore',b:'conti',d:'Conta tutto. Anche gli scalini.'},
+ v:{n:'Varo',i:'Tito Vibio Varo',r:'legato',b:'strade',d:'Dorme con gli stivali.'},
+ p:{n:'Facondo',i:'Aulo Rubrio Facondo',r:'legato',b:'tribunale',d:'Parla, parla, e intanto la fila scorre.'},
+ b:{n:'Basso',i:'Gaio Sestio Basso',r:'legato',b:'cantieri',d:'Ha letto metà di Vitruvio. La prima.'}};
+const BARRE={p:'Popolo',n:'Notabili',c:'Cesare'};
+const PL='Plinio, Lettere X, ';
+
+// Un caso: c città (assente = ovunque), chi ritratto, t titolo, x testo, o scelte.
+// Scelta: t testo, e effetti (p popolo, n notabili, c Cesare, f tributo, b regali presi, g cantiere, r briganti), s esito,
+// f frase per l'iscrizione, d effetto ritardato {m mesi, x, e}, l lettera a Cesare {x risposta, e}
+const CASI=[
+{id:'sbarco',c:['ef'],uno:1,chi:'scriba',t:'Dove si sbarca',x:'"Proconsole, un guaio. Smirne ha già montato gli archi di fiori per il tuo arrivo. Pergamo ha ingaggiato un coro. Ma la regola dice Efeso."',o:[
+ {t:'Efeso, come vuole la regola',e:{n:2,c:3},s:'A Efeso applaudono. A Smirne smontano i fiori con molta lentezza, perché si noti.',f:'sbarcò nel porto giusto'},
+ {t:'Un salto a Smirne, che sarà mai',e:{p:2,n:-4,c:-2},s:'Bellissima festa. A Efeso trovi le finestre chiuse e un magistrato che ti dà del "gentile visitatore".',f:'sbarcò dove c\'era la musica'}],
+ v:'Il giurista Ulpiano ricorda che il proconsole d\'Asia doveva arrivare per mare e toccare Efeso prima delle altre metropoli. La precedenza era una cosa serissima.',fo:'Digesto 1.16.4.5'},
+{id:'bagni',chi:'magistrato',t:'Il bagno nuovo',x:'"Il nostro bagno pubblico è buio e l\'acqua sa di capra. Ne vogliamo uno nuovo. I soldi? Quelli li troviamo dopo, di solito funziona."',o:[
+ {t:'Sì, ma senza tasse nuove',e:{p:4,n:-1,c:2},s:'Trovano i soldi rinunciando a una statua del sindaco. Il sindaco la prende male.',f:'diede bagni puliti'},
+ {t:'Lavatevi di meno',e:{p:-5,f:1},s:'Ti ubbidiscono. In tribunale si sente.',f:'risparmiò sull\'acqua calda'},
+ {t:'Scrivi a Cesare',e:{},s:'La lettera parte con la prima nave. Intanto la capra resta.',l:{x:'Se la spesa non pesa sulla città, facciano pure il bagno. Basta che non mettano tasse nuove per pagarlo.',e:{p:3,c:1}}}],
+ v:'Plinio, governatore in Bitinia verso il 111, chiese a Traiano di un bagno a Prusa. Risposta: sì, purché non servano nuove tasse e non si tolgano soldi alle spese necessarie.',fo:PL+'23-24'},
+{id:'teatro',chi:'architetto',t:'Il teatro con le rughe',x:'"Dieci milioni di sesterzi e già si crepa. Il terreno è un po\' molle, ecco. Io la chiamerei una costruzione con carattere."',o:[
+ {t:'Prima si misura il terreno',e:{f:-1,p:2,c:2,g:1},s:'Il terreno risponde inghiottendo il palo del geometra. Si rinforzano le fondamenta.',f:'misurò prima di costruire'},
+ {t:'Avanti così, ha carattere',e:{n:3,p:-2},s:'Gli architetti ti offrono la cena.',d:{m:3,x:'È venuta giù una fila di gradini del teatro. Di notte, per fortuna. L\'architetto parla di "apertura al paesaggio".',e:{p:-7,c:-3,f:-2}},f:'credette agli architetti'},
+ {t:'Scrivi a Cesare',e:{},s:'Alleghi un disegno delle crepe. Viene lungo.',l:{x:'Mio caro, sul posto ci sei tu. Guarda il teatro e decidi. Poi fammi sapere.',e:{c:-3}}}],
+ v:'A Nicea il teatro era già costato più di dieci milioni di sesterzi e si crepava su terreno umido. Traiano rispose a Plinio, in pratica: sei tu che sei lì, decidi tu.',fo:PL+'39-40'},
+{id:'acquedotto',chi:'magistrato',t:'Due acquedotti, zero acqua',x:'"Il primo acquedotto è rimasto a metà. Allora ne abbiamo iniziato un altro. Anche quello a metà. Se li contiamo insieme, uno intero c\'è."',o:[
+ {t:'Acqua subito, colpevoli dopo',e:{p:5,f:-2,c:1},s:'Riusi le pietre del primo per finire il secondo. L\'acqua arriva. I colpevoli pure, a brindare.',f:'portò l\'acqua fino in fondo'},
+ {t:'Prima chi ha preso i soldi',e:{n:-5,f:4,c:3},s:'Tre ex magistrati si ricordano all\'improvviso di avere in cantina una certa somma.',f:'trovò i soldi dell\'acquedotto'},
+ {t:'Scrivi a Cesare',e:{},s:'Aspetti istruzioni. In città aspettano da bere.',l:{x:'Date l\'acqua alla città, con ogni cura. Ma scopri per colpa di chi è stato buttato via tanto denaro: non vorrei che cominciassero acquedotti per farsi favori.',e:{c:2,n:-2,f:2}}}],
+ v:'Nicomedia aveva speso più di tre milioni di sesterzi per un acquedotto rimasto a metà, poi altri per un secondo, piantato lì anche quello. Traiano ordinò di dare l\'acqua e di cercare i responsabili.',fo:PL+'37-38'},
+{id:'pompieri',chi:'operaio',t:'Nessuno aveva un secchio',x:'"È bruciata mezza strada. La gente guardava. Siamo centocinquanta artigiani: dacci un nome e una sede, e spegniamo tutto noi."',o:[
+ {t:'Nasce la squadra dei pompieri',e:{p:5,c:-4},s:'Il primo mese spengono incendi. Il secondo discutono di politica. Il terzo hanno un candidato.',f:'fondò i pompieri'},
+ {t:'Secchi e pompe sì, squadra no',e:{p:2,c:4,f:-1},s:'Ogni proprietario riceve un secchio e l\'ordine di usarlo. Qualcuno ci mette i gerani.',f:'comprò i secchi'},
+ {t:'Scrivi a Cesare',e:{},s:'Chiedi se si può. Intanto si dorme leggeri.',l:{x:'Queste associazioni, comunque le chiami, diventano presto circoli politici. Meglio procurare gli attrezzi e far intervenire i padroni di casa.',e:{c:2,p:-1}}}],
+ v:'Dopo un incendio a Nicomedia Plinio propose una squadra di 150 uomini. Traiano rifiutò: di associazioni del genere si fidava poco. Meglio gli attrezzi, e la gente sul posto.',fo:PL+'33-34'},
+{id:'carceri',chi:'soldato',t:'Guardie addormentate',x:'"Le prigioni le sorvegliano gli schiavi della città. Dormono. I detenuti, gentili, li svegliano per la cena. Ci metto i miei soldati?"',o:[
+ {t:'Restano loro, ma con i controlli',e:{c:3,p:1},s:'La prima ispezione è alle tre di notte. La seconda alle tre e cinque. Non dorme più nessuno.',f:'tenne sveglie le guardie'},
+ {t:'Metà schiavi, metà soldati',e:{c:-3},s:'Ora dormono tutti: ognuno conta sull\'altro.',d:{m:2,x:'Dalla prigione sono usciti in quattro. Dalla porta. Salutando.',e:{p:-3,c:-2}},f:'mescolò le guardie'},
+ {t:'Solo soldati',e:{c:-2,r:1},s:'La prigione è a posto. Le strade, senza soldati, un po\' meno.',f:'mise i soldati in portineria'}],
+ v:'Plinio pose proprio questa domanda. Traiano: tieni gli schiavi pubblici, come d\'uso, e bada che lavorino. Mescolandoli ai soldati, gli uni si sarebbero fidati degli altri.',fo:PL+'19-20'},
+{id:'forzati',chi:'scriba',t:'Il condannato all\'anagrafe',x:'"Ho incrociato i registri. Undici uomini condannati alle miniere lavorano da anni in comune. Con stipendio. Uno ti ha timbrato l\'arrivo."',o:[
+ {t:'Gli anziani a lavori umili, gli altri scontino',e:{c:4,p:1},s:'I più vecchi puliscono bagni e fogne. Uno chiede se può tenere il timbro.',f:'mise ordine nei registri'},
+ {t:'Tutti in miniera, subito',e:{p:-4,c:1},s:'Uno ha settant\'anni e tre nipoti in lacrime alla porta. La città si ricorderà la scena.',f:'non fece sconti'},
+ {t:'Timbrano bene, lasciali lì',e:{n:3,c:-5},s:'L\'ufficio funziona a meraviglia. È questo che ti preoccupa.',f:'chiuse un occhio in ufficio'}],
+ v:'Capitò a Plinio. Traiano ordinò di rimandare alla pena i condannati recenti e di dare ai vecchi, condannati da più di dieci anni, lavori come bagni, fogne e strade.',fo:PL+'31-32'},
+{id:'posta',chi:'mercante',t:'Il lasciapassare scaduto',x:'"Ho il permesso per i cavalli della posta imperiale. Scaduto? È la data che è sbagliata. Sai chi è mio cugino?"',o:[
+ {t:'Niente cavalli',e:{n:-3,c:3},s:'Parte a piedi. Al primo miglio nomina il cugino. Al secondo la madre. La tua.',f:'non prestò i cavalli di Stato'},
+ {t:'Per stavolta passi',e:{n:3,c:-4,p:-2},s:'Il giorno dopo hai alla porta undici cugini.',f:'fece viaggiare i cugini'}],
+ v:'I lasciapassare per la posta di Stato erano contati e avevano una scadenza. Plinio chiese se quelli scaduti valessero ancora. Traiano: per niente al mondo.',fo:PL+'45-46'},
+{id:'muli',chi:'contadino',t:'Muli in servizio',x:'"Passa uno, dice \'impero\', si prende il carro. Passa un altro, dice \'impero\', si prende il mulo. Il mulo ormai a \'impero\' si nasconde."',o:[
+ {t:'Editto: chi prende un carro lo paga',e:{p:6,n:-2,c:1},s:'Lo fai incidere in latino e in greco. Il mulo assiste all\'inaugurazione, da lontano.',f:'fece pagare i carri a chi li usava'},
+ {t:'Portate pazienza, è l\'impero',e:{p:-5,n:1},s:'Il villaggio porta pazienza. Porta anche i muli in un altro distretto.',f:'chiese pazienza ai muli'}],
+ v:'Sotto Tiberio il governatore di Galazia, Sesto Sotidio Strabone, fece incidere a Sagalasso un editto in latino e greco contro chi requisiva i trasporti senza averne diritto e senza pagare.',fo:'SEG XXVI 1392'},
+{id:'prestiti',chi:'scriba',t:'Soldi che nessuno vuole',x:'"La cassa della città è piena e non rende niente. Prestiamo al dodici per cento, ma non si presenta nessuno. Obblighiamo i consiglieri a indebitarsi?"',o:[
+ {t:'Abbassa gli interessi',e:{p:3,f:2,c:2},s:'Al nove per cento c\'è la fila. Un vasaio compra un secondo tornio e te lo vuole mostrare.',f:'abbassò gli interessi'},
+ {t:'Obbliga i consiglieri',e:{n:-7,f:4,c:-3},s:'Ogni consigliere riceve un sacco di monete e una faccia da funerale.',f:'prestò soldi a chi non li voleva'}],
+ v:'Plinio propose davvero i prestiti obbligati. Traiano rispose di abbassare gli interessi: costringere la gente a prendere denaro che non le serve non era degno di quei tempi.',fo:PL+'54-55'},
+{id:'anonimi',chi:'scriba',t:'Una lista senza firma',x:'"L\'hanno infilata sotto la porta. Venti nomi, accusati di essere cristiani. Nessuna firma. In fondo c\'è anche quello che non restituisce mai la scala."',o:[
+ {t:'Senza firma non vale niente',e:{c:4,p:1},s:'Bruci la lista. La scala, intanto, è tornata al suo posto.',f:'non lesse le lettere anonime'},
+ {t:'Manda a cercarli',e:{c:-5,p:-3},s:'Una settimana di porte sfondate e di vicini che si vendicano dei vicini.',f:'diede retta alle spie'}],
+ v:'Traiano a Plinio: i cristiani non vanno cercati, e le denunce anonime non si accettano, "pessimo esempio e indegno dei nostri tempi". Chi però era accusato in regola e non rinnegava veniva punito.',fo:PL+'96-97'},
+{id:'inviti',chi:'magistrato',t:'Solo pochi intimi',x:'"Mio figlio mette la toga da adulto. Invito tutta la città: mille persone, un denaro a testa. Poi mi candido. Le due cose non c\'entrano."',o:[
+ {t:'Gli amici sì, la folla no',e:{c:3,n:-2},s:'Riduce la lista a trecento intimi. Ne conosce per nome quaranta.',f:'contò gli invitati'},
+ {t:'Che bella famiglia, festeggiate',e:{p:4,n:2,c:-4},s:'Festa grandiosa. Vince le elezioni con mille voti esatti.',f:'non mancò a un banchetto'}],
+ v:'Plinio temeva questi inviti di massa con mancia da uno o due denari: gli sembravano voti comprati. Traiano gli diede ragione e lasciò a lui di regolarli.',fo:PL+'116-117'},
+{id:'atleta',chi:'atleta',t:'Il vitalizio del campione',x:'"Ho vinto sei mesi fa, ma sono tornato oggi. Il vitalizio parte dalla vittoria, no? E già che ci siamo, da quando ho iniziato ad allenarmi."',o:[
+ {t:'Parte dal ritorno in trionfo',e:{c:3,f:1},s:'Protesta flettendo un braccio. Riconosci che è un ottimo argomento, ma no.',f:'non si fece intimidire dai bicipiti'},
+ {t:'Paga tutto: guarda che braccia',e:{p:2,f:-3,c:-2},s:'La città lo porta in spalla. In cassa si sente il peso.',f:'pagò i campioni'}],
+ v:'I vincitori dei giochi "iselastici" avevano un vitalizio. Lo volevano dal giorno della gara. Traiano: conta dall\'ingresso trionfale in patria, da cui il premio prende il nome.',fo:PL+'118-119'},
+{id:'ambasciatore',chi:'magistrato',t:'Gli auguri più cari dell\'impero',x:'"Ogni anno mandiamo a Roma un ambasciatore con gli auguri per Cesare. Dodicimila sesterzi. Quest\'anno toccherebbe a mio cognato."',o:[
+ {t:'Basta una lettera',e:{f:3,n:-3,c:3},s:'Gli auguri arrivano lo stesso. Il cognato no, e Roma se ne fa una ragione.',f:'mandò gli auguri per posta'},
+ {t:'Il cognato merita il viaggio',e:{n:4,f:-2,c:-2},s:'Torna dopo quattro mesi, abbronzato, con un discorso di due righe.',f:'fece viaggiare i cognati'}],
+ v:'Bisanzio spendeva 12.000 sesterzi l\'anno per mandare a Roma un inviato con gli omaggi. Plinio lo tagliò, Traiano approvò: bastava il decreto, spedito dal governatore.',fo:PL+'43-44'},
+{id:'statua',chi:'filosofo',t:'Lesa maestà',x:'"Accuso il mio rivale! Ha messo la statua dell\'imperatore a due passi dalla tomba di sua moglie. È tradimento. E poi mi deve dei soldi."',o:[
+ {t:'Non è un reato. I conti, invece, li vedo',e:{c:5,f:1},s:'Il tradimento sparisce. Restano i soldi, di cui nessuno dei due voleva parlare.',f:'non vide traditori dappertutto'},
+ {t:'Processo per lesa maestà!',e:{c:-6,n:-3},s:'La provincia ammutolisce. Tutti spostano le statue di venti passi, per prudenza.',f:'processò una statua'}],
+ v:'Successe a Prusa al celebre oratore Dione. Traiano: non voglio il rispetto ottenuto con la paura e i processi per lesa maestà. Si controllino i conti dei lavori, e basta.',fo:PL+'81-82'},
+{id:'falsario',chi:'filosofo',t:'Il filosofo e la firma',x:'"Sono un filosofo, quindi esente dal fare il giudice. La vecchia condanna per falso? Una firma. Era quasi uguale."',o:[
+ {t:'Controlla la sentenza',e:{c:2,n:-1,p:1},s:'La sentenza c\'è, la fuga pure. Lui cita Platone. Il cancelliere cita la sentenza.',f:'verificò le firme'},
+ {t:'La filosofia assolve',e:{n:3,c:-3},s:'Il giorno dopo in città ci sono quattordici filosofi nuovi.',f:'esentò i filosofi'}],
+ v:'Flavio Archippo chiese l\'esonero come filosofo. Saltò fuori una condanna alle miniere per falso, da cui era evaso. Traiano preferì pensare che Domiziano l\'avesse perdonato sapendolo, e lasciò correre.',fo:PL+'58-60'},
+{id:'trovatella',chi:'ragazza',t:'La bambina nella cesta',x:'"Mi hanno trovata in una cesta e cresciuta come schiava. Ma sono nata libera, ho i testimoni. Lui dice che prima devo ripagargli le minestre."',o:[
+ {t:'Libera, e niente conto',e:{p:5,n:-2,c:3},s:'Esce dal tribunale con la testa alta. Le minestre passano alla storia.',f:'non mise in conto le minestre'},
+ {t:'Libera, ma ripaghi le spese',e:{n:3,p:-4,c:-2},s:'Il padrone presenta una nota di sedici anni, minestra per minestra.',f:'fece pagare le minestre'}],
+ v:'Era una questione frequente in Bitinia. Traiano: chi è nato libero e fu esposto alla nascita non deve vedersi negata la libertà, né ricomprarla pagando il mantenimento.',fo:PL+'65-66'},
+{id:'tombe',chi:'vedova',t:'Il nonno e il fiume',x:'"Il fiume si mangia le tombe. Vorremmo spostare il nonno, ma dicono che serve il permesso dei pontefici, a Roma. Il nonno non sa nuotare."',o:[
+ {t:'Spostate il nonno',e:{p:4,c:1},s:'Cerimonia breve, all\'asciutto. La nonna gli dice due cose che aveva in sospeso.',f:'mise i nonni all\'asciutto'},
+ {t:'Serve il permesso di Roma',e:{p:-5},s:'Il permesso arriverà in primavera. Il nonno è partito in ottobre, verso il mare.',f:'aspettò i pontefici'},
+ {t:'Scrivi a Cesare',e:{},s:'Spedisci. Intanto fanno un argine con i vasi.',l:{x:'È duro costringere la gente di provincia a rivolgersi ai pontefici per spostare i propri morti. Decidi tu, caso per caso, come hanno fatto gli altri governatori.',e:{p:3,c:1}}}],
+ v:'Plinio chiese a Traiano, che era anche pontefice massimo, se i provinciali potessero spostare le tombe rovinate dal tempo o dai fiumi. Risposta: decidi tu, senza mandarli a Roma.',fo:PL+'68-69'},
+{id:'eredita',chi:'matrona',t:'Un\'eredità da uno sconosciuto',x:'"Mio marito non ti ha mai visto, ma ti stimava. Ha lasciato i beni alle città e la scelta a te: un edificio, o giochi in onore di Cesare."',o:[
+ {t:'Un edificio che resti',e:{p:3,c:3,n:1},s:'Una sala con il suo nome sulla porta. Ci si va a litigare al fresco.',f:'costruì con i soldi degli altri, bene'},
+ {t:'Giochi ogni cinque anni',e:{p:5,c:-1},s:'La folla grida il nome del morto. Sbagliandolo, ma con affetto.',f:'onorò i morti con le corse'},
+ {t:'Una piccola parte per il disturbo',e:{b:2,n:-2,f:1},s:'Nessuno dice niente. È il modo in cui non lo dicono.',f:'accettò il disturbo'}],
+ v:'Giulio Largo, mai conosciuto da Plinio, gli lasciò il compito di usare l\'eredità in opere o in giochi quinquennali. Traiano: aveva visto giusto a fidarsi di te, scegli tu.',fo:PL+'75-76'},
+{id:'centurione',chi:'contadino',t:'Piccoli e di passaggio',x:'"Siamo un paesino sulla strada grande. Passano tutti, prendono qualcosa tutti. A Bisanzio hanno un centurione: ne basta uno anche a noi. Usato."',o:[
+ {t:'No, ma chi fa prepotenze viene da me',e:{c:3,p:1},s:'Affiggi il tuo nome all\'ingresso del paese. Per ora funziona come spaventapasseri.',f:'protesse i paesi piccoli per nome'},
+ {t:'Eccoti il centurione',e:{p:4,c:-4,r:-1},s:'Arriva il centurione. Il mese dopo scrivono altri trenta paesini.',f:'distribuì centurioni'}],
+ v:'Giuliopoli chiese un centurione come quello di Bisanzio. Traiano rifiutò: ne vorrebbero uno tutte. Ma chi maltratta i passanti sia fermato dal governatore e denunciato.',fo:PL+'77-78'},
+{id:'colletta',chi:'fornaio',t:'La cassa comune',x:'"Ognuno mette due soldi al mese. Chi si ammala prende, chi sta bene porta il vino. Serve il tuo permesso. Per il vino no, quello c\'è."',o:[
+ {t:'Se aiuta chi ha bisogno, sì',e:{p:5,c:-1},s:'Il primo a prendere è un facchino con la schiena rotta. Il vino lo porta lui, appena guarito.',f:'permise la cassa dei poveri'},
+ {t:'Niente associazioni',e:{p:-5,c:2},s:'Si trovano lo stesso. Ora si chiama "partita a dadi".',f:'vietò le riunioni'},
+ {t:'Scrivi a Cesare',e:{},s:'Chiedi istruzioni. Loro intanto tengono il vino al fresco.',l:{x:'Se le loro leggi lo permettono, e se i soldi vanno ai bisognosi e non a riunioni e disordini, lasciali fare. Nelle città con le nostre leggi, no.',e:{p:3,c:1}}}],
+ v:'Amiso, città libera, voleva una cassa di mutuo aiuto. Traiano non si oppose, perché lo permettevano le sue leggi, a patto che servisse ai poveri. Altrove l\'avrebbe vietata.',fo:PL+'92-93'},
+{id:'fogna',chi:'magistrato',t:'Il fiume che non è un fiume',x:'"La nostra via più bella ha nel mezzo un ruscello. Va bene, non è un ruscello. D\'estate i turisti cambiano marciapiede. E città."',o:[
+ {t:'Coprila, i soldi li trovo',e:{p:5,f:-2,c:2},s:'Ci cresce sopra un viale. I vecchi giurano di sentirla ancora cantare.',f:'coprì quello che andava coperto'},
+ {t:'Bruciate un po\' d\'incenso',e:{p:-4},s:'Ora sa di quello che sapeva prima, più l\'incenso. I turisti cambiano anche provincia.',f:'provò con l\'incenso'}],
+ v:'Amastri aveva una lunga piazza bellissima e, accanto, quello che si chiamava fiume ed era una fogna. Plinio chiese di coprirla, Traiano disse sì: ne va della salute.',fo:PL+'98-99'},
+{id:'regalo20',chi:'magistrato',t:'Quarantamila denari fa',x:'"Vent\'anni fa la città mi fece un regalo: quarantamila denari. Adesso li rivogliono. Io ho conservato la gratitudine, ma non i denari."',o:[
+ {t:'Dopo vent\'anni non si tocca',e:{n:4,c:3},s:'La città ci resta male. Metà della città aveva regali di diciannove anni fa.',f:'lasciò dormire i vecchi regali'},
+ {t:'Restituisca tutto',e:{f:4,n:-6,c:-2},s:'Restituisce. E insegna a tutti quelli del consiglio a non salutarti.',f:'rivolle indietro tutto'}],
+ v:'Giulio Pisone di Amiso aveva avuto 40.000 denari dalla città vent\'anni prima. Traiano: i regali pubblici oggi sono vietati, ma non roviniamo la gente per cose così lontane.',fo:PL+'110-111'},
+{id:'tempio',chi:'sacerdote',t:'La dea è in mezzo ai lavori',x:'"Il foro nuovo passa esattamente sul tempietto della Grande Madre. Le abbiamo chiesto se le spiace. Per ora non ha risposto."',o:[
+ {t:'Spostate il tempio, con rispetto',e:{n:3,p:-1,c:1},s:'La dea trasloca con processione, tamburi e un certo disappunto della statua.',f:'fece traslocare una dea'},
+ {t:'Il foro le gira intorno',e:{p:3,f:-2,n:-1},s:'Il foro ha una curva. Diventerà il punto dove si danno appuntamento tutti.',f:'fece girare il foro intorno a una dea'}],
+ v:'A Nicomedia un vecchio tempio della Grande Madre era più basso del foro in costruzione. Plinio chiese se si potesse spostare. Traiano: sì, senza scrupoli religiosi.',fo:PL+'49-50'},
+{id:'canale',chi:'mercante',t:'Il lago e il mare',x:'"Marmo, legna e grano arrivano al lago in barca e poi al mare sui carri, con gran fatica. Scaviamo un canale! Tanto l\'acqua sa dove andare."',o:[
+ {t:'Prima un ingegnere con la livella',e:{f:-2,c:4,n:1},s:'Il lago è più alto del mare. Molto. Servono delle chiuse, e una certa calma.',f:'non svuotò il lago'},
+ {t:'Scavate!',e:{n:3},s:'Entusiasmo, vanghe, banda musicale.',d:{m:3,x:'Il canale funziona benissimo. Il lago sta partendo per il mare, e i pescatori ti cercano.',e:{p:-6,c:-4}},f:'svuotò un lago'},
+ {t:'Scrivi a Cesare',e:{},s:'Alleghi una mappa con una freccia e la parola "splash".',l:{x:'Il lago può tentarmi. Ma guarda bene quanta acqua ha e da dove le viene, che non finisca tutto in mare. Ti faccio mandare un esperto di livelli.',e:{c:3,n:1}}}],
+ v:'Vicino a Nicomedia Plinio voleva unire un lago al mare. Traiano ne era tentato, ma si preoccupò che il lago si svuotasse. Plinio propose chiuse e uno sbocco nel fiume vicino.',fo:PL+'41-42 e 61-62'},
+{id:'lutto',chi:'scriba',uno:1,t:'Una lettera da casa',x:'"Brutte notizie, proconsole. In famiglia è morto il nonno. Per arrivare in tempo a consolare la zia servirebbero i cavalli della posta di Stato."',o:[
+ {t:'Usa la posta, poi lo confessi',e:{c:-1},s:'Il lasciapassare parte. La confessione anche, con molte virgole.',l:{x:'Hai fatto bene. Se avessi aspettato il mio permesso, la visita alla zia sarebbe arrivata tardi, e senza più valore.',e:{c:4}},f:'ebbe una zia'},
+ {t:'Si viaggia a spese mie',e:{c:2},s:'Costa caro e si arriva tardi. La zia capisce. O dice così.',f:'pagò i propri viaggi'}],
+ v:'L\'ultima lettera di Plinio a Traiano è questa: aveva dato a sua moglie Calpurnia un lasciapassare di Stato perché corresse dalla zia. Traiano approvò con garbo.',fo:PL+'120-121'},
+{id:'usuraio',chi:'usuraio',t:'Il quarantotto per cento',x:'"La città mi deve dei soldi. Interesse del quarantotto per cento, è tutto scritto. Dietro di me c\'è un senatore virtuosissimo. Virtuosissimo."',o:[
+ {t:'Dodici per cento, come tutti',e:{p:6,n:-3,c:2},s:'Rifiuta i soldi veri per tenersi quelli immaginari. Uscendo inciampa nella virtù.',f:'fermò gli interessi al dodici'},
+ {t:'Un senatore è un senatore',e:{n:4,p:-7,c:-2},s:'La città vende gli ulivi. Poi la terra degli ulivi.',f:'fu cortese con gli usurai'}],
+ v:'Nel 50 avanti Cristo Cicerone, governatore della Cilicia, fermò al dodici un prestito al quarantotto per cento a Salamina di Cipro. Il creditore nascosto era Bruto, quello virtuoso.',fo:'Cicerone, Ad Attico V, 21 e VI, 1-2'},
+{id:'pantere',c:['al','mi'],chi:'cacciatore',t:'Dieci pantere, grosse',x:'"Lettera di un amico da Roma: deve dare dei giochi e vuole pantere. Dieci. Grosse. Le città pagano la caccia, dice, perché ti vogliono bene."',o:[
+ {t:'Rispondi che hanno traslocato',e:{p:3,n:-1,c:1},s:'Scrivi che le pantere, offese, sono andate in un\'altra provincia. Lui ci crede quasi.',f:'fece traslocare le pantere'},
+ {t:'Caccia grossa, pagano le città',e:{p:-5,n:3,c:-2},s:'Ne prendono due. Una sembra molto un gatto.',f:'diede la caccia alle pantere'}],
+ v:'L\'amico Celio tormentava Cicerone per avere pantere. Lui rispose che si lamentavano di essere le uniche insidiate nella sua provincia, e avevano deciso di trasferirsi in Caria. Cioè qui.',fo:'Cicerone, Ad familiares II, 11'},
+{id:'grano',chi:'mercante',inverno:1,t:'Il grano timido',x:'"Il grano è caro perché non ce n\'è. Ah, i miei granai? Quello è grano di famiglia. Ci siamo affezionati."',o:[
+ {t:'Editto: scorte dichiarate e prezzo fissato',e:{p:7,n:-5,c:2},s:'In un giorno la provincia scopre di avere grano per due anni. Un miracolo agricolo.',f:'tirò fuori il grano dai granai'},
+ {t:'Chiedi con garbo, guardandoli negli occhi',e:{p:4,n:-1,c:1},s:'Uno dopo l\'altro promettono grandi quantità. Nessuno vuole essere quello rimasto in piedi.',f:'chiese il grano per favore'},
+ {t:'Compralo tu, al loro prezzo',e:{p:5,n:4,f:-5},s:'Tutti contenti, tranne la cassa.',f:'comprò il grano al prezzo dei furbi'}],
+ v:'Verso il 93, ad Antiochia di Pisidia, un governatore obbligò a dichiarare le scorte e a venderle a un prezzo massimo. Cicerone, un secolo e mezzo prima, si vantava di averle ottenute solo con le buone.',fo:'Editto di Antistio Rustico; Cicerone, Ad Attico V, 21'},
+{id:'confine',chi:'contadino',t:'La pietra che cammina',x:'"La pietra di confine si muove, proconsole. Sempre di notte. Sempre verso il mio campo. Lui dice che è il terreno in pendenza."',o:[
+ {t:'Geometra, corda e pietre nuove',e:{p:3,f:-1,c:1},s:'Il geometra pianta sei pietre da mezza tonnellata. Il vicino chiede in prestito dei buoi.',f:'fermò una pietra che camminava'},
+ {t:'Dividete a metà e via',e:{p:-2,n:1},s:'Il giorno dopo la pietra è ripartita, incoraggiata.',f:'tagliò a metà le liti'}],
+ v:'Le liti di confine erano pane quotidiano dei governatori. Quanto ai geometri, Plinio ne chiese uno per controllare i lavori pubblici: Traiano rispose che bastavano appena per Roma, e che gente fidata si trova ovunque.',fo:PL+'17-18'},
+{id:'tunnel',chi:'architetto',t:'Due squadre e una montagna',x:'"Scavavamo il tunnel dell\'acqua dai due lati, per incontrarci a metà. Abbiamo scavato più della montagna. Non ci siamo incontrati."',o:[
+ {t:'Richiama l\'ingegnere, quello vero',e:{f:-1,p:4,g:1},s:'Misura, sospira, unisce i due rami con una curva. L\'acqua non se ne accorge.',f:'fece incontrare due tunnel'},
+ {t:'Tenetene due: andata e ritorno',e:{p:-3,n:-1},s:'L\'acqua, purtroppo, voleva solo l\'andata.',f:'ebbe due tunnel e niente acqua'}],
+ v:'A Saldae, nell\'odierna Algeria, proprio in quegli anni l\'ingegnere militare Nonio Dato fu richiamato perché le due squadre, ognuna fuori strada, avevano scavato più della larghezza del monte.',fo:'CIL VIII 2728'},
+{id:'medici',chi:'medico',t:'Diciannove medici',x:'"I medici non pagano le tasse cittadine. Siamo in diciannove. Io ho studiato quasi tutto un inverno. Sì, tossisco anch\'io."',o:[
+ {t:'Sette esenti, gli altri pagano',e:{p:2,n:-3,c:5,f:2},s:'Dodici medici scoprono all\'istante la vocazione per il commercio dell\'olio.',f:'contò i medici'},
+ {t:'La salute prima di tutto: tutti esenti',e:{n:3,f:-3,c:-4},s:'Il mese dopo sono ventisei. La tosse, stabile.',f:'esentò tutta la medicina'}],
+ v:'È una lettera di Antonino Pio alla provincia d\'Asia: nelle città piccole esenti cinque medici, tre sofisti e tre grammatici; in quelle medie sette, quattro e quattro. Per i filosofi nessun numero: ce n\'erano così pochi.',fo:'Digesto 27.1.6'},
+{id:'schiavo',chi:'schiavo',t:'Aggrappato alla statua',x:'Un uomo abbraccia la statua dell\'imperatore e non la lascia. È uno schiavo, ha i lividi. Il padrone aspetta fuori, con calma: "È roba mia."',o:[
+ {t:'Indaga. Se è vero, dovrà venderlo',e:{c:6,p:4,n:-4},s:'È vero. Il padrone vende, a un prezzo equo, e non lo rivedrà più.',f:'ascoltò chi si aggrappava alle statue'},
+ {t:'Restituiscilo al padrone',e:{c:-6,p:-3,n:3},s:'L\'uomo lascia la statua un dito alla volta. La piazza guarda te.',f:'restituì un uomo'}],
+ v:'Antonino Pio ordinò di ascoltare gli schiavi rifugiati presso templi e statue: se la crudeltà risultava insopportabile, il padrone doveva venderli a buone condizioni, senza riaverli.',fo:'Gaio, Istituzioni I, 53; Digesto 1.6.2'},
+{id:'serpente',chi:'profeta',t:'Il serpente parlante',x:'"Il dio-serpente ha la testa d\'uomo e risponde a ogni domanda. Una dracma e due oboli. Le domande difficili, quando ne ha voglia lui."',o:[
+ {t:'Vediamo da vicino quella testa',e:{p:-3,c:2,n:-1},s:'È di tela dipinta. La bocca si muove con dei crini di cavallo. Il pubblico ti chiede di non rovinare la magia.',f:'guardò in bocca a un dio'},
+ {t:'Lascialo fare, ha amici potenti',e:{n:3,p:1,c:-3},s:'Il serpente predice che sarai un grande governatore. Gratis.',f:'fu lodato da un serpente'},
+ {t:'Una domanda: di che materiale sei?',e:{p:2,c:1},s:'Silenzio. Poi, da sotto il mantello: "Il dio è stanco". La fila si dimezza, ridendo.',f:'mise in imbarazzo un serpente'}],
+ v:'Alessandro di Abonotico, in Paflagonia, incantò mezza Asia Minore col dio-serpente Glicone: testa di tela, crini per muovere la bocca, tariffa di una dracma e due oboli. Lo smascherò Luciano, e un governatore lo pregò di lasciar perdere.',fo:'Luciano, Alessandro o il falso profeta'},
+{id:'verbale',chi:'soldato',t:'Confessano tutto',x:'"Tre briganti, presi ieri. C\'è già il verbale: confessano ogni cosa, anche quelle dell\'anno prossimo. Uno dei tre è muto, ma ha firmato."',o:[
+ {t:'Si riascoltano da capo',e:{c:6,p:2},s:'Due sono briganti sul serio. Il terzo era venuto a denunciare un furto.',f:'non si fidò dei verbali'},
+ {t:'Il verbale basta',e:{p:1,c:-5},s:'Il mese dopo il furto denunciato dal terzo uomo risulta vero. Il terzo uomo non può più dirlo.',f:'si fidò dei verbali'}],
+ v:'Proprio da proconsole d\'Asia, prima di diventare imperatore, Antonino dispose che le guardie interrogassero i briganti e mandassero il verbale sigillato. Ma l\'accusato andava riascoltato da capo.',fo:'Digesto 48.3.6'},
+{id:'doni',chi:'matrona',t:'Miele, vasi e un cavallo',x:'"Ogni città ti manda un pensiero. Un vaso di miele, un tappeto, un cavallo. La sella d\'argento è compresa: il cavallo si sentiva nudo."',o:[
+ {t:'Il miele sì, il cavallo no',e:{n:3,c:3},s:'Il miele è ottimo. Il cavallo torna a casa con l\'aria di chi ha mercato altrove.',f:'accettò il miele e rimandò il cavallo'},
+ {t:'Tutto: sarebbe scortese',e:{b:3,n:4,c:-3},s:'La stalla è piena. Lo scriba, senza alzare gli occhi, comincia un elenco.',f:'non fu mai scortese con un regalo'},
+ {t:'Niente, mai, da nessuno',e:{n:-4,c:1},s:'La città si offende. Il miele pure.',f:'rifiutò perfino il miele'}],
+ v:'Qualche decennio dopo, Settimio Severo e Caracalla citarono ai governatori un proverbio greco: né tutto, né sempre, né da tutti. Rifiutare ogni dono è scortese, prendere tutto è avidità.',fo:'Digesto 1.16.6.3'},
+{id:'eccedenza',chi:'procuratore',t:'Un piccolo di più',x:'"Ho raccolto un po\' più del dovuto. Un regalo per Cesare!" Il procuratore lucida la cassa col gomito. Dietro di lui un villaggio intero ti guarda.',o:[
+ {t:'Si restituisce fino all\'ultima moneta',e:{f:-3,p:6,c:6,n:-1},s:'Il procuratore conta ad alta voce, soffrendo. Il villaggio conta con lui.',f:'restituì le tasse di troppo'},
+ {t:'Cesare ne sarà felice',e:{f:6,p:-7},s:'La cassa parte per Roma con un fiocco.',d:{m:2,x:'Da Roma: "Un regalo che pesa sui provinciali non mi rallegra. Chi ha autorizzato il fiocco?"',e:{c:-8}},f:'mandò a Roma un fiocco'}],
+ v:'La biografia antica di Antonino dice che ordinò ai procuratori di riscuotere con misura, che chiese conto a chi esagerava e che non si rallegrò mai di un guadagno che opprimeva una provincia.',fo:'Storia Augusta, Antonino Pio 6'},
+{id:'attesa',chi:'vedova',t:'L\'avvocato troppo bravo',x:'"Il mio avvocato parla da tre ore. È bravissimo. Ho dimenticato perché siamo qui, e credo anche lui. La clessidra si è seduta."',o:[
+ {t:'Clessidra per tutti, uguale',e:{p:4,n:-2},s:'Gli avvocati scoprono i verbi brevi. Tu scopri il pranzo.',f:'mise la clessidra agli avvocati'},
+ {t:'Lascialo finire, è arte',e:{n:3,p:-3},s:'Finisce al tramonto. Applausi. La causa riguardava una gallina.',f:'ascoltò gli avvocati fino in fondo'}],
+ v:'Nei tribunali romani il tempo si misurava con orologi ad acqua. Plinio racconta di avere parlato quasi cinque ore nel processo a un governatore ladro: gli spettavano dodici clessidre, gliene aggiunsero quattro.',fo:'Plinio, Lettere II, 11'},
+{id:'porto',c:['ef'],chi:'mercante',t:'Il porto che si riempie',x:'"Noi scarichiamo i tronchi sul molo e lì seghiamo il marmo. La polvere va in acqua, certo. Ma il porto è profondo. Era profondo."',o:[
+ {t:'Editto: sul molo non si sega più',e:{p:1,n:-3,c:3},s:'Protestano tutti. Le navi, per la prima volta da mesi, non toccano il fondo.',d:{m:4,x:'A Efeso le navi grandi hanno ripreso ad attraccare. Il tributo del porto ringrazia.',e:{f:4,n:2}},f:'salvò il porto dalla segatura'},
+ {t:'Dragatelo, paga la cassa',e:{f:-4,p:3},s:'Si tira su di tutto: fango, anfore, un\'ancora e un certo Demetrio, che dormiva.',f:'dragò il porto'},
+ {t:'Il mare si arrangia',e:{n:2},s:'Il mare si arrangia. Trasferendosi.',d:{m:3,x:'Una nave di vino si è incagliata nel porto di Efeso. In porto, da ferma.',e:{f:-3,p:-3,c:-2}},f:'lasciò fare al mare'}],
+ v:'Sotto Antonino il proconsole Lucio Antonio Albo emanò a Efeso un editto per tenere libero e profondo il porto, contro chi scaricava legname e segava pietre sulle banchine. Oggi Efeso è a chilometri dal mare.',fo:'I.Ephesos 23'},
+{id:'fornai',c:['ef'],chi:'fornaio',t:'Niente pane oggi',x:'"I fornai si sono riuniti e hanno deciso di non infornare. Per principio. Il principio è che vogliamo più soldi. La folla fuori ha un altro principio."',o:[
+ {t:'Basta riunioni, ma un prezzo onesto',e:{p:5,n:1,c:2},s:'I forni si riaccendono. L\'odore di pane vale più di tutto il tuo editto.',f:'riaccese i forni'},
+ {t:'Arresta i capi',e:{p:-2,n:2,c:1},s:'Il pane torna. Un po\' bruciato, apposta.',f:'arrestò dei fornai'},
+ {t:'Cedi su tutto',e:{p:-3,n:-2,f:-1},s:'Il giorno dopo si riuniscono i pescivendoli.',f:'cedette ai fornai'}],
+ v:'Un\'iscrizione di Efeso conserva l\'editto di un governatore dopo i disordini causati dai fornai: niente riunioni, ubbidire alle regole, e che alla città il pane non manchi.',fo:'I.Ephesos 215'},
+{id:'vedio',c:['ef'],chi:'magistrato',t:'Marmo o spettacoli',x:'Vedio Antonino vuole regalare a Efeso edifici splendidi. La folla rumoreggia: preferirebbe giochi e monete, adesso, possibilmente lanciate.',o:[
+ {t:'Meglio quello che resta',e:{c:5,n:2,p:-3},s:'La folla fischia. I loro nipoti, tra qualche secolo, ci faranno le fotografie.',f:'preferì il marmo ai fuochi di paglia'},
+ {t:'Giochi e monete',e:{p:6,c:-4,n:-1},s:'Tre giorni magnifici. Il quarto giorno nessuno ricorda chi li ha pagati.',f:'fece lanciare monete'}],
+ v:'Antonino Pio scrisse agli Efesini in difesa di Vedio: altri cercano l\'applauso del momento con spettacoli e distribuzioni, lui invece sceglie di rendere più bella la città per il futuro.',fo:'I.Ephesos 1491 (145 d.C.)'},
+{id:'titoli',c:['ef','sm','pe'],chi:'sofista',t:'La guerra dell\'aggettivo',x:'"Smirne ha scritto a Efeso e ha dimenticato un titolo! Quale? \'Prima e più grande metropoli d\'Asia\'. Efeso non dorme da tre giorni."',o:[
+ {t:'È stata una svista. Vero? Vero.',e:{n:4,c:4},s:'Smirne conferma la svista. Efeso finge di crederci. È così che si tiene in piedi un impero.',f:'inventò la svista'},
+ {t:'Siete tutte prime',e:{p:3,n:-2},s:'Tre città prime a pari merito. Ora litigano su chi sia prima fra le prime.',f:'dichiarò tre città prime'},
+ {t:'Multa a chi pronuncia un aggettivo',e:{n:-5,p:1},s:'Per una settimana le tre città comunicano solo con sostantivi. Taglienti.',f:'vietò gli aggettivi'}],
+ v:'È vero. Antonino scrisse a Efeso che gli Smirnei, secondo lui, avevano omesso i titoli per sbaglio, e che in futuro li avrebbero usati volentieri, se Efeso avesse fatto lo stesso con loro.',fo:'I.Ephesos 1489 (140-144 d.C.)'},
+{id:'polemone',c:['sm'],uno:1,chi:'sofista',t:'Mezzanotte a casa di Polemone',x:'Alloggi nella casa più bella di Smirne. A mezzanotte torna il padrone, il sofista Polemone, che nessuno aveva avvisato. "Chi c\'è nel mio letto? Fuori."',o:[
+ {t:'Esci, in camicia da notte',e:{c:6,p:3},s:'Smirne ride per un mese. A Roma ride qualcuno di molto importante: gli ricorda qualcosa.',f:'cedette il letto a un professore'},
+ {t:'Il proconsole sono io: arrestatelo',e:{c:-6,n:-6},s:'La città chiude per lutto. Quattrocento studenti declamano sotto la tua finestra. A turno.',f:'arrestò un professore'},
+ {t:'Offrigli metà della cena',e:{n:3,c:2},s:'Mangia la cena, corregge la tua grammatica e poi ti manda via lo stesso.',f:'cenò con Polemone'}],
+ v:'Capitò proprio ad Antonino quando era proconsole. Divenuto imperatore, seppe di un attore che Polemone aveva cacciato a mezzogiorno e disse: "Me mi ha cacciato a mezzanotte, e non ho fatto causa".',fo:'Filostrato, Vite dei sofisti I, 25'},
+{id:'aristide',c:['sm','pe'],uno:1,chi:'sofista',t:'Certificato di un dio',x:'Elio Aristide, grande oratore, è stato scelto per una carica pubblica. Manda a dire che non può: è malato. Lo certifica il dio Asclepio, in sogno.',o:[
+ {t:'Esente: scrive meglio di tutti',e:{c:3,n:-2},s:'Ti dedica un\'orazione. Dura quattro ore. In fondo stai bene anche tu solo quando finisce.',f:'credette a un sogno'},
+ {t:'La carica tocca anche ai geni',e:{n:3,c:-2},s:'Ti risponde con sei lettere, due sogni e un appello all\'imperatore.',f:'chiamò i geni al lavoro'},
+ {t:'Chiedi al dio una visita di controllo',e:{p:2,n:1},s:'Il dio conferma, sempre in sogno, e prescrive bagni gelati. Aristide esegue. Tu ti arrendi.',f:'chiese un secondo parere ad Asclepio'}],
+ v:'Aristide passò anni nel santuario di Asclepio a Pergamo e scrisse un diario dei suoi sogni medici. Le città lo eleggevano a cariche costose, lui se ne liberava a forza di lettere e ricorsi.',fo:'Elio Aristide, Discorsi sacri'},
+{id:'cambio',c:['pe'],chi:'usuraio',t:'La bilancia dei cambiavalute',x:'"Solo noi possiamo cambiare le monete, a Pergamo. La bilancia? È vecchia, pende un po\'. Sì, sempre dalla nostra parte. È affezionata."',o:[
+ {t:'Tariffe esposte, e chi bara paga',e:{p:5,n:-2,c:2},s:'Appendono il cartello. In alto, scritto piccolo. Ti fai portare una scala.',f:'raddrizzò una bilancia'},
+ {t:'Cambio libero per tutti',e:{p:2,n:-5},s:'In un mese ci sono quaranta cambiavalute e quaranta bilance, tutte affezionate.',f:'liberò i cambiavalute'}],
+ v:'Al tempo di Adriano i mercanti di Pergamo fecero ricorso contro gli abusi dei cambiavalute, che avevano l\'esclusiva. La risposta lasciò il monopolio e mise le regole.',fo:'OGIS 484'},
+{id:'fontana',c:['pe','sa'],chi:'contadino',t:'L\'asino nella fontana',x:'"Lavavo l\'asino nella fontana pubblica. C\'era il sole, l\'acqua, l\'asino. Le signore con le anfore, dico io, potevano aspettare."',o:[
+ {t:'Multa, come dice la legge antica',e:{p:3,f:1},s:'Paga. L\'asino, per protesta, beve ancora un sorso.',f:'difese le fontane dagli asini'},
+ {t:'Una vasca apposta per gli animali',e:{p:4,f:-2},s:'Inaugurata da tre pecore e un magistrato. Le pecore parlano meglio.',f:'costruì la fontana degli asini'}],
+ v:'Pergamo aveva una legge dell\'epoca dei re su strade e fontane, ricopiata su pietra in età romana: vietato abbeverare animali o lavare panni nelle fontane pubbliche, con multa.',fo:'OGIS 483'},
+{id:'oracolo',c:['mi'],chi:'operaio',t:'Gli archi e il dio',x:'"Siamo i muratori del teatro. Gli archi sono difficili e la paga è facile da contare. Prima di continuare vogliamo sapere che ne pensa Apollo."',o:[
+ {t:'Andate a Didima, ma tornate',e:{p:3,g:1},s:'Il dio risponde: cercatevi un bravo esperto e fate sacrifici. Tornano con un esperto e un arrosto.',f:'lasciò decidere Apollo'},
+ {t:'Due monete in più, e su con gli archi',e:{p:3,f:-2,g:1},s:'Apollo non viene consultato. Gli archi stanno su lo stesso. Lui, un po\' offeso, manda il caldo.',f:'pagò i muratori'},
+ {t:'O gli archi o la porta',e:{p:-4,n:2},s:'Scelgono la porta. Il teatro resta con mezzo sorriso.',f:'perse i muratori'}],
+ v:'Una pietra di Mileto lo racconta: i costruttori del teatro chiesero ad Apollo di Didima se finire archi e volte o cercarsi altro lavoro. Il dio: affidatevi a un uomo esperto e sacrificate ad Atena e a Eracle.',fo:'Iscrizione dal teatro di Mileto'},
+{id:'galeno',c:['pe'],uno:1,chi:'medico',t:'Il giovane Galeno',x:'"Cercate un medico per i gladiatori? Ho ventotto anni, ho studiato dappertutto e ho sempre ragione. Mi chiamo Galeno. Segnatelo."',o:[
+ {t:'Assunto',e:{p:4,n:1},s:'In arena si muore molto meno. I gladiatori lo adorano. I colleghi, no: glielo spiega ogni giorno.',f:'assunse un certo Galeno'},
+ {t:'Preferisco un medico più modesto',e:{n:2,p:-3},s:'Il modesto sbaglia tre ferite su quattro, ma si scusa.',f:'non assunse un certo Galeno'}],
+ v:'Galeno, nato a Pergamo, a ventotto anni divenne davvero medico dei gladiatori. A suo dire con lui ne morirono pochissimi, con il predecessore molti. I suoi libri fecero scuola per oltre mille anni.',fo:'Galeno; vedi FONTI'},
+{id:'turista',c:['sa','ef','al','mi'],uno:1,chi:'filosofo',t:'Il turista con gli appunti',x:'"Un\'ultima domanda. Quella statua, chi l\'ha fatta? E quella? E prima, lì, che cosa c\'era?" Ha già riempito quattro rotoli. Dice che è un hobby.',o:[
+ {t:'Rispondi a tutto',e:{n:2,p:1},s:'Perdi il pomeriggio. In cambio qualcuno, tra duemila anni, saprà di che colore era quel portico.',f:'rispose a un turista'},
+ {t:'In Grecia ci sono più statue',e:{c:1},s:'Gli brillano gli occhi. Parte la sera stessa. Forse hai appena fatto un regalo all\'umanità.',f:'spedì un turista in Grecia'}],
+ v:'In quegli anni Pausania, che forse era proprio di queste parti, viaggiava prendendo nota di tutto. La sua Guida della Grecia in dieci libri ha aiutato gli archeologi a dare un nome a molte rovine.',fo:'Pausania, Guida della Grecia'},
+{id:'tesoro',c:['sa'],chi:'contadino',t:'L\'anfora di Creso',x:'"Aravo il campo del vicino, per fargli un favore. L\'aratro fa \'clang\'. Un\'anfora di monete. Il vicino adesso dice che il favore l\'ha fatto lui a me."',o:[
+ {t:'Metà a chi trova, metà al padrone',e:{p:3,n:1,c:3},s:'Si dividono le monete una a me e una a te. All\'ultima, dispari, si guardano malissimo.',f:'divise un tesoro a metà'},
+ {t:'Tutto al fisco, era di un re',e:{f:5,p:-6,c:-4},s:'Da quel giorno a Sardi nessun aratro fa più clang.',f:'si tenne un tesoro'}],
+ v:'La regola è di Adriano: chi trova un tesoro nel terreno altrui, per caso, ne ha metà, e l\'altra metà va al proprietario. A Sardi, la città di Creso, ci speravano tutti.',fo:'Storia Augusta, Adriano 18'},
+{id:'sala',c:['ap'],chi:'mercante',t:'Quando arrivi tu, arriva la fiera',x:'"Proconsole, resta un\'altra settimana! Il tribunale porta avvocati, mulattieri, venditori, curiosi. Affitto anche la mangiatoia. A due famiglie."',o:[
+ {t:'Resto, ma i prezzi li fisso io',e:{p:5,n:-2,f:1},s:'La mangiatoia torna alla mucca. La mucca non ringrazia, ma si vede.',f:'liberò una mangiatoia'},
+ {t:'Affari d\'oro, avanti così',e:{f:3,n:3,p:-4},s:'Un panino costa quanto una causa. Alcuni fanno causa al panino.',f:'fece felice il mercato'}],
+ v:'Dione di Prusa lo disse in un discorso ad Apamea: quando si tiene il tribunale arriva una folla enorme, e chi ha qualcosa da vendere lo vende al prezzo più alto. Le città si contendevano quelle sessioni.',fo:'Dione di Prusa, Orazione 35'},
+{id:'marmo',c:['si','ap'],chi:'operaio',t:'Il marmo passa, la strada resta giù',x:'"Il marmo viola va a Roma. Bellissimo. I carri li tirano i buoi nostri. Il villaggio di là dice che tocca a noi, noi diciamo che tocca a loro."',o:[
+ {t:'Tratti divisi e scritti su pietra',e:{p:5,c:2,n:-1},s:'Metà strada a testa. Il confine passa per un\'osteria, che si dichiara neutrale.',f:'divise la strada del marmo'},
+ {t:'Tirate tutti e due, e zitti',e:{p:-4,f:2},s:'Il marmo arriva a Roma. I buoi arrivano dal macellaio.',f:'fece tirare i buoi'}],
+ v:'Vicino a Sinnada due villaggi, Anossa e Antimacheia, litigarono per decenni su chi dovesse fornire i trasporti lungo la strada. Il dossier delle udienze fu inciso su pietra nel III secolo.',fo:'Frend, JRS 46 (1956)'},
+{id:'colonne',c:['ci'],uno:1,chi:'architetto',t:'Colonne da gigante',x:'"Il tempio di Adriano ha colonne alte più di ventuno metri. Ne mancano alcune. E anche i soldi. Vuoi salire a vedere? La scala c\'è quasi tutta."',o:[
+ {t:'Si finisce: ne parleranno per secoli',e:{f:-4,p:4,n:3,c:3},s:'Dal mare si vede prima il tempio della città. I marinai lo usano come faro.',f:'alzò colonne enormi'},
+ {t:'Bello anche così, moderno',e:{f:1,n:-4},s:'Lo scultore smette di salutarti. Le cicogne invece apprezzano le colonne senza tetto.',f:'lasciò un tempio alle cicogne'}],
+ v:'Il tempio di Cizico aveva colonne di oltre ventuno metri e qualcuno lo metteva tra le meraviglie del mondo. Un terremoto lo colpì verso la fine del regno di Antonino; ancora nel Quattrocento una trentina di colonne era in piedi.',fo:'Cassio Dione 70, 4; Ciriaco d\'Ancona'}
+];
+// Eventi che arrivano da soli
+const TERREMOTO={id:'terremoto',chi:'vedova',t:'La terra ha tremato',x:'È durato quanto una preghiera corta. Case giù, polvere, gente per strada con quello che aveva addosso. {citta} ti aspetta e nessuno, stavolta, fa battute.',o:[
+ {t:'Niente tributo qui, e scrivi a Cesare',e:{f:-3,p:7},s:'La notizia del tributo sospeso arriva prima dei carri. La lettera per Roma parte la notte stessa.',l:{x:'Ho saputo. Mando denaro per ricostruire, e non voglio che me ne ringrazino con una statua. Prima i tetti.',e:{p:6,c:4,n:2}},f:'sospese il tributo dopo il terremoto'},
+ {t:'Granai aperti e tutti i cantieri qui',e:{f:-5,p:9,n:3,c:2},s:'In un mese metà dei tetti è rifatta. Storti, ma tetti.',f:'riaprì i granai dopo il terremoto'},
+ {t:'Aristide offre un bue: dice che basta quello',e:{p:1,n:-3,c:-3},s:'Le scosse smettono. Aristide dice che è stato il bue. Il bue non può commentare.',f:'si affidò a un bue'}],
+ v:'Antonino Pio pagò la ricostruzione di città dell\'Asia e di Rodi. Elio Aristide raccontò che, durante le scosse sotto il proconsole Albo, gli bastò sacrificare un bue perché la terra si fermasse.',fo:'Storia Augusta, Antonino Pio 9; Aristide, Discorsi sacri III'};
+const LETTERE_LIBERE=[
+ 'Mi scrivono che mangi in piedi tra un\'udienza e l\'altra. Siediti. L\'impero regge anche a tavola.',
+ 'Qui si vendemmia, e chi raccoglie l\'uva meglio di me è più d\'uno. Spero che lì ti lascino dormire. A me, in Asia, una volta non lo permisero.',
+ 'Un tale è venuto a lamentarsi di te. Un altro a lamentarsi del primo. Ne deduco che va tutto bene.'];
+
+
+const MAPPA={"nc": 132, "nr": 139, "W": 25.75, "E": 31.35, "S": 36.35, "N": 40.95, "g": ["###########rrrr##########################......................................#################################rrr#################", "###########rrr##########################.........................................#################################r#################", "##########rr############################.......................................#...############################rrr##################", ".....####rr#############################...........................................###########################rr####################", "......###r#############################.............................................##########################r#####################", ".......#rr############################...............................................#........################r#####################", ".......rr############################..............................................................###########r#####################", ".......#############################.................................................#.###.##################rr#####################", ".......############################................................................#########################rr######################", ".......#############.....#########........#####.............................###############################rr#######################", ".........####....#.......#####............###.............................#################################r########################", "........................#####....................................#......###################################r########################", "......................#####......................................#.....###################################rr########################", "...................######.....................#######....................############################rrrrr##########################", "..................#####....................##.########.....................#...######################r##############################", "................######.........######..........######...........................####################rr##############################", "..............#######..##.##..#######...........###.........##................####################rrr###############################", ".............########.################............##.###########r##########...##################rrr#rr##############################", "...........#########.##################.........################r###############################r####r##############################", "...........########.###########################################rr##############################rr####r##############################", "............#####..###########################################rr##########################rrrrrr#####r##############################", "...##.......####..#########################################rrrr#########################rrr##########rr#############################", "#####.......###.##########################################rrrrrr#######################rr#############rr############################", "#####......###.##########################################rr#r#rr#######################r###############rr###########################", "######.....###.#########################################rr#rr#r########################r################rr##########################", "##........###..######################################rrrr#rr##r########################rr################rrrrr#########rr###########", "..........##..####################################rrrr###rr###r#########################rr###################rr####rrrrrrr##rrrrrrr#", "..............##################################rr#######r####r#######rr#################r####################rrrrrr#####rrrr#####rr", "..........#.###################################rr########r####rr####rrrrr###########################################################", "..........#####################################r#########r#####rrrrrr###rrr#########################################################", ".........#####################################rr########rr#######rr#######rrrrr#####################################################", ".........####################################rr#########r#########r###########r#####################################################", ".........####################################r##########r#########rr##########rr##rrr###############################################", ".....###.###################################rr##########rr#########rrr#########rrrr#r############################rr#################", "......##.###################################r###########rr###########r##############rr##########################rrrrrrrrrrrr########", ".........###################################r############rr##########rr##############rr#######################rr###########rr#######", ".........###################################rr###########rr###########r###############rrr#####################r#############rr######", "..........#################################rr###########rr############r#################r####################rr##############rrrrrrr", "..........################################rr##########rrr#############r#################r##################rrr######################", ".........#################################r###########r###############rr###############rr###############rrrr########################", ".........##############################rrrr###########rr###############rrrrr###########r###############rr###########################", "........###################.##########rr###############r###################rrr#########r#############rrr###############rrrr#########", "........############........#########rr################r#####################rrr#######rrr###########r#################r##rr########", "........########............#########r#################r#######################rrr#######rr#########rr###############rrr###r########", "........####..............##########rr#################r#########################rr#######r#########r###############rr#####rr#######", "..........................########rr###################r##########################r#######rr########rr#############rr#######rrr#####", ".........................########rr###################rr##########################r########r#########r############rr##########rrrr##", "..........####..........##############################r##########################rr########r########rr############r##############rr#", "..........#####........###############################rr#########################r#########r########r############rr################r", "........#######.......#################################r#########################r#########r#######rr############r#################r", "...############......##################################rrrrrrr###################rr########r#######rr############r#################r", "..##############.......######################################rrrr#################rr#######r#######r#############rr#################", "..###############......#########################################rrr################r#######r#######rr#############rr################", "..########..######......###########################################rrrrrrrr########r#######r########r##############r################", "...######...#######......#################################################rrr######rr#####rr########rrr############rr###############", ".....###..#########.......##################################################rrrr####r#####r###########rr###########rr###############", "........#########.##.......###############################################################rr###########rr##########rr###############", ".........###########.....###############################################################################r###########rr##############", "............#######......#################################################################rrrr##########r############r##############", "...............###.......############################################################rrrrrr##r#########rr###########################", ".........................##########################################################rrr#################r############################", "...............................####################################################r###################r############################", "...............................####################################################r#################rrr############################", ".............................#####################################################rr################rr######rrrr####################", "...........................######################################################rr################rrrrrrrrrr##r####################", "............................#####################################################r#################r#r##########rrr#################", "........................##.#####################################################rr################################rr################", ".......................##############rr#######################rrr###############r##################################rrrr#############", "...............#.......#############rrrr#####################rr#rrrrrr######rrrrr#####################################rrrrrrrr######", "..............####.....######rrrrrrrr##rr###################rr#######rr####rr################################################rrrr###", "..............#####.....####rr##########rrr################rr#########rrrrrr####################################################rrr#", "..######......#####.......##rr############rrrrr#rrrr#####rrr######################################################################rr", "..#########....#####......rrr#################rrrrrrrrrrrr#########################################################################r", "..#######..##..######.#....############################rr###########################################################################", "...######......######.##...#########################################################################################################", "....#####.....#..###........#....###################################################################################################", ".....####........###..##........####################################################################################################", ".....####........####.##....########################################################################################################", ".....####....#..#####.###################################r#####################################################r####################", ".....#####...###########################################rr#####################################################r####################", "...######..##############################################r#####################################################r####################", "...######....############################################r#########################r###########rrr############rr######~~~###########", "....####.......##########################################rr######################rrrrr######rrrr#rrrr#######rrr#######~~~######rrr##", ".....##..........####...########################rrrrrrr###r######################r###rr####rr######rrr#####rr#########~~~####rrr#rr#", "..................###....###############rrrrrrrrr##rr#rrr#r###################rrrr####r###rr#########rr##rrr##########~~~###rr####r#", "..........................##############r###############rrr#################rrr#######r##rr###########rr#r##############~~#rr#####r#", "..........................##############r###################################r#########rrr##############rrr##############~~rr######r#", "..........................#...#########rr##################################rr###########################################~~~#######r#", "...............................#######rr###################################r###########################################~~~~#######rr", ".................................###rrr###############################rr###r###########################################~~~~########r", "....................................r###############################rrrrrrrrrr########################################~~~~#########~", "....................................############################rrrrr########rr###############################rrr######~~~#########~", "...................................###################rr#rrrrrrrr#############rr#############################rr#rrr#####~~##########", "...................................###############rrrrrrrr##r##################rr####rr#####################rr####r#####r###########", "...................................#######rrrr###rr#########r###################rrrrrrrrrrrrr#############rrr#####r#####r###########", ".....................######.##......####rrrrrrrrrr##########r###############################r############rr#######r#####r###########", "....................##########.....#####r###################rr##############################rrr###r####rrr########rr####r###########", "....................###########...#####rr####################r################################rr#rr###rr###########r####r###########", ".............#......#...####..########rrr####################rr################################rrr###rr############rr###r###########", "............##..........###...#######rr#r#####################rr#####################################r##############rr##r###########", ".......######.....#..............###rr#rr######################rr########rr##########################r###############r#rr###########", "......######...###...............#rrr#rr########################rr######rrrr#########################r###############rrr############", ".....####........#................rrrrr##########################rr####rr##rr###rr###################rr##############rr#############", ".....##...........................rrr#############################rr##rr####rr##r####################rr###############rr############", "..................................r################################rrrr######rrrr####################rr################r############", "............................##.....###########################################rr#####################rr################rr###########", "...................................##################################################################r##################r###########", ".......................#..........####.#############################################################rr##################r###########", "..................##..............###..##############################################rrr########rrrrr##################rr###########", "..................#....#...............#############################################rr#rr#######r#####################rr############", ".......................##......#.........##########################################rr###r#######r#####################r#############", "............................................#######################################r####rr#####rr#####################rr############", "...........................................#######################################r######r#####rr######################r############", "........................##................#######################################rr######r######rr#####################r############", ".........................#................#####################################rrr#######rrrr##########################r############", ".#.......................##.........###...####################################rr############rr#########################rrr##########", "...................................###########################################r##############rrrrr#######################r##########", "...........................##......###########################################r###############rr#rr######################r##########", "............................#......###############.........##################rr###################r######################r##########", "............................##.....##...#.#.#.............##################rr####################rr#####################r##########", "............................##..##......#................##################rr######################r#####################rr#########", ".....##.........................#.....................####################rr#######################r######################r#########", "....##...........................####.................##################rrr###############################################r#########", "...##..........................######.................########..#######rr##########################################...####r#########", "..##..........................#####...................#####.###.#######r##########################################...............###", "###..........................####...........##.########.###........###rr##########################################..................", "............................##...........######..####..####........##rr###########################################..................", "............................#..........#######.........####........##r####..######################################..................", "............................#.........########......######.............###....####################################..................", "........................................#..............##...............#.#....###################################..................", "...............#................................#......#................##....###################################...................", "............#..##...............##..............##..###......................#####################################..................", "............###..................................#...........................#####################################..................", ".............#.................................................................##################################...................", "...............................................................................##################################...................", "....................................##.........................................#################################....................", ".....................................##................####.....................################################....................", "#.....................................##..............#####....................################################.....................", "#...................................................######......................################################...................."]};
+
+// ---------- Mosaico: mappa e ritratti fatti di tessere
+let seme0=7;const rnd0=()=>{seme0=(seme0*16807)%2147483647;return seme0/2147483647};
+const esa=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16));
+const tinta=(c,d)=>`rgb(${c.map(v=>Math.max(0,Math.min(255,v+d|0))).join()})`;
+function tessera(g,x,y,s,col){ // quadratino storto
+ const j=s*.13,q=()=>(rnd0()-.5)*2*j,a=s*.08,b=s*.92;
+ g.fillStyle=col;g.beginPath();g.moveTo(x+a+q(),y+a+q());g.lineTo(x+b+q(),y+a+q());g.lineTo(x+b+q(),y+b+q());g.lineTo(x+a+q(),y+b+q());g.closePath();g.fill()}
+const MARE=['#1f6f9c','#256f97','#1b6590','#2b7ba6','#1a5d86'].map(esa),MAREB=['#4fa3b8','#5bb0bf','#459ab3'].map(esa),
+ TERRA=['#dfd0a6','#d8c797','#e6d9b4','#d3c08d','#dccb9d'].map(esa),FUORI=['#c9cbbb','#c1c4b3','#d0d2c4','#c5c7b6'].map(esa),
+ VERDE=['#9fb06c','#93a661','#abb97c'].map(esa),FIUME=['#79aebb','#6da5b5'].map(esa),MONTE=['#a98a63','#9a7b55','#b79a73'].map(esa),NEVE=['#f4f1e6'].map(esa),
+ BORDO=['#4b3f36','#574a3f'].map(esa),ORO=['#e0a526','#eab63d','#cf931a'].map(esa),LAGO=['#5bb0bf','#4fa3b8'].map(esa);
+const pick=a=>a[rnd0()*a.length|0];
+const PX=(lon,lat)=>[(lon-MAPPA.W)/(MAPPA.E-MAPPA.W),(MAPPA.N-lat)/(MAPPA.N-MAPPA.S)];
+// confini della provincia: a occhio, dalle carte storiche
+const TRACIA=[[25,41.2],[25,40.02],[26.17,40.02],[26.38,40.17],[26.72,40.47],[27.4,40.72],[28.6,40.8],[31.6,41.2]],
+ BITINIA=[[28.35,40.5],[28.62,40.2],[29.05,40.0],[29.9,39.93],[30.8,39.95],[31.6,39.95],[31.6,41.2],[28.6,41.2],[28.2,40.62]],
+ LEVANTE=[[28.62,36.2],[28.68,36.85],[29.05,37.02],[29.75,37.2],[30.0,37.6],[30.45,37.9],[30.95,38.25],[31.02,38.75],[31.2,39.3],[31.6,39.95],[31.7,36.2]];
+const dentroP=(p,x,y)=>{let k=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const[a,b]=p[i],[c,d]=p[j];if((b>y)!=(d>y)&&x<(c-a)*(y-b)/(d-b)+a)k=!k}return k};
+const MONTI=[[26.86,39.70],[27.5,38.6],[28.15,38.3],[29.25,40.05],[27.55,37.6],[29.3,37.72],[29.2,38.75],[28.75,39.35],[29.95,38.65],[30.6,37.4],[29.5,36.65],[28.6,37.15],[30.3,40.35],[30.9,37.75],[27.9,39.8]];
+const ALBERI=[[27.5,39.35],[27.6,38.05],[28.4,37.95],[29.7,39.3],[30.2,39.45],[28.9,38.2],[27.2,39.75],[30.9,39.2],[28.1,37.35],[29.7,38.25],[28.4,40.0],[27.75,38.85],[30.7,38.95],[29.9,37.85]];
+function mappaMosaico(cv,s){
+ const {nc,nr,g:G}=MAPPA,g=cv.getContext('2d');cv.width=nc*s;cv.height=nr*s;seme0=77;
+ g.fillStyle='#e9e6dc';g.fillRect(0,0,cv.width,cv.height);
+ const C=Array.from({length:nr},()=>Array(nc).fill(null));const t=(r,c)=>r<0||c<0||r>=nr||c>=nc?null:G[r][c];
+ const terra=k=>k=='#'||k=='r'||k=='~';
+ for(let r=0;r<nr;r++)for(let c=0;c<nc;c++){const k=G[r][c],lon=MAPPA.W+(c+.5)/nc*(MAPPA.E-MAPPA.W),lat=MAPPA.N-(r+.5)/nr*(MAPPA.N-MAPPA.S);
+  if(k=='.'){let d=9;for(let a=-3;a<=3;a++)for(let b=-3;b<=3;b++)if(terra(t(r+a,c+b)))d=Math.min(d,Math.hypot(a,b));
+   let q=0;for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++)if(terra(t(r+a,c+b)))q++;C[r][c]=d<1.5&&q<13?pick(BORDO):d<2.9?pick(MAREB):(Math.sin(r*.55+Math.sin(c*.23)*2.1)>.86?pick(MAREB):pick(MARE))}
+  else if(k=='~')C[r][c]=pick(LAGO);
+  else{const f=dentroP(TRACIA,lon,lat)||dentroP(BITINIA,lon,lat)||dentroP(LEVANTE,lon,lat);C[r][c]=k=='r'?pick(FIUME):pick(f?FUORI:TERRA);C[r][c].f=f}}
+ // confine: fila di tessere rosse alterne
+ for(let r=1;r<nr-1;r++)for(let c=1;c<nc-1;c++){if(!terra(G[r][c]))continue;const f=(a,b)=>{const lon=MAPPA.W+(b+.5)/nc*(MAPPA.E-MAPPA.W),lat=MAPPA.N-(a+.5)/nr*(MAPPA.N-MAPPA.S);return dentroP(TRACIA,lon,lat)||dentroP(BITINIA,lon,lat)||dentroP(LEVANTE,lon,lat)};
+  if(!f(r,c)&&(f(r+1,c)||f(r-1,c)||f(r,c+1)||f(r,c-1))&&(r+c)%3)C[r][c]=esa('#b4545f')}
+ const met=(r,c,k)=>{if(terra(t(r,c)))C[r][c]=k};
+ for(const[lo,la]of MONTI){const[x,y]=PX(lo,la),c=x*nc|0,r=y*nr|0;for(let i=0;i<5;i++)for(let j=-i;j<=i;j++)met(r+i-2,c+j,i==0||(i==1&&j)?NEVE[0]:j<0?MONTE[2]:pick(MONTE.slice(0,2)))}
+ for(const[lo,la]of ALBERI){const[x,y]=PX(lo,la),c=x*nc|0,r=y*nr|0;for(const[a,b]of[[0,0],[0,1],[-1,0],[-1,1],[-2,0],[0,3],[-1,3],[0,4],[-1,4]])met(r+a,c+b,pick(VERDE))}
+ // una nave, un delfino
+ const fig=(r0,c0,righe,pal)=>righe.forEach((q,r)=>[...q].forEach((k,c)=>{if(pal[k]&&t(r0+r,c0+c)=='.')C[r0+r][c0+c]=pal[k]}));
+ const bi=esa('#f5f1e4'),ro=esa('#a5243d'),le=esa('#6d4527'),nr2=esa('#1d2a33');
+ fig(87,3,['.....l......','.bbbbbbbb...','.brrbbrrb...','.bbbbbbbb...','.....l.....l','l....l....ll','.llllllllll.','..llllllll..'],{b:bi,r:ro,l:le});
+ fig(124,8,['...gggg.....','..gggggggg..','.gnggggbbggg','ggbbbbbb..gg','.........gg.'],{g:esa('#8fb7c4'),b:bi,n:nr2});
+ fig(1,58,['...l...','.bbbbb.','.bbrbb.','...l...','lllllll','.lllll.'],{b:bi,r:ro,l:le});
+ for(let r=0;r<nr;r++)for(let c=0;c<nc;c++)tessera(g,c*s,r*s,s,tinta(C[r][c],(rnd0()-.5)*16));
+ return C}
+// ---------- Ritratti
+const PELLE={c:'#e9bd96',m:'#cf9a6c',s:'#a8714a',p:'#f0cfae'};
+const TIPI={
+ scriba:{p:'c',cap:'corto',cc:'#3b2a20',ab:'#e8e4d6',st:'#a5243d',so:-1,bo:'dritta',og:'tavoletta',na:1.1},
+ magistrato:{p:'c',cap:'corona',cc:'#8d8378',ab:'#f3efe4',st:'#7a2a57',la:1.25,so:1,bo:'sorriso',ba:'doppio'},
+ architetto:{p:'m',cap:'calvo',cc:'#4a3a2e',ab:'#6f8f63',so:2,bo:'sorriso',og:'compasso',ba:'corta',na:1.2},
+ operaio:{p:'s',cap:'ricci',cc:'#2c211b',ab:'#a9713f',so:-1,bo:'aperta',og:'martello',ba:'corta',la:1.1},
+ soldato:{p:'m',cap:'elmo',cc:'#4a3a2e',ab:'#a5243d',so:-2,bo:'dritta',na:1.2,og:'lancia',fo:4,giu:7},
+ mercante:{p:'s',cap:'turbante',cc:'#1f1a18',ab:'#2f7f86',st:'#e0a526',so:2,bo:'storta',ba:'punta',la:1.1},
+ contadino:{p:'s',cap:'cappello',cc:'#6b5a48',ab:'#8a6b45',so:1,bo:'storta',ba:'corta',na:1.3,og:'spiga',fo:2},
+ atleta:{p:'m',cap:'ricci',cc:'#5a3b22',ab:null,so:2,bo:'sorriso',la:1.05,mu:1,co:1},
+ filosofo:{p:'c',cap:'calvo',cc:'#d9d5cb',ab:'#7d7466',so:1,bo:'dritta',ba:'lunga',na:1.15,og:'rotolo'},
+ ragazza:{p:'p',cap:'lunghi',cc:'#6b3f22',ab:'#7fa7a0',so:1,bo:'dritta',fe:1},
+ vedova:{p:'c',cap:'velo',cc:'#8d8378',ab:'#3a3f55',so:1,bo:'giu',fe:1,ru:1},
+ sacerdote:{p:'c',cap:'velato',cc:'#8d8378',ab:'#f3efe4',st:'#a5243d',so:1,bo:'dritta',ru:1,na:1.1},
+ matrona:{p:'p',cap:'torre',cc:'#8a4b26',ab:'#8c3d63',st:'#e0a526',so:2,bo:'sorriso',fe:1,ore:1},
+ fornaio:{p:'c',cap:'cuffia',cc:'#5a3b22',ab:'#efe6d0',so:-1,bo:'aperta',la:1.25,og:'pane',ba:'doppio'},
+ usuraio:{p:'c',cap:'calvo',cc:'#77706a',ab:'#4d3a5e',st:'#e0a526',so:-1,bo:'storta',la:.88,na:1.4,og:'monete',fo:5},
+ cacciatore:{p:'s',cap:'ricci',cc:'#2c211b',ab:'#c98f3c',so:-1,bo:'dritta',ba:'corta',mac:1,og:'lancia'},
+ medico:{p:'m',cap:'corto',cc:'#3a2b20',ab:'#c9d6d3',so:1,bo:'sorriso',ba:'corta',og:'ampolla'},
+ schiavo:{p:'m',cap:'corto',cc:'#4a3a2e',ab:'#9a8b73',so:3,bo:'giu',la:.92,li:1},
+ profeta:{p:'p',cap:'lunghi',cc:'#c98f3c',ab:'#5d3a6e',st:'#e0a526',so:2,bo:'sorriso',ba:'punta',og:'serpente'},
+ sofista:{p:'c',cap:'ricci',cc:'#a09689',ab:'#b0432f',st:'#f3efe4',so:-2,bo:'dritta',ba:'lunga',na:1.15,an:1},
+ procuratore:{p:'p',cap:'riga',cc:'#5a3b22',ab:'#e8e4d6',st:'#a5243d',so:2,bo:'sorriso',og:'cassa',ba:'doppio',la:1.15},
+ cesare:{p:'c',cap:'alloro',cc:'#b9b1a3',ab:'#7a2a57',st:'#e0a526',so:1,bo:'sorriso',ba:'piena',na:1.05},
+ celere:{p:'p',cap:'riga',cc:'#8a4b26',ab:'#e8e4d6',st:'#a5243d',so:-1,bo:'dritta',la:.85,na:1.2},
+ varo:{p:'s',cap:'corto',cc:'#1f1a18',ab:'#a5243d',so:-2,bo:'dritta',ba:'corta',la:1.1,ci:1},
+ facondo:{p:'c',cap:'ricci',cc:'#5a3b22',ab:'#2f7f86',so:2,bo:'aperta',la:1.05},
+ basso:{p:'m',cap:'calvo',cc:'#4a3a2e',ab:'#6f8f63',so:2,bo:'storta',la:1.3,ba:'corta',na:.9}};
+// disegno liscio in un riquadro 100x110
+function busto(g,T,chiusi){
+ const pe=PELLE[T.p],sc=tinta(esa(pe),-34),chi=tinta(esa(pe),14),L=T.la||1,cx=50,cy=46,w=19*L,h=24,K='#2a211c';
+ const el=(x,y,a,b,c,ro)=>{g.fillStyle=c;g.beginPath();g.ellipse(x,y,a,b,ro||0,0,7);g.fill()};
+ const pg=(c,...p)=>{g.fillStyle=c;g.beginPath();p.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fill()};
+ const ln=(c,s,...p)=>{g.strokeStyle=c;g.lineWidth=s;g.lineCap='round';g.lineJoin='round';g.beginPath();p.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.stroke()};
+ const ca=T.cc,cs=tinta(esa(ca),-24),ch=tinta(esa(ca),26);
+ // dietro la testa
+ if(T.cap=='lunghi'){el(cx,cy+4,w+8,h+12,ca);pg(ca,[cx-w-8,cy],[cx+w+8,cy],[cx+w+7,cy+38],[cx-w-7,cy+38])}
+ if(T.cap=='velo'||T.cap=='velato'){const c=T.cap=='velo'?tinta(esa(T.ab),-8):T.ab;el(cx,cy,w+10,h+9,c);pg(c,[cx-w-10,cy],[cx+w+10,cy],[cx+w+20,112],[cx-w-20,112])}
+ if(T.cap=='torre'){el(cx,cy-20,w+3,17,ca);for(let i=-2;i<=2;i++)for(let j=0;j<3;j++)el(cx+i*7.5,cy-31+j*7,3.6,3.2,j%2?ch:cs)}
+ // spalle
+ if(T.mu){pg(pe,[0,112],[4,84],[28,74],[72,74],[96,84],[100,112]);ln(sc,2.2,[50,84],[50,112]);ln(sc,2.2,[24,100],[46,97]);ln(sc,2.2,[54,97],[76,100])}
+ else{pg(T.ab,[6,112],[12,86],[34,75],[66,75],[88,86],[94,112]);const d=tinta(esa(T.ab),-26);ln(d,2.4,[22,112],[34,80]);ln(d,2.4,[78,112],[68,80]);ln(d,2.4,[34,112],[50,90],[64,80]);
+  if(T.st){ln(T.st,5,[14,112],[24,84],[36,77]);ln(T.st,5,[86,112],[78,86],[66,77])}
+  if(T.mac)for(const[x,y]of[[20,96],[30,104],[76,92],[70,104],[46,100],[84,104]])el(x,y,2.6,2.2,'#5a3b22')}
+ pg(sc,[cx-9,cy+16],[cx+9,cy+16],[cx+11,80],[cx,86],[cx-11,80]);
+ if(T.ore){el(cx-w-1,cy+13,2.6,3.4,'#e0a526');el(cx+w+1,cy+13,2.6,3.4,'#e0a526');for(let i=-3;i<=3;i++)el(cx+i*4.4,79+(9-i*i)*.55,2,2,'#e0a526')}
+ // orecchie e viso
+ if(!/velo|velato|lunghi|elmo/.test(T.cap)){el(cx-w-1,cy+2,4,6,sc);el(cx+w+1,cy+2,4,6,sc)}
+ el(cx,cy,w+1.6,h+1.6,sc);el(cx,cy,w,h,pe);el(cx-w*.35,cy-4,w*.55,h*.62,chi);
+ if(T.ba=='doppio'){el(cx,cy+19,w*.8,8,pe);ln(sc,2,[cx-w*.55,cy+21],[cx,cy+25],[cx+w*.55,cy+21])}
+ el(cx-w*.55,cy+8,4.4,3.4,tinta(esa(pe).map((v,i)=>i?v-18:v),0));el(cx+w*.55,cy+8,4.4,3.4,tinta(esa(pe).map((v,i)=>i?v-18:v),0));
+ // barbe
+ if(T.ba=='corta'||T.ba=='piena'||T.ba=='lunga'||T.ba=='punta'){const lu={corta:4,piena:9,lunga:26,punta:16}[T.ba];
+  g.fillStyle=ca;g.beginPath();g.moveTo(cx-w-.5,cy+2);g.quadraticCurveTo(cx-w+1,cy+h+lu*.6,cx-(T.ba=='punta'?2:7),cy+h+lu);g.lineTo(cx+(T.ba=='punta'?2:7),cy+h+lu);g.quadraticCurveTo(cx+w-1,cy+h+lu*.6,cx+w+.5,cy+2);g.quadraticCurveTo(cx+w*.7,cy+11,cx+7,cy+10.5);g.lineTo(cx-7,cy+10.5);g.quadraticCurveTo(cx-w*.7,cy+11,cx-w-.5,cy+2);g.fill();
+  if(lu>8)for(let i=-2;i<=2;i++)ln(cs,1.8,[cx+i*5,cy+19],[cx+i*3.6,cy+h+lu-5])}
+ // naso
+ const n=T.na||1;ln(sc,2.6,[cx+1,cy-5],[cx+4.5*n,cy+6*n],[cx-1,cy+7*n]);
+ // occhi
+ const sp=[-8.2*Math.sqrt(L),8.2*Math.sqrt(L)],ey=cy-3;
+ for(const x of sp){if(chiusi)ln(K,2.2,[cx+x-4,ey+1],[cx+x,ey+2],[cx+x+4,ey+1]);
+  else{el(cx+x,ey,5.4,T.so>=2?4.6:3.6,'#fbf8f0');el(cx+x+.6,ey+.2,2.7,3,K);ln(K,1.8,[cx+x-5.4,ey-2.6],[cx+x,ey-(T.so>=2?4.6:3.8)],[cx+x+5.4,ey-2.6]);if(T.fe)ln(K,1.6,[cx+x+Math.sign(x)*5,ey-2],[cx+x+Math.sign(x)*8,ey-4])}}
+ // sopracciglia: so>0 alzate, so<0 aggrottate
+ const so=T.so||0,sb=/calvo/.test(T.cap)||esa(ca)[0]>150?cs:ca;
+ if(so==3){ln(sb,2.8,[cx+sp[0]-6,ey-6],[cx+sp[0]+5,ey-11]);ln(sb,2.8,[cx+sp[1]+6,ey-6],[cx+sp[1]-5,ey-11])}
+ else for(const x of sp){const d=Math.sign(x),in_=so<0?-so*1.7:-so*.6;ln(sb,T.fe?2.2:3.2,[cx+x-d*5.5,ey-7.5+in_],[cx+x+d*1,ey-9.6],[cx+x+d*6.5,ey-7])}
+ if(so==-2)ln(sc,1.8,[cx-1.5,ey-9],[cx-1.5,ey-4]);
+ if(T.ru){ln(sc,1.6,[cx-8,cy-16],[cx+8,cy-16]);ln(sc,1.6,[cx+sp[1]+7,ey+3],[cx+sp[1]+11,ey+5]);ln(sc,1.6,[cx+sp[0]-7,ey+3],[cx+sp[0]-11,ey+5])}
+ if(T.ci)ln('#8d4f3a',2,[cx+11,cy-11],[cx+13,cy+8]);
+ if(T.li){el(cx-11,cy+7,3.6,2.6,'#8f5f6d')}
+ // bocca
+ const by=cy+14,lab=T.fe?'#b5434c':'#8d4038';
+ if(T.bo=='sorriso')ln(lab,2.8,[cx-7,by-1.5],[cx-3,by+1.6],[cx+3,by+1.6],[cx+7,by-1.5]);
+ else if(T.bo=='dritta')ln(lab,2.8,[cx-5.5,by],[cx+5.5,by]);
+ else if(T.bo=='giu')ln(lab,2.8,[cx-5.5,by+2],[cx,by-.6],[cx+5.5,by+2]);
+ else if(T.bo=='storta')ln(lab,2.8,[cx-6,by+1.6],[cx+2,by+.6],[cx+7,by-2.6]);
+ else{el(cx,by+1,6,4.6,'#5a1f22');el(cx,by-1.6,4.4,1.4,'#fbf8f0')}
+ // capelli e copricapi
+ const fr=y=>{g.beginPath();g.moveTo(cx-w-2,cy-2);g.quadraticCurveTo(cx-w-3,cy-h-6,cx,cy-h-6);g.quadraticCurveTo(cx+w+3,cy-h-6,cx+w+2,cy-2);g.lineTo(cx+w-3,cy-9);g.quadraticCurveTo(cx+w*.5,y,cx,y+1);g.quadraticCurveTo(cx-w*.5,y,cx-w+3,cy-9);g.closePath();g.fill()};
+ g.fillStyle=ca;
+ if(/corto|corona|alloro|lunghi|torre|riga|velo|velato|cuffia/.test(T.cap))fr(cy-15);
+ if(/corto|corona|alloro/.test(T.cap))for(let i=-3;i<=3;i++)ln(i%2?ch:cs,2.2,[cx+i*5.4*L,cy-h-3+Math.abs(i)*1.8],[cx+i*4.6*L-1.5,cy-16+Math.abs(i)*.8]);
+ if(T.cap=='riga'){ln(pe,1.8,[cx-7,cy-h-5],[cx-5,cy-16]);for(let i=0;i<4;i++)ln(cs,1.8,[cx-3+i*4,cy-h-3],[cx+2+i*5,cy-15+i])}
+ if(T.cap=='torre'||T.cap=='lunghi')for(let i=-3;i<=3;i++)ln(i%2?ch:cs,2,[cx+i*2,cy-h-4],[cx+i*5.4,cy-13+Math.abs(i)*1.4]);
+ if(T.cap=='ricci'){for(let a=-3.5;a<=.36;a+=.42)el(cx+Math.cos(a)*(w+1),cy-5+Math.sin(a)*(h-2),6,5.6,ca);for(let i=-2;i<=2;i++)el(cx+i*7,cy-h+3-(2-Math.abs(i)),5.6,5.2,i%2?ch:ca);for(let a=-3.3;a<=.2;a+=.6)el(cx+Math.cos(a)*(w+1),cy-5+Math.sin(a)*(h-2),2,1.9,cs)}
+ if(T.cap=='calvo'){el(cx-w,cy-3,4.6,8,ca);el(cx+w,cy-3,4.6,8,ca);el(cx-5,cy-17,6,3,tinta(esa(pe),24))}
+ if(T.cap=='corona'||T.cap=='alloro')for(let i=-4;i<=4;i++){const x=cx+i*4.9*L,y=cy-17-(16-i*i)*.18;el(x,y,4.2,2.2,T.cap=='alloro'?'#e0a526':i%2?'#6f8f4a':'#58783a',i<0?-.7:.7)}
+ if(T.cap=='elmo'){g.fillStyle='#b9a15a';g.beginPath();g.moveTo(cx-w-5,cy-5);g.quadraticCurveTo(cx-w-5,cy-h-13,cx,cy-h-13);g.quadraticCurveTo(cx+w+5,cy-h-13,cx+w+5,cy-5);g.lineTo(cx+w+1,cy-11);g.lineTo(cx-w-1,cy-11);g.closePath();g.fill();ln('#8d7638',3.4,[cx-w-3,cy-12],[cx+w+3,cy-12]);pg('#b9a15a',[cx-w-4,cy-8],[cx-w+3,cy-6],[cx-w+6,cy+14],[cx-w+1,cy+15]);pg('#b9a15a',[cx+w+4,cy-8],[cx+w-3,cy-6],[cx+w-6,cy+14],[cx+w-1,cy+15]);for(let i=-4;i<=4;i++)ln(i%2?'#a5243d':'#c23a52',4.6,[cx+i*4.4,cy-h-12+i*i*.35],[cx+i*5.2,cy-h-20+i*i*.5])}
+ if(T.cap=='cappello'){el(cx,cy-17,w+17,6,'#c9a558');el(cx,cy-24,w-1,12,'#d6b56c');ln('#8a6b45',3,[cx-w+2,cy-19],[cx+w-2,cy-19])}
+ if(T.cap=='turbante'){el(cx,cy-20,w+4,13,'#e8e0cc');ln('#b9ab8a',2.4,[cx-w,cy-15],[cx+2,cy-31]);ln('#b9ab8a',2.4,[cx-w+8,cy-12],[cx+12,cy-30]);ln('#b9ab8a',2.4,[cx-2,cy-11],[cx+w,cy-24]);el(cx,cy-21,3.4,3.6,'#a5243d')}
+ if(T.cap=='cuffia'){el(cx,cy-19,w+2,12,'#f6f1e2');ln('#cfc6ad',2.4,[cx-w,cy-12],[cx,cy-15],[cx+w,cy-12])}
+ if(T.cap=='velo'||T.cap=='velato'){const c=T.cap=='velo'?T.ab:'#ffffff';g.strokeStyle=c;g.lineWidth=5;g.beginPath();g.moveTo(cx-w-5,cy+16);g.quadraticCurveTo(cx-w-7,cy-h-7,cx,cy-h-7);g.quadraticCurveTo(cx+w+7,cy-h-7,cx+w+5,cy+16);g.stroke()}
+ if(T.co)for(let i=-4;i<=4;i++)el(cx+i*4.9,cy-18-(16-i*i)*.2,4,2.2,'#58783a',i<0?-.7:.7);
+ // oggetti in mano
+ const o=T.og,ma=(x,y)=>{el(x,y,5.6,5,sc);el(x-.6,y-.6,4.6,4,pe)};
+ if(o=='tavoletta'){pg('#6d4527',[66,84],[93,80],[96,106],[69,110]);pg('#d9b98a',[69,87],[91,83.5],[93,103],[71,106]);ln('#6d4527',1.6,[73,91],[88,89]);ln('#6d4527',1.6,[74,96],[86,94]);ma(68,100)}
+ if(o=='compasso'){ln('#8d7638',3.4,[82,62],[74,94]);ln('#8d7638',3.4,[82,62],[92,92]);el(82,61,3.6,3.6,'#e0a526');ma(80,78)}
+ if(o=='martello'){ln('#6d4527',4.4,[84,108],[84,74]);pg('#77706a',[73,64],[95,64],[95,75],[73,75]);ma(84,92)}
+ if(o=='lancia'){ln('#6d4527',3.6,[89,112],[89,24]);pg('#c3c7c6',[89,6],[94,20],[89,28],[84,20]);ma(89,88)}
+ if(o=='spiga'){for(let k=0;k<3;k++){const x=80+k*6;ln('#c09a35',2.2,[84,106],[x,72]);for(let i=0;i<5;i++)el(x+(i%2?2:-2),70-i*5,2.8,3.6,'#e0b84a')}ma(84,96)}
+ if(o=='rotolo'){pg('#efe4c4',[64,86],[92,86],[92,104],[64,104]);el(64,95,3.6,10,'#d9c897');el(92,95,3.6,10,'#d9c897');ln('#9a8b73',1.6,[70,91],[86,91]);ln('#9a8b73',1.6,[70,96],[84,96]);ma(66,105)}
+ if(o=='pane'){el(80,94,15,11,'#b9762f');el(80,92,13,8.6,'#d9994a');for(let i=0;i<4;i++){const a=i*.785;ln('#a2652a',2,[80-Math.cos(a)*11,92-Math.sin(a)*7],[80+Math.cos(a)*11,92+Math.sin(a)*7])}ma(67,102)}
+ if(o=='monete'){for(let k=0;k<3;k++)for(let i=0;i<=[3,5,2][k];i++){el(72+k*9,106-i*4,5,2.6,'#b3801a');el(72+k*9,105-i*4,4.4,2,'#f0c24c')}}
+ if(o=='ampolla'){el(83,94,8,9,'#8fc3c0');pg('#8fc3c0',[80,76],[86,76],[86,88],[80,88]);el(83,97,6.4,5.4,'#a5243d');el(83,75,4.4,2.4,'#6d4527');ma(76,102)}
+ if(o=='serpente'){g.strokeStyle='#58783a';g.lineWidth=8;g.lineCap='round';g.beginPath();g.moveTo(14,112);g.quadraticCurveTo(38,92,62,96);g.quadraticCurveTo(92,100,88,76);g.quadraticCurveTo(86,66,82,62);g.stroke();for(let i=0;i<5;i++)el(24+i*11,102-Math.sin(i)*4,2,2,'#c9d07a');el(82,56,8.4,9.6,'#d9b98a');for(let i=-2;i<=2;i++)el(82+i*3.6,47.6+i*i*.8,3,3.4,'#c98f3c');el(79,55,1.5,1.7,K);el(85.4,55,1.5,1.7,K);ln('#8d4038',1.8,[79,60.5],[85,60.5])}
+ if(o=='cassa'){pg('#6d4527',[62,88],[96,88],[96,110],[62,110]);pg('#8a5a34',[60,80],[98,80],[96,90],[62,90]);ln('#e0a526',3,[70,80],[70,110]);ln('#e0a526',3,[88,80],[88,110]);el(79,92,3.4,4,'#e0a526')}
+ if(T.an){ma(20,86);ln(pe,4.4,[20,84],[25,70]);ln(sc,2,[18,100],[20,88])}
+}
+const FONDI=[['#2b7ba6','#1f6f9c'],['#e0a526','#eab63d'],['#7fb0a8','#6fa49b'],['#c56a5a','#b95d4e'],['#8f9fc0','#8293b6'],['#a9b87c','#9bab6d']];
+function ritratto(cv,tipo,chiusi,cella=5){
+ const T=TIPI[tipo]||TIPI.scriba,cw=60,chh=60,sm=document.createElement('canvas');sm.width=cw*2;sm.height=chh*2;
+ const g=sm.getContext('2d',{willReadFrequently:true});let h=0;for(const k of tipo)h=(h*31+k.charCodeAt(0))%997;const F=FONDI[T.fo??h%FONDI.length].map(esa);
+ g.save();g.scale(cw*2/100,cw*2/100);g.translate(0,-6+(T.giu||0));busto(g,T,chiusi);g.restore();
+ const d=g.getImageData(0,0,sm.width,sm.height).data;cv.width=cw*cella;cv.height=chh*cella;const q=cv.getContext('2d');seme0=h+5;
+ q.fillStyle='#e4e0d4';q.fillRect(0,0,cv.width,cv.height);
+ for(let r=0;r<chh;r++)for(let c=0;c<cw;c++){let i=((r*2)*sm.width+c*2)*4,R=d[i],G=d[i+1],B=d[i+2];
+  let col;const A=d[i+3]/255,bordo=r<2||c<2||r>chh-3||c>cw-3;
+  if(bordo)col=(r<1||c<1||r>chh-2||c>cw-2)?esa('#4b3f36'):((r+c>>1)%2?esa('#f1efe6'):esa('#a5243d'));
+  else{const D=Math.hypot(r-26,c-30),f=F[(D/3|0)%2];col=[R,G,B].map((v,k)=>v*A+f[k]*(1-A))}
+  tessera(q,c*cella,r*cella,cella,tinta(col,(rnd0()-.5)*13))}
+}
+function medaglia(cv,tipo){const s=112;cv.width=cv.height=s;const g=cv.getContext('2d');let h=0;for(const k of tipo)h=(h*31+k.charCodeAt(0))%997;g.fillStyle=FONDI[TIPI[tipo].fo??h%FONDI.length][0];g.fillRect(0,0,s,s);g.save();g.scale(s/72,s/72);g.translate(-14,-14);busto(g,TIPI[tipo]);g.restore()}
+
+// ---------- Motore: nessun disegno qui dentro, solo regole
+
+const NC_=Object.keys(CITTA),PROB=['fila','br','conti','cant'],MAXP={fila:5,br:3,conti:2,cant:3};
+const COMP=Object.fromEntries(Object.entries(COMPITI).map(([k,v])=>[v.k,k]));
+const dist=(a,b)=>Math.hypot((CITTA[a].x-CITTA[b].x)*.78,CITTA[a].y-CITTA[b].y);
+const vicina=(a,b)=>dist(a,b)<=1.2;
+const VOCI=['A Sardi un uomo ha trovato l\'oro di Creso. Era un piatto di lenticchie in controluce.','A Smirne un professore ha parlato quattro ore contro la lunghezza dei discorsi.','A Efeso hanno contato i titoli della città: diciassette. Hanno ricontato, sperando in diciotto.','Ad Apamea un mulo ha vinto una causa. Per rinuncia dell\'altra parte.','A Pergamo il dio ha prescritto a un malato di correre scalzo. Il malato ha cambiato dio.','A Mileto l\'oracolo ha risposto "dipende". Doppia tariffa.','Ad Alicarnasso un turista ha chiesto se il Mausoleo si affitta.','A Cizico un marinaio giura di avere visto la fine delle colonne del tempio. Era seduto male.','A Sinnada il vento ha portato via tre cappelli e un geometra.','Ad Adramittio non è successo niente. Hanno organizzato una festa.','I pubblici scrivani hanno finito il papiro. L\'ordine per averne altro è in attesa: serve un papiro.','Un poeta ti ha dedicato un poema. In cambio non chiede niente, e questo è il problema.','Basso ha proposto un ponte. Sul fiume? "Quello è il secondo problema."','Facondo ha salutato una folla. La folla è ancora lì che lo ascolta.'];
+function caso(S){S.r=(S.r*48271)%2147483647;return S.r/2147483647}
+const tra=(S,a)=>a[caso(S)*a.length|0];
+const lim=(v,a,b)=>Math.max(a,Math.min(b,v));
+function nuova(o){const S={v:1,r:(o.seme||1)%2147483646+1,nome:o.nome||'',diff:o.diff||'t',m:0,fase:'caso',dove:'ef',meta:null,bar:{p:50,n:50,c:60},f:0,b:0,mano:1,
+  ci:{},man:{},coda:['sbarco'],corr:0,usati:['sbarco'],posta:[],frasi:[],note:[],lett:0,rap:null,ult:null,fine:null,vis:[],giro:['ef']};
+ for(const k of NC_)S.ci[k]={fila:1+(caso(S)*2|0),br:0,conti:0,cant:0};
+ for(const k in AIUTI)S.man[k]=null;
+ S.terr=S.diff=='s'?3+(caso(S)*6|0):caso(S)<.65?4+(caso(S)*6|0):-1;
+ for(let i=0;i<5;i++)guaio(S);return S}
+function guaio(S){const k=tra(S,['br','conti','cant','br','cant','conti']),l=NC_.filter(c=>!S.ci[c][k]);if(l.length)S.ci[tra(S,l)][k]=1}
+function applica(S,e){const d={};if(!e)return d;for(const k of['p','n','c'])if(e[k]){const a=S.bar[k];S.bar[k]=lim(a+e[k],0,100);d[k]=e[k]}
+ if(e.f){S.f=Math.max(0,S.f+e.f);d.f=e.f}if(e.b)S.b+=e.b;
+ if(e.g&&S.ci[S.dove].cant)S.ci[S.dove].cant--;
+ if(e.r)for(const c of NC_)if(vicina(S.dove,c)&&(e.r>0||S.ci[c].br)){S.ci[c].br=lim(S.ci[c].br+e.r,0,3);if(e.r>0)break}
+ return d}
+const trovaCaso=id=>id=='terremoto'?TERREMOTO:CASI.find(c=>c.id==id);
+function guai(S){const o=[];for(const c of NC_)for(const k of PROB){const v=S.ci[c][k];if(k=='fila'?v>=3:v>0)o.push({c,k,v,u:k=='fila'?v-1.4:k=='cant'?v*1.5+.4:k=='br'?v*1.3:v*1.1+.3})}return o.sort((a,b)=>b.u-a.u)}
+function faiTu(S,meta){const G=guai(S).filter(g=>!(g.k=='fila'&&g.c==meta));for(const a in AIUTI)S.man[a]=null;const li=new Set(Object.keys(AIUTI));
+ for(const g of G){if(!li.size)break;const a=[...li].find(x=>AIUTI[x].b==COMP[g.k]);if(a){S.man[a]={c:g.c,k:g.k};li.delete(a);g.p=1}}
+ for(const g of G){if(!li.size)break;if(g.p)continue;const a=[...li][0];S.man[a]={c:g.c,k:g.k};li.delete(a)}}
+function manda(S,a,c,k){for(const x in S.man)if(S.man[x]&&S.man[x].c==c&&S.man[x].k==k)S.man[x]=null;S.man[a]={c,k}}
+function pesca(S,c){const inv=S.m>=4&&S.m<=8,ok=q=>!S.usati.includes(q.id)&&(!q.inverno||inv);
+ const loc=CASI.filter(q=>q.c&&q.c.includes(c)&&ok(q)),gen=CASI.filter(q=>!q.c&&ok(q));
+ const q=loc.length&&(caso(S)<.72||!gen.length)?tra(S,loc):gen.length?tra(S,gen):null;if(q)S.usati.push(q.id);return q&&q.id}
+function parti(S,meta){const da=S.dove,v=vicina(da,meta);S.rap={mese:S.m,righe:[],posta:[],crolli:[],bar0:{...S.bar},f0:S.f};
+ S.dove=meta;S.giro.push(meta);S.coda=[];S.corr=0;
+ if(!S.vis.includes(meta)){S.vis.push(meta);applica(S,{n:2,p:1})}else if(da==meta)applica(S,{n:-1});
+ S.ci[meta].fila=0;
+ if(S.m==S.terr){S.terrC=tra(S,NC_.filter(c=>c!=meta).concat(meta));S.coda.push('terremoto')}
+ for(let i=0;i<(v?2:1);i++){const q=pesca(S,meta);if(q)S.coda.push(q)}
+ S.fase=S.coda.length?'caso':'rapporto';if(!S.coda.length)chiudi(S)}
+function scegli(S,i){const q=trovaCaso(S.coda[S.corr]),o=q.o[i],e=o.e;const d=applica(S,e);
+ if(q.id=='sbarco')S.dove=i?'sm':'ef',S.giro=[S.dove];
+ if(o.l){S.lett++;let tr=0;if(S.lett>3){tr=-2;applica(S,{c:tr})}S.posta.push({m:S.m+(caso(S)<.5?1:2),t:'l',id:q.id,x:o.l.x,e:o.l.e});if(tr)d.c=(d.c||0)+tr,d.troppe=1}
+ if(o.d)S.posta.push({m:S.m+o.d.m,t:'d',id:q.id,x:o.d.x,e:o.d.e});
+ if(o.f){const w=['p','n','c','f'].reduce((a,k)=>a+Math.abs(e[k]||0),0)+(e.b||0)*2+(q.c?1:0);S.frasi.push({t:o.f,w,m:S.m,k:S.frasi.length})}
+ if(!S.note.includes(q.id))S.note.push(q.id);
+ S.ult={id:q.id,i,d,citta:q.id=='terremoto'?S.terrC:S.dove};S.fase='esito';caduta(S)}
+function avanti(S){if(S.fine){S.fase='fine';return}
+ if(S.ult&&S.ult.id=='sbarco'){S.fase='piano';S.coda=[];return}
+ if(++S.corr<S.coda.length)S.fase='caso';else chiudi(S)}
+function chiudi(S){const R=S.rap;
+ for(const a in S.man){const t=S.man[a];if(!t)continue;const c=S.ci[t.c];if(!c[t.k]){S.man[a]=null;continue}
+  const suo=AIUTI[a].b==COMP[t.k];c[t.k]=suo?0:Math.max(0,c[t.k]-(t.k=='fila'?3:1));
+  const g={fila:{p:.5},br:{p:1},conti:{f:suo?2:1,n:-1},cant:{p:.5}}[t.k];applica(S,g);R.righe.push({a,c:t.c,k:t.k,ok:!c[t.k]});if(!c[t.k]||t.k=='fila')S.man[a]=null}
+ // cresce quello che nessuno guarda
+ const st=S.diff=='s';let en=[5.9,7.9,9.9][S.mano],dp=[.8,-1.2,-4][S.mano]-(st?.6:0),dc=S.mano==2?-1.8:-.9,dn=st?-1:-.6,nf=0;
+ for(const c of NC_){const q=S.ci[c];if(q.br>=2){en-=.45;dp-=.45}if(q.conti)en-=.3*q.conti;if(q.fila>=4){dp-=.4;nf++}
+  if(q.cant>=3&&caso(S)<.6){q.cant=0;R.crolli.push(c);applica(S,{p:-5,c:-2,f:-2})}}
+ if(S.bar.p<30)en-=1.5;if(S.bar.p>65)en+=.8;
+ applica(S,{f:Math.max(2,en),p:dp,c:dc,n:dn});R.en=en;R.nf=nf;
+ for(const l of S.posta.filter(l=>l.m<=S.m)){R.posta.push(l);applica(S,l.e)}S.posta=S.posta.filter(l=>l.m>S.m);
+ if(!R.posta.length&&caso(S)<.3){S.lib=S.lib||[];const j=(S.m==2||S.m==3?[1,0,2]:[0,2]).find(j=>!S.lib.includes(j));if(j!=null){S.lib.push(j);R.posta.push({t:'l',x:LETTERE_LIBERE[j],e:{},lib:1})}}
+ if((S.m==5||S.m==8)&&S.f<(S.m+1)*8.33-14){R.sollecito=1;applica(S,{c:-4})}
+ R.voce=tra(S,VOCI.filter(v=>v!=S.voce));S.voce=R.voce;R.bar1={...S.bar};R.f1=S.f;
+ S.fase='rapporto';caduta(S);
+ if(!S.fine&&S.m==11)giudizio(S)}
+function caduta(S){if(S.fine)return;const k=['p','n','c'].find(k=>S.bar[k]<=0);if(k)S.fine={g:'richiamo',k}}
+function giudizio(S){const b=S.bar;let sc=(b.p+b.n+b.c)/3;if(S.f>116)sc-=6;
+ let g;if(S.b>=5||(b.p<26&&(S.b>0||S.mano==2)))g='processo';else if(S.f<86)g='rosso';else if(sc>=76&&S.f>=96)g='oro';else if(sc>=68)g='marmo';else if(sc>=54)g='lapide';else g='mano';
+ S.fine={g,sc}}
+function dopoRapporto(S){if(S.fine){S.fase='fine';return}
+ S.m++;const st=S.diff=='s';for(const c of NC_){const q=S.ci[c];if(caso(S)<(st?.75:.62))q.fila=Math.min(5,q.fila+1);if(q.br&&caso(S)<(st?.6:.45))q.br=Math.min(3,q.br+1);if(q.cant&&caso(S)<(st?.55:.42))q.cant=Math.min(3,q.cant+1);if(q.conti&&caso(S)<.35)q.conti=2}
+ for(let i=0;i<(st?5:4);i++)guaio(S);S.fase='piano';S.rap=null;S.ult=null;
+ for(const a in S.man){const t=S.man[a];if(t&&!S.ci[t.c][t.k])S.man[a]=null}}
+function iscrizione(S){return[...S.frasi].sort((a,b)=>b.w-a.w).slice(0,5).sort((a,b)=>a.k-b.k).map(f=>f.t)}
+
+
+// ---------- Interfaccia
+const $=q=>document.querySelector(q),H=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const mem={leggi(k,d){try{return JSON.parse(localStorage.getItem('asia.'+k))??d}catch{return d}},scrivi(k,v){try{localStorage.setItem('asia.'+k,JSON.stringify(v))}catch{}}};
+const calmo=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let S=null,sel=null,aperto=null,viaggio=0,ind='';
+const ICO={fila:'<circle cx="7" cy="9" r="3.6"/><path d="M1.5 24c0-9 11-9 11 0z"/><circle cx="21" cy="9" r="3.6"/><path d="M15.5 24c0-9 11-9 11 0z"/><circle cx="14" cy="6" r="4" stroke="#e6eae8" stroke-width="1.6"/><path d="M7.6 25c0-12 12.8-12 12.8 0z" stroke="#e6eae8" stroke-width="1.6"/>',
+ br:'<path d="M14 1l3.2 4v12h-6.4V5z"/><path d="M6 17h16v3H6zM12.3 20h3.4v5h-3.4z"/><circle cx="14" cy="26" r="2"/>',conti:'<path d="M3 4h22v20H3z"/><path d="M7 9h14M7 14h14M7 19h8" stroke="#f8f9f7" stroke-width="2"/>',
+ cant:'<path d="M2 25V8h24v17h-6v-6a6 6 0 0 0-12 0v6z"/><path d="M15 8l-2 4 3 2-2 4" stroke="#f8f9f7" stroke-width="1.8" fill="none"/><path d="M2 5h24" stroke="currentColor" stroke-width="2"/>'};
+const ico=k=>`<svg viewBox="0 0 28 28" fill="currentColor" aria-hidden="true">${ICO[k]}</svg>`;
+const PER={q:'celere',v:'varo',p:'facondo',b:'basso'},urlM={};
+const med=a=>{const t=PER[a]||a;if(!urlM[t]){const c=document.createElement('canvas');medaglia(c,t);urlM[t]=c.toDataURL()}return`<img class="med" src="${urlM[t]}" alt="">`};
+const inA=c=>(/^[A]/.test(CITTA[c].n)?'ad ':'a ')+CITTA[c].n;
+const liv=(v,m)=>`<span class="liv" role="img" aria-label="${v} su ${m}">${Array.from({length:m},(_,i)=>`<i class="${i<v?'on':''}"></i>`).join('')}</span>`;
+const DETTO={fila:v=>['','','','Fila lunga','Fila lunghissima','Fila fuori dalle mura'][v],br:v=>['','Briganti','Briganti sfacciati','Briganti ovunque'][v],conti:v=>['','Conti strani','Conti stranissimi'][v],cant:v=>['','Crepe nel cantiere','Crepe larghe','Sta per crollare'][v]};
+// mappa
+const SX=['sm','mi','al','ap','si'];
+function creaMappa(){const M=$('#mappa');mappaMosaico($('#terra'),8);
+ for(const k in CITTA){const c=CITTA[k],[x,y]=PX(c.x,c.y),b=document.createElement('button');b.className='citta'+(SX.includes(k)?' sx':'');b.dataset.c=k;b.style.left=x*100+'%';b.style.top=y*100+'%';b.innerHTML=`<span class="pin"><i></i></span><span class="nome">${c.n}</span><span class="bol" hidden></span>`;b.onclick=()=>{if(!S||S.fase!='piano'||viaggio)return;sel=k;aperto=null;disegna(1)};M.append(b)}
+ const l=$('#luci'),g=l.getContext('2d'),{nc,nr}=MAPPA;l.width=nc*4;l.height=nr*4;const mare=[];for(let r=0;r<nr;r++)for(let c=0;c<nc;c++)if(MAPPA.g[r][c]=='.')mare.push([r,c]);
+ if(!calmo)setInterval(()=>{if(document.hidden)return;g.clearRect(0,0,l.width,l.height);for(let i=0;i<26;i++){const[r,c]=mare[Math.random()*mare.length|0];g.fillStyle=`rgba(230,248,250,${.15+Math.random()*.4})`;g.fillRect(c*4+.5,r*4+.5,3,3)}},300)}
+function aggMappa(){const P=S&&S.fase=='piano';
+ document.querySelectorAll('.citta').forEach(b=>{const k=b.dataset.c;b.disabled=!P;b.classList.toggle('sel',P&&sel==k);const o=b.querySelector('.bol');let n=0,m=0;if(S)for(const q of PROB){const v=S.ci[k][q];if(q=='fila'?v>=3:v){n++;m=Math.max(m,v/MAXP[q])}}
+  o.hidden=!n;o.textContent=n;o.classList.toggle('lv',m<.67);b.setAttribute('aria-label',CITTA[k].n+(n?`, ${n} ${n>1?'problemi':'problema'}`:''))});
+ if(!S)return;const[x,y]=PX(CITTA[S.dove].x,CITTA[S.dove].y),t=$('#tu');t.style.left=x*100+'%';t.style.top=y*100+'%';t.classList.toggle('dx',SX.includes(S.dove));
+ const pt=S.giro.map(k=>PX(CITTA[k].x,CITTA[k].y).map(v=>(v*1000).toFixed(0)).join());$('#via').innerHTML=pt.length>1?`<polyline points="${pt.join(' ')}" fill="none" stroke="#f8f9f7" stroke-width="9" stroke-linejoin="round" opacity=".75" vector-effect="none"/><polyline points="${pt.join(' ')}" fill="none" stroke="#a5243d" stroke-width="4.5" stroke-dasharray="13 8" stroke-linejoin="round"/>`:''}
+function meandri(){document.querySelectorAll('canvas.meandro').forEach(c=>{const T=['########','#.......','#.#####.','#.#...#.','#.###.#.','#.....#.','#######.'],s=6,w=Math.max(160,c.clientWidth*2),n=Math.floor(w/s);c.width=n*s;c.height=7*s;const g=c.getContext('2d');seme0=3;for(let r=0;r<7;r++)for(let q=0;q<n;q++)tessera(g,q*s,r*s,s,tinta(T[r][q%8]=='#'?pick(['#17587f','#1f6f9c'].map(esa)):pick(['#f3f1e7','#e9e6d8'].map(esa)),(rnd0()-.5)*14))})}
+const TASTI={p:['Popolo','#6b8a45'],n:['Notabili','#7a2a57'],c:['Cesare','#cf931a']};
+function barre(){if(!S)return;const b=(n,v,k,giu,t)=>`<div class="bar${giu?' giu':''}" style="--k:${k}" title="${t||''}"><span>${n}<b>${v}</b></span><i aria-hidden="true">${Array.from({length:10},(_,i)=>`<u class="${v/10>i+.05?'on':''}"></u>`).join('')}</i></div>`;
+ $('#barre').innerHTML=Object.entries(TASTI).map(([k,[n,c]])=>b(n,Math.round(S.bar[k]),c,S.bar[k]<26)).join('')+b('Tributo',Math.round(S.f),'#17587f',S.m>3&&S.f<(S.m)*8.33-14);
+ $('#mese').innerHTML=S.fase=='fine'?'Fine dell\'anno':`${MESI[S.m]} <small>mese ${S.m+1} di 12</small>`}
+const volto=t=>`<canvas class="volto" data-v="${t}" role="img" aria-label="Ritratto a mosaico"></canvas>`;
+let batti=0;
+function volti(){clearInterval(batti);document.querySelectorAll('canvas[data-v]').forEach(c=>{const t=c.dataset.v;ritratto(c,t,0,c.classList.contains('volto')?10:5);
+ if(c.classList.contains('volto')&&!calmo){const b=document.createElement('canvas'),a=document.createElement('canvas');ritratto(b,t,1,10);a.width=c.width;a.height=c.height;a.getContext('2d').drawImage(c,0,0);const g=c.getContext('2d');batti=setInterval(()=>{if(document.hidden||!c.isConnected)return;g.drawImage(b,0,0);setTimeout(()=>g.drawImage(a,0,0),150)},3600)}})}
+const vero=q=>`<div class="vero"><h3>Com'è andata davvero</h3><p>${H(q.v)}</p><small>${H(q.fo)}</small></div>`;
+const chip=(d,x)=>{const o=[];for(const[k,n]of[['p','Popolo'],['n','Notabili'],['c','Cesare'],['f','Tributo']])if(d[k]){const v=Math.round(d[k]*10)/10;if(v)o.push(`<span class="${v>0?'su':'gi'}">${n} <b>${v>0?'+':'−'}${Math.abs(v)}</b></span>`)}return o.length||x?`<div class="effetti">${o.join('')}${x||''}</div>`:''};
+const riempi=(s,q)=>H(s).replace('{citta}',CITTA[S.terrC||S.dove].n);
+// schermate
+function schMenu(){const p=mem.leggi('partita',null),n=mem.leggi('note',[]).length,nome=mem.leggi('nome','');
+ return`<h1 tabindex="-1">Un anno in Asia</h1><p class="testo">Regna Antonino Pio, e ti ha affidato una delle province più ricche dell'impero. Dieci città, ognuna convinta di essere la prima. Hai dodici mesi per far tornare i conti senza finire sotto processo.</p>
+ ${p&&p.fase!='fine'?`<button class="prim" data-f="riprendi">Riprendi da ${MESI[p.m]}</button>`:''}
+ <label class="campo">Il tuo nome, proconsole<input id="nome" maxlength="24" autocomplete="off" value="${H(nome)}" placeholder="Quinto Senzanome"></label>
+ <div class="modi"><button class="${p&&p.fase!='fine'?'seco':'prim'}" data-f="nuova" data-d="t"><b>Anno tranquillo</b><small>Guai sì, ma con educazione</small></button><button class="seco" data-f="nuova" data-d="s"><b>Anno storto</b><small>Più guai, meno tributo, terremoto sicuro</small></button></div>
+ <div class="modi"><button class="mini" data-f="come">Come si gioca</button><button class="mini" data-f="archivio">Casi veri: ${n} di ${CASI.length+1}</button></div>
+ <p class="sec pic">I casi vengono da lettere, leggi e iscrizioni vere, quasi tutte tra Traiano e Antonino. Le persone alla porta sono inventate, e un anno solo ne raccoglie molti.</p><canvas class="meandro" aria-hidden="true"></canvas>`}
+function schPiano(){const G=guai(S),q=sel&&CITTA[sel];
+ const riga=(c,k,v,nomeC)=>{const a=Object.keys(S.man).find(a=>S.man[a]&&S.man[a].c==c&&S.man[a].k==k),id=c+k,ap=aperto==id;
+  return`<li><button class="guaio" data-f="apri" data-id="${id}" aria-expanded="${ap}">${ico(k)}<span class="tx">${nomeC?`<b>${CITTA[c].n}</b> `:''}${DETTO[k](v)||COMPITI[COMP[k]].n}${liv(v,MAXP[k])}<small>${a?`${AIUTI[a].n} ${COMPITI[COMP[k]].fa}`:c==sel&&k=='fila'?'ci pensi tu, se vieni qui':'nessuno se ne occupa'}</small></span>${a?med(a):'<span class="vuoto" aria-hidden="true">+</span>'}</button>
+  ${ap?`<div class="chi">${Object.entries(AIUTI).map(([x,t])=>`<button data-f="manda" data-a="${x}" data-c="${c}" data-k="${k}" class="${t.b==COMP[k]?'suo':''} ${a==x?'ora':''}">${med(x)}${t.n}<small>${t.b==COMP[k]?'è il suo mestiere':S.man[x]?'occupato':'si arrangia'}</small></button>`).join('')}</div>`:''}</li>`};
+ let x='';
+ if(q){const v=vicina(S.dove,sel),st=sel==S.dove,P=PROB.filter(k=>S.ci[sel][k]&&(k!='fila'||S.ci[sel][k]));
+  x+=`<div class="scheda"><h2 tabindex="-1">${q.n}</h2><p>${H(q.d)}</p><p><b>${v?'Due udienze':'Una udienza sola'}</b>${st?', sei già qui. Le altre città mormorano.':v?', è vicina.':', il viaggio è lungo.'}${S.vis.includes(sel)?'':' Non ci sei mai stato: farà piacere.'}</p>${P.length?`<ul class="lista">${P.map(k=>riga(sel,k,S.ci[sel][k])).join('')}</ul>`:'<p class="sec">Nessun guaio, per ora. Sospetto.</p>'}</div>`}
+ else x+=`<h2 tabindex="-1">Dove tieni udienza?</h2><p>Sei ${inA(S.dove)}. Tocca una città sulla mappa: quelle vicine ti lasciano il tempo per due casi, quelle lontane per uno.</p>`;
+ const al=G.filter(g=>g.c!=sel);
+ x+=`<h3>${al.length?'Guai in giro':'Tutto tranquillo'}</h3>${al.length?`<p class="sec pic">Tocca un guaio e manda uno dei tuoi quattro. Ognuno ha il suo mestiere; negli altri si arrangia.</p><ul class="lista">${al.map(g=>riga(g.c,g.k,g.v,1)).join('')}</ul>`:'<p class="sec">Goditela, dura poco.</p>'}
+ <h3>Esattori</h3><div class="mano" role="group" aria-label="Esattori">${['Mano leggera','Mano giusta','Mano pesante'].map((t,i)=>`<button data-f="mano" data-i="${i}" aria-pressed="${S.mano==i}">${t}</button>`).join('')}</div><p class="sec pic">${['Entra meno tributo, il popolo respira.','Entra il giusto, brontolano tutti in parti uguali.','Entra di più. Il popolo se lo segna, Cesare pure.'][S.mano]} A fine anno servono 100.</p>
+ <div class="piede"><button class="seco" data-f="faitu">Fai tu</button><button class="prim" data-f="parti" ${sel?'':'disabled'}>${sel?(sel==S.dove?'Resta ':'Parti per ')+(sel==S.dove?inA(sel):q.n):'Scegli una città'}</button></div>`;return x}
+function schCaso(){const id=S.coda[S.corr],q=trovaCaso(id),nu=S.coda.length>1?`, caso ${S.corr+1} di ${S.coda.length}`:'';
+ return`${volto(q.chi)}<p class="sec pic">${id=='sbarco'?'In mare, davanti alla costa':id=='terremoto'?CITTA[S.terrC].n+', notizia urgente':CITTA[S.dove].n+nu}</p><h2 tabindex="-1">${H(q.t)}</h2><p class="testo">${riempi(q.x)}</p><div class="scelte">${q.o.map((o,i)=>`<button class="scelta${o.l&&!o.f?' let':''}" data-f="scegli" data-i="${i}"><span>${H(o.t)}</span></button>`).join('')}</div>`}
+function schEsito(){const u=S.ult,q=trovaCaso(u.id),o=q.o[u.i];
+ return`<div class="conv"><div><p class="sec pic">Hai deciso: “${H(o.t)}”</p><h2 tabindex="-1">${H(q.t)}</h2></div><canvas class="picc" data-v="${q.chi}" aria-hidden="true"></canvas></div><p class="testo">${H(o.s)}</p>${chip(u.d,o.l?'<span>Risposta tra un paio di mesi</span>':'')}${u.d.troppe?'<p><b>È la '+['quarta','quinta','sesta','settima','ottava','ennesima'][Math.min(5,S.lett-4)]+' lettera.</b> A Roma cominciano a riconoscere la tua calligrafia. Con un sospiro.</p>':''}${vero(q)}<div class="piede"><button class="prim" data-f="avanti">${S.fine?'Che succede?':S.ult.id=='sbarco'?'Al lavoro':S.corr+1<S.coda.length?'Avanti il prossimo':'Chiudi '+MESI[S.m]}</button></div>`}
+function schRapporto(){const R=S.rap;let x=`<h2 tabindex="-1">Fine ${MESI[R.mese]}</h2>`;
+ for(const l of R.posta){const q=l.id&&trovaCaso(l.id);x+=l.t=='l'?`<div class="lettera"><canvas data-v="cesare" aria-hidden="true"></canvas><div><small>${q?`Da Cesare, a proposito di “${H(q.t)}”`:'Da Cesare, senza motivo'}</small><p>${H(l.x)}</p>${chip(l.e||{})}</div></div>`:`<div class="scheda"><small class="sec">Conseguenze di “${H(q.t)}”</small><p>${H(l.x)}</p>${chip(l.e)}</div>`}
+ const L=[];for(const r of R.righe){const t={fila:['ha smaltito la fila','ha accorciato la fila'],br:['ha ripulito le strade','ha fatto scappare qualche brigante'],conti:['ha fatto tornare i conti','ha capito metà dei conti'],cant:['ha sistemato il cantiere','ha puntellato il cantiere']}[r.k][r.ok?0:1];L.push(`<li>${med(r.a)}<span>${AIUTI[r.a].n} ${t} ${inA(r.c)}.</span></li>`)}
+ for(const c of R.crolli)L.push(`<li><span class="male">Il cantiere di ${CITTA[c].n} è crollato. Ti mandano un pezzo, per ricordo.</span></li>`);
+ if(R.nf)L.push(`<li><span>${R.nf==1?'In una città la fila arriva':'In '+R.nf+' città la fila arriva'} fuori dal tribunale. Vendono già le frittelle.</span></li>`);
+ if(R.sollecito)L.push('<li><span class="male">Da Roma chiedono gentilmente del tributo. La gentilezza è sottolineata due volte.</span></li>');
+ x+=`<ul class="rap">${L.join('')||'<li><span>I tuoi quattro hanno riposato. Dicono che ci voleva.</span></li>'}</ul>`;
+ const d={p:R.bar1.p-R.bar0.p,n:R.bar1.n-R.bar0.n,c:R.bar1.c-R.bar0.c,f:R.f1-R.f0};for(const k in d)d[k]=Math.round(d[k]);
+ x+=`<h3>In tutto il mese</h3>${chip(d)||'<p>Pari e patta.</p>'}<p class="sec"><i>${H(R.voce)}</i></p><div class="piede"><button class="prim" data-f="mese">${S.fine?'L\'ultimo giorno':'Avanti, '+MESI[S.m+1]}</button></div>`;return x}
+const FINE={oro:['matrona','Una statua dorata','Le città litigano per averti in piazza. Trovano un accordo: una statua per ciascuna, e Smirne la vuole più alta di un dito.','E NON CHIESE NEMMENO LA STATUA'],
+ marmo:['magistrato','Una statua di marmo','Ti salutano in tanti, qualcuno piange, uno ti restituisce un mantello prestato a ottobre. La statua ti somiglia, di spalle.','E TORNÒ A CASA CON LE STESSE SCARPE'],
+ lapide:['scriba','Una lapide onesta','Niente statua, ma una pietra ben scritta in un punto di passaggio. È più di quanto lascino in molti.','E POTEVA ANDARE PEGGIO'],
+ mano:['soldato','Una stretta di mano','La provincia ti accompagna al porto. Tutta. Vuole essere sicura che la nave parta.','E POI, PER FORTUNA, FINÌ L\'ANNO'],
+ rosso:['procuratore','Mancano dei soldi','I provinciali ti vogliono bene, ed è commovente. A Roma aprono la cassa, guardano dentro, guardano te.','E DIMENTICÒ LA CASSA'],
+ processo:['sofista','Il Senato ti aspetta','Scendi dalla nave e due avvocati ti salutano per nome. La provincia ha mandato un elenco: regali, cavalli, tasse. Lo scriba ha una bellissima calligrafia.','E SI PORTÒ VIA ANCHE IL CHIODO DI QUESTA LAPIDE'],
+ richiamo:['cesare','Richiamo a Roma','','E PARTÌ PRESTO, DI NOTTE']};
+const RICH={p:'La piazza è piena e non è una festa. Cesare scrive due righe: "Torna. Adesso. Passa dal retro".',n:'I notabili delle dieci città hanno firmato la stessa lettera. Non andavano d\'accordo su niente dal tempo di Alessandro: ci sei riuscito tu.',c:'La lettera di Cesare è cortese e brevissima. Il nuovo proconsole è già in viaggio, con i tuoi stessi quattro bauli.'};
+const nomeS=()=>(S.nome||'Quinto Senzanome');
+function lapide(){const g=S.fine.g,F=FINE[g],f=iscrizione(S).map(t=>t.toUpperCase());return`IL CONSIGLIO E IL POPOLO\n${g=='processo'||g=='richiamo'?'RICORDANO BENISSIMO':'ONORANO'}\n${nomeS().toUpperCase()}\nPROCONSOLE D'ASIA\nCHE IN UN ANNO SOLO\n${f.join(',\n')}\n${F[3]}`}
+function schFine(){const g=S.fine.g,F=FINE[g];
+ return`${volto(F[0])}<h2 tabindex="-1">${F[1]}</h2><p class="testo">${H(g=='richiamo'?RICH[S.fine.k]:F[2])}</p><div class="lapide" id="lap">${H(lapide())}</div><p class="sec pic" id="copiato" role="status"></p>
+ <div class="modi"><button class="seco" data-f="copia">Copia la lapide</button><button class="seco" data-f="archivio">Casi veri: ${mem.leggi('note',[]).length} di ${CASI.length+1}</button></div>
+ <p>Hai visto ${S.vis.length} città su 10, deciso ${S.note.length} casi e scritto ${S.lett} ${S.lett==1?'lettera':'lettere'} a Cesare.</p>
+ <div class="vero"><h3>Com'è andata davvero</h3><p>${g=='processo'||g=='richiamo'?'Succedeva. Finito l\'anno, una provincia poteva accusare il suo governatore davanti al Senato. Plinio difese due ex governatori della Bitinia, Giulio Basso e Vareno Rufo, prima di andarci lui.':'Le città d\'Asia incidevano lapidi così, con una formula quasi fissa: “Il consiglio e il popolo onorano…”. Ne restano a centinaia. Poche raccontano dei bagni.'}</p></div>
+ <div class="piede"><button class="prim" data-f="menu">Un altro anno</button></div>`}
+const COME=`<ul><li><b>Ogni mese scegli una città</b> e ci tieni udienza. Se è vicina a dove sei, due casi. Se è lontana, uno.</li><li><b>Intanto i guai crescono</b> dove non ci sei: file in tribunale, briganti, conti strani, cantieri con le crepe. Hai quattro aiutanti, ognuno con il suo mestiere. Se non hai voglia di pensarci, premi “Fai tu”.</li><li><b>Popolo, Notabili, Cesare</b>: se uno dei tre arriva a zero, torni a casa prima. <b>Il tributo</b> deve arrivare a 100 entro giugno. Molto di più è peggio: Antonino non ama chi spreme le province.</li><li><b>“Scrivi a Cesare”</b> prende tempo, e la risposta arriva dopo un paio di mesi. A volte è: “Decidi tu”. Dopo la terza lettera si stanca.</li><li><b>I regali</b> sono comodi. Qualcuno tiene il conto.</li></ul><p class="sec">Il gioco si salva da solo dopo ogni decisione.</p>`;
+function velo(t,h){const v=$('#velo');v.innerHTML=`<div><div class="cima"><h2 tabindex="-1">${t}</h2><button class="mini" data-f="chiudi">Chiudi</button></div>${h}</div>`;v.hidden=false;v.scrollTop=0;v.querySelector('h2').focus();document.body.style.overflow='hidden'}
+function chiudiVelo(){$('#velo').hidden=true;document.body.style.overflow='';const b=$(`[data-f="${ind}"]`);if(b)b.focus()}
+function archivio(){const n=mem.leggi('note',[]),t=[...CASI,TERREMOTO];const l=t.filter(q=>n.includes(q.id));
+ velo('Casi veri',l.length?`<p>Ne hai incontrati ${l.length} su ${t.length}. Gli altri aspettano in fila.</p>`+l.map(q=>`<div class="vero"><h3>${H(q.t)}</h3><p>${H(q.v)}</p><small>${H(q.fo)}</small></div>`).join(''):'<p>Ancora vuoto. Ogni caso che decidi lascia qui la sua storia vera, con la fonte.</p>')}
+function disegna(fermo){const f=S?S.fase:'menu';document.body.className=f=='menu'?'menu':f=='piano'?'':'udi';
+ const p=$('#pan'),st=p.scrollTop,wy=scrollY;p.innerHTML={menu:schMenu,piano:schPiano,caso:schCaso,esito:schEsito,rapporto:schRapporto,fine:schFine}[f]();barre();aggMappa();volti();meandri();
+ if(S)mem.scrivi('partita',S);
+ if(fermo){p.scrollTop=fermo===2?st:0;scrollTo(0,wy)}else{p.scrollTop=0;scrollTo(0,0);const h=p.querySelector('[tabindex="-1"]');if(h)h.focus({preventScroll:true})}}
+function salvaNote(){const n=new Set(mem.leggi('note',[]));S.note.forEach(x=>n.add(x));mem.scrivi('note',[...n])}
+const FAI={nuova(b){const p=mem.leggi('partita',null);if(p&&p.fase!='fine'&&!b.dataset.si){b.dataset.si=1;b.querySelector('b').textContent='Sicuro?';b.querySelector('small').textContent='Si perde l\'anno in corso. Tocca ancora per ricominciare.';return}const n=$('#nome').value.trim();mem.scrivi('nome',n);S=nuova({seme:(Date.now()%1e9|0)+(Math.random()*1e6|0),nome:n,diff:b.dataset.d});sel=null;disegna()},
+ riprendi(){S=mem.leggi('partita',null);sel=null;disegna()},menu(){S=null;disegna()},come(){velo('Come si gioca',COME)},archivio(){archivio()},chiudi(){chiudiVelo()},
+ apri(b){aperto=aperto==b.dataset.id?null:b.dataset.id;disegna(2)},manda(b){const{a,c,k}=b.dataset,t=S.man[a];if(t&&t.c==c&&t.k==k)S.man[a]=null;else manda(S,a,c,k);aperto=null;disegna(2)},
+ mano(b){S.mano=+b.dataset.i;disegna(2)},faitu(){faiTu(S,sel);aperto=null;disegna(2)},
+ parti(){if(!sel||viaggio)return;const fermo=sel==S.dove;parti(S,sel);sel=null;aperto=null;mem.scrivi('partita',S);if(fermo||calmo)return disegna();
+  scrollTo(0,0);viaggio=1;const q=S.fase;aggMappa();setTimeout(()=>{viaggio=0;disegna()},820)},
+ scegli(b){scegli(S,+b.dataset.i);salvaNote();disegna()},avanti(){avanti(S);disegna()},mese(){dopoRapporto(S);disegna()},
+ async copia(){const t=lapide()+'\n\nUn anno in Asia';let ok=0;try{await navigator.clipboard.writeText(t);ok=1}catch{}
+  if(!ok){const r=document.createRange();r.selectNodeContents($('#lap'));const s=getSelection();s.removeAllRanges();s.addRange(r)}$('#copiato').textContent=ok?'Copiata. Incollala dove vuoi.':'L\'ho selezionata: ora puoi copiarla.'}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b||b.disabled||viaggio)return;if(b.dataset.f!='chiudi')ind=b.dataset.f;FAI[b.dataset.f](b)});
+document.addEventListener('keydown',e=>{if(e.key=='Escape'&&!$('#velo').hidden)return chiudiVelo();if(!$('#velo').hidden||/INPUT/.test(e.target.tagName))return;if(S&&S.fase=='caso'&&/^[1-3]$/.test(e.key)){const b=document.querySelectorAll('.scelta')[e.key-1];if(b)b.click()}});
+let tr=0;addEventListener('resize',()=>{clearTimeout(tr);tr=setTimeout(meandri,200)});
+creaMappa();disegna();
+
+/*T*/}</script></body></html>

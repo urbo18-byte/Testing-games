@@ -1,6 +1,6 @@
 # Giochi
 
-Ventuno giochi da browser, per telefono e PC (i due Pietra e polvere chiedono mouse e tastiera). Non serve installare nulla.
+Ventidue giochi da browser, per telefono e PC (i due Pietra e polvere chiedono mouse e tastiera). Non serve installare nulla.
 
 | Cartella | Gioco |
 |---|---|
@@ -24,6 +24,7 @@ Ventuno giochi da browser, per telefono e PC (i due Pietra e polvere chiedono mo
 | `seta` | Il segreto della seta, furtivo a 16 bit in cinque livelli |
 | `milione` | Il Milione, viaggio a 16 bit con Marco Polo in nove tappe |
 | `nassau` | Vento su Nassau, pirati a 16 bit in cinque capitoli |
+| `nassau-3d` | Vento su Nassau 3D, la stessa storia con cannoni e duelli in 3D |
 | `limes` | LIMES CXVII, conquista a dadi da 2 a 6 sullo stesso dispositivo |
 
-Record e partite restano nel browser di chi gioca. Le licenze dei caratteri usati da LIMES sono in `limes/licenze`. Pietra e polvere 3D usa Three.js, licenza MIT.
+Record e partite restano nel browser di chi gioca. Le licenze dei caratteri usati da LIMES sono in `limes/licenze`. Pietra e polvere 3D e Vento su Nassau 3D usano Three.js, licenza MIT.

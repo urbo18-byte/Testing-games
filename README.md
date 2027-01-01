@@ -1,6 +1,6 @@
 # Giochi
 
-Ventisette giochi da browser, per telefono e PC (Costantinopoli e i due Pietra e polvere chiedono mouse e tastiera). Non serve installare nulla.
+Trenta giochi da browser, per telefono e PC (Costantinopoli e i due Pietra e polvere chiedono mouse e tastiera). Non serve installare nulla.
 
 | Cartella | Gioco |
 |---|---|
@@ -17,8 +17,11 @@ Ventisette giochi da browser, per telefono e PC (Costantinopoli e i due Pietra e
 | `milione` | Il Milione, viaggio a 16 bit con Marco Polo in nove tappe |
 | `macchine-leonardo` | Le macchine di Leonardo, azione a 16 bit, cinque livelli con le macchine di Leonardo |
 | `bottega-leonardo` | La bottega di Leonardo, rompicapo di meccanica, dieci macchine in due difficoltà |
+| `cifrario-dieci` | Il cifrario dei Dieci, indagine a 16 bit nella Venezia del 1508, sei casi e altri senza fine |
 | `nassau` | Vento su Nassau, pirati a 16 bit in cinque capitoli |
 | `endurance` | Endurance: riportarli a casa, sopravvivenza in Antartide, quattro capitoli |
+| `guerra-bianca` | La guerra bianca, avventura a 16 bit nelle Dolomiti del 1916, sette missioni |
+| `vigiles` | Vigiles: Roma brucia, l'incendio del 64 in 3D, sei notti e pattuglie senza fine |
 | `costantinopoli` | Costantinopoli 1453, assedio in 3D da PC, otto capitoli e tre finali |
 | `nassau-3d` | Vento su Nassau 3D, la stessa storia con cannoni e duelli in 3D |
 | `pietra-3d` | Pietra e polvere 3D, partita libera |
@@ -32,4 +35,4 @@ Ventisette giochi da browser, per telefono e PC (Costantinopoli e i due Pietra e
 | `maia` | Maia e le uova perse, primi passi di programmazione dai 4 anni |
 | `uncinetto` | Ancora un giro, uncinetto rilassante |
 
-Record e partite restano nel browser di chi gioca. Le licenze dei caratteri usati da LIMES sono in `limes/licenze`. Costantinopoli 1453, Pietra e polvere 3D e Vento su Nassau 3D usano Three.js, licenza MIT.
+Record e partite restano nel browser di chi gioca. Le licenze dei caratteri usati da LIMES sono in `limes/licenze`. Vigiles, Costantinopoli 1453, Pietra e polvere 3D e Vento su Nassau 3D usano Three.js, licenza MIT.

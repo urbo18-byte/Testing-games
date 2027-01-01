@@ -1,6 +1,6 @@
 # Giochi
 
-Ventisei giochi da browser, per telefono e PC (i due Pietra e polvere chiedono mouse e tastiera). Non serve installare nulla.
+Ventisette giochi da browser, per telefono e PC (Costantinopoli e i due Pietra e polvere chiedono mouse e tastiera). Non serve installare nulla.
 
 | Cartella | Gioco |
 |---|---|
@@ -19,6 +19,7 @@ Ventisei giochi da browser, per telefono e PC (i due Pietra e polvere chiedono m
 | `bottega-leonardo` | La bottega di Leonardo, rompicapo di meccanica, dieci macchine in due difficoltà |
 | `nassau` | Vento su Nassau, pirati a 16 bit in cinque capitoli |
 | `endurance` | Endurance: riportarli a casa, sopravvivenza in Antartide, quattro capitoli |
+| `costantinopoli` | Costantinopoli 1453, assedio in 3D da PC, otto capitoli e tre finali |
 | `nassau-3d` | Vento su Nassau 3D, la stessa storia con cannoni e duelli in 3D |
 | `pietra-3d` | Pietra e polvere 3D, partita libera |
 | `pietra` | Pietra e polvere: la storia, strategia in pixel; fonti in `pietra/FONTI.md` |
@@ -31,4 +32,4 @@ Ventisei giochi da browser, per telefono e PC (i due Pietra e polvere chiedono m
 | `maia` | Maia e le uova perse, primi passi di programmazione dai 4 anni |
 | `uncinetto` | Ancora un giro, uncinetto rilassante |
 
-Record e partite restano nel browser di chi gioca. Le licenze dei caratteri usati da LIMES sono in `limes/licenze`. Pietra e polvere 3D e Vento su Nassau 3D usano Three.js, licenza MIT.
+Record e partite restano nel browser di chi gioca. Le licenze dei caratteri usati da LIMES sono in `limes/licenze`. Costantinopoli 1453, Pietra e polvere 3D e Vento su Nassau 3D usano Three.js, licenza MIT.

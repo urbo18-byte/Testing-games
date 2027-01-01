@@ -192,4 +192,4 @@ function demoStart(){demo=true;over=false;sel=[];S=SIM.newGame({seed:4242,diff:1
 addEventListener('resize',()=>V.resize());
 window.PIETRA={get S(){return S},get sel(){return sel},setSel,act,order,step(n){for(let i=0;i<n;i++)SIM.step(.1);events()},get acts(){return acts},newGame,opt,say,pause,save,load,get play(){return play}};
 $$('.res i').forEach((e,i)=>e.innerHTML=ic[i]);
-requestAnimationFrame(()=>setTimeout(()=>{try{V.init($('#g'),opt.q)}catch(e){$('#ld').textContent='Questo browser non riesce ad avviare il 3D. Prova ad attivare l\'accelerazione grafica.';console.error(e);return}demoStart();for(const c of[0,1])thumbs.set('menu'+c,V.thumb('u','spada',c==0?0:1,1,c==0?1:0));$('#ld').hidden=true;showMenu();requestAnimationFrame(frame)},30))}
+MODELS.pronto.then(()=>setTimeout(()=>{try{V.init($('#g'),opt.q)}catch(e){$('#ld').textContent='Questo browser non riesce ad avviare il 3D. Prova ad attivare l\'accelerazione grafica.';console.error(e);return}demoStart();for(const c of[0,1])thumbs.set('menu'+c,V.thumb('u','spada',c==0?0:1,1,c==0?1:0));$('#ld').hidden=true;showMenu();requestAnimationFrame(frame)},30))}

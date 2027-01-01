@@ -1,6 +1,6 @@
 # Giochi
 
-Ventidue giochi da browser, per telefono e PC (i due Pietra e polvere chiedono mouse e tastiera). Non serve installare nulla.
+Venticinque giochi da browser, per telefono e PC (i due Pietra e polvere chiedono mouse e tastiera). Non serve installare nulla.
 
 | Cartella | Gioco |
 |---|---|
@@ -25,6 +25,9 @@ Ventidue giochi da browser, per telefono e PC (i due Pietra e polvere chiedono m
 | `milione` | Il Milione, viaggio a 16 bit con Marco Polo in nove tappe |
 | `nassau` | Vento su Nassau, pirati a 16 bit in cinque capitoli |
 | `nassau-3d` | Vento su Nassau 3D, la stessa storia con cannoni e duelli in 3D |
+| `macchine-leonardo` | Le macchine di Leonardo, azione a 16 bit, cinque livelli con le macchine di Leonardo |
+| `bottega-leonardo` | La bottega di Leonardo, rompicapo di meccanica, dieci macchine in due difficoltà |
+| `endurance` | Endurance: riportarli a casa, sopravvivenza in Antartide, quattro capitoli |
 | `limes` | LIMES CXVII, conquista a dadi da 2 a 6 sullo stesso dispositivo |
 
 Record e partite restano nel browser di chi gioca. Le licenze dei caratteri usati da LIMES sono in `limes/licenze`. Pietra e polvere 3D e Vento su Nassau 3D usano Three.js, licenza MIT.

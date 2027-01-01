@@ -1,6 +1,6 @@
 # Giochi
 
-Trenta giochi da browser, per telefono e PC (Costantinopoli e Pietra e polvere: la storia chiedono mouse e tastiera). Non serve installare nulla.
+Trenta giochi da browser, per telefono e PC (Pietra e polvere: la storia chiede un PC o un tablet). Non serve installare nulla.
 
 | Cartella | Gioco |
 |---|---|
@@ -22,7 +22,7 @@ Trenta giochi da browser, per telefono e PC (Costantinopoli e Pietra e polvere: 
 | `endurance` | Endurance: riportarli a casa, sopravvivenza in Antartide, quattro capitoli |
 | `guerra-bianca` | La guerra bianca, avventura a 16 bit nelle Dolomiti del 1916, sette missioni e tre extra |
 | `vigiles` | Vigiles: Roma brucia, l'incendio del 64 in 3D, sei notti e pattuglie senza fine |
-| `costantinopoli` | Costantinopoli 1453, assedio in 3D da PC, otto capitoli e tre finali |
+| `costantinopoli` | Costantinopoli 1453, assedio in 3D da PC e tablet, otto capitoli e tre finali |
 | `nassau-3d` | Vento su Nassau 3D, la stessa storia con cannoni e duelli in 3D |
 | `pietra-3d` | Pietra e polvere 3D, partita libera |
 | `pietra` | Pietra e polvere: la storia, strategia in pixel; fonti in `pietra/FONTI.md` |

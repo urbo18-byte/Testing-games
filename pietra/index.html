@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Pietra e polvere: la storia</title>
-<meta name="description" content="Gioco di strategia in tempo reale da PC in stile anni Novanta, tutto a pixel. Una campagna di otto capitoli raccontata da una pietra del Faro di Alessandria: Qadesh, Zama, Alessandria, Diocleziano, Damietta, Mansura, Ridaniya, Vienna. In più la schermaglia Romani contro Egizi in quattro epoche su quattro terreni (fiume, oasi, passo, istmo), la modalità Crociata, formazioni storiche e una enciclopedia dei soldati con le fonti.">
+<meta name="description" content="Gioco di strategia in tempo reale per PC e tablet, con mouse e tastiera o con le dita, in stile anni Novanta, tutto a pixel. Una campagna di otto capitoli raccontata da una pietra del Faro di Alessandria: Qadesh, Zama, Alessandria, Diocleziano, Damietta, Mansura, Ridaniya, Vienna. In più la schermaglia Romani contro Egizi in quattro epoche su quattro terreni (fiume, oasi, passo, istmo), la modalità Crociata, formazioni storiche e una enciclopedia dei soldati con le fonti.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jersey+15&family=VT323&display=swap" rel="stylesheet">
@@ -65,8 +65,10 @@ h1,h2,h3{font-family:"Jersey 15",VT323,monospace;font-weight:400;letter-spacing:
 #tubo{display:none;position:absolute;inset:0;pointer-events:none;z-index:9;background:repeating-linear-gradient(0deg,rgba(0,0,0,.2) 0 1px,transparent 1px 3px),radial-gradient(ellipse at center,transparent 62%,rgba(0,0,0,.42))}.crt #tubo{display:block}
 #sm{position:absolute;inset:0;display:none;place-items:center;background:#0b0906;color:var(--cr);padding:24px;text-align:center;font-size:24px;z-index:10}
 @media(max-width:1180px){#bot{grid-template-columns:234px minmax(0,1fr) auto;height:170px}#mini canvas{width:216px;height:110px}#cmd{grid-template:repeat(3,48px)/repeat(5,54px)}.c .ico{transform:scale(1.5)}.c .px{transform:none}#sel{padding:8px 10px}#sel .por{width:72px;height:72px}#sel h2{font-size:20px}.res{min-width:0}.res small{display:none}#tip{bottom:178px}#side{bottom:180px}#dia{bottom:182px;width:min(560px,70vw)}#ep{display:none}#clk,#clk[hidden]+.tb{margin-left:auto}}
-@media(max-width:760px),(max-height:470px){#sm{display:grid}}
+@media(max-width:700px),(max-height:470px){#sm{display:grid}}
 @media(prefers-reduced-motion:reduce){#ld i{animation:none}}
+.dita #sel{overflow-y:auto}#g,#mini canvas{touch-action:none}#ann,#eser{display:none}.dita #ann:not([hidden]),.dita #eser{display:block;padding:9px 14px;min-height:52px}.dita #cp kbd{display:none}.dita .tb{height:36px;min-width:44px}.dita .scr button{min-height:44px}.dita .q button,.dita .mu button{width:50px;height:50px}.dita #eco button{width:42px;height:42px}.dita #eco>div{grid-template-columns:62px 1fr 42px auto 42px}.dita button,.dita .p{touch-action:manipulation}.dita #dia small{font-size:0}.dita #dia small::after{content:"Tocca";font-size:19px}
+@media(max-width:860px){.res{flex:none;font-size:20px;gap:4px;padding:0 5px}.res i,.res i img{width:20px;height:20px}#top{gap:3px;padding:0 4px}#clk{font-size:20px;padding:0 3px}[data-sp="1.5"]{display:none}#dia{bottom:260px;width:calc(100vw - 24px)}.tb,.dita .tb{min-width:38px;padding:0 6px}#bot{grid-template-columns:196px minmax(0,1fr) auto}#mini canvas{width:184px;height:94px}#cmd{grid-template:repeat(3,48px)/repeat(5,50px);padding:6px}#sel .por{width:60px;height:60px}.chi{width:60px;font-size:17px}#sel{font-size:19px}}
 #eco{position:absolute;top:52px;left:10px;width:350px;padding:10px 14px 12px;z-index:3}#eco h2{font-size:24px;margin-bottom:6px}#eco>div{display:grid;grid-template-columns:62px 1fr 32px auto 32px;gap:8px;align-items:center;padding:3px 0}#eco i{font-style:normal;min-width:22px;text-align:center}#eco button{width:32px;height:30px;text-align:center;border:1px solid #6d5638;background:rgba(255,255,255,.45);font-size:22px;line-height:1}#eco button:hover{background:#fff}#eco>button{position:absolute;right:8px;top:8px}.res:nth-child(-n+4){cursor:pointer}
 #all{position:absolute;top:52px;right:10px;width:190px;padding:9px 13px 10px;background:#a11f16;color:#fff;border:3px solid #ffd766;text-align:left;box-shadow:inset 0 0 0 2px #1c130b;animation:al .7s steps(2) infinite;z-index:3}#all b,#all span,#all small{display:block}#all b{font-size:26px;line-height:1}@keyframes al{50%{background:#d8382a}}.inall #msg{top:160px!important}.inall #mini{animation:al2 .7s steps(2) infinite}@keyframes al2{0%{background:#a11f16}50%{background:#e8604a}}
 #pac,#off{position:absolute;top:52px;left:50%;transform:translateX(-50%);padding:8px 14px;display:flex;gap:12px;align-items:center;z-index:3;font-size:22px}#off{top:104px;flex-direction:column;width:min(400px,40vw);text-align:center}#off div{display:flex;gap:10px;justify-content:center}#off .tb,#pac .tb{border:1px solid #6d5638}
@@ -87,7 +89,7 @@ h1,h2,h3{font-family:"Jersey 15",VT323,monospace;font-weight:400;letter-spacing:
  <div id="pac" class="p" hidden><span></span><button class="tb">Rompi</button></div><div id="off" class="p" hidden><span></span><div><button class="tb" data-r="1">Accetta</button><button class="tb" data-r="0">Rifiuta</button></div></div>
  <div id="msg" role="log"></div>
  <div id="city" class="p" hidden><span></span><div><i></i><i></i></div></div>
- <div id="side"><button id="cb" class="p" title="Comandante (K)"></button><button id="cp" class="p" hidden></button><button id="ib" class="p" hidden></button><div id="gr"></div></div>
+ <div id="side"><button id="cb" class="p" title="Comandante (K)"></button><button id="cp" class="p" hidden></button><button id="ib" class="p" hidden></button><div id="gr"></div><button id="ann" class="p" hidden></button><button id="eser" class="p">Esercito</button></div>
  <div id="tip" class="p" hidden></div>
  <button id="dia" class="p" hidden><img alt="" class="px"><span><b></b><p></p></span><small>Invio, o clic</small></button>
  <div id="pz" class="p" hidden><h2>In pausa</h2><p class="d">Puoi guardare la mappa e dare ordini.<br>Spazio per riprendere.</p></div>
@@ -96,7 +98,7 @@ h1,h2,h3{font-family:"Jersey 15",VT323,monospace;font-weight:400;letter-spacing:
 <div id="film" hidden><canvas></canvas><div><p></p><nav><small></small><button data-f="1">Salta (Esc)</button></nav></div></div>
 <div id="menu" class="scr" hidden></div>
 <div id="tubo"></div>
-<div id="sm">Pietra e polvere è pensato per il PC: allarga la finestra per giocare.</div>
+<div id="sm">Qui lo schermo è troppo piccolo: serve un tablet o un computer. Se la finestra è stretta, allargala.</div>
 <script src="sim.js"></script><script src="dati/terreno.js"></script><script src="fogli.js"></script><script src="storia.js"></script><script src="storia2.js"></script><script src="storia3.js"></script><script src="pillole.js"></script><script src="enciclopedia.js"></script><script src="dati/figure.js"></script><script src="dati/figure2.js"></script><script src="vista.js"></script><script>window.SUONI_BASE='../suoni-pietra/'</script><script src="suono.js"></script><script src="ui.js"></script>
 <script>
 /** La riga che dice la prossima mossa si toglie toccandola: resta un "?" per riaverla. La scelta vale anche la volta dopo.

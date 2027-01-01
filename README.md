@@ -36,3 +36,5 @@ Trenta giochi da browser, per telefono e PC (Costantinopoli e i due Pietra e pol
 | `uncinetto` | Ancora un giro, uncinetto rilassante |
 
 Record e partite restano nel browser di chi gioca. Le licenze dei caratteri usati da LIMES sono in `limes/licenze`. Vigiles, Costantinopoli 1453, Pietra e polvere 3D e Vento su Nassau 3D usano Three.js, licenza MIT.
+
+Materiali fotografati (muri, legni, terreni, stoffe, metalli): [Poly Haven](https://polyhaven.com), CC0. Camminata e corsa in Costantinopoli 1453: [CMU Graphics Lab Motion Capture Database](https://mocap.cs.cmu.edu).

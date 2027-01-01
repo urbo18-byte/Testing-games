@@ -170,8 +170,19 @@ tr.tu td { background: var(--velo); font-weight: 700; }
 .lettera { background: #f8ecd6; border-radius: 6px; padding: 10px 14px; font-style: italic; transform: rotate(-0.4deg); } .lettera b { display: block; font-style: normal; font-size: 14px; color: var(--quieto); }
 .battuta { font-style: italic; border-left: 4px solid var(--faz); padding-left: 12px; } .bianchi .battuta { border-left-color: var(--ink); }
 #detto.voce { font-size: clamp(17px, 4.4vw, 24px); font-family: Rosario, sans-serif; font-weight: 700; }
+
+/* in due */
+#hud2 { position: fixed; inset: 0; bottom: var(--sotto); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; color: #fff; text-shadow: -1.5px -1.5px 0 var(--ink), 1.5px -1.5px 0 var(--ink), -1.5px 1.5px 0 var(--ink), 1.5px 1.5px 0 var(--ink); }
+#hud2 .meta { position: absolute; top: 0; bottom: 0; width: 50%; border: 0 solid var(--ink); } #m0 { left: 0; border-right-width: 2px !important; } #m1 { right: 0; border-left-width: 2px !important; }
+#hud2.piedi .meta { width: 100%; height: 50%; } #hud2.piedi #m0 { top: 50%; bottom: 0; border-width: 2px 0 0 !important; } #hud2.piedi #m1 { bottom: 50%; border-width: 0 0 2px !important; }
+#hud2 .testa { position: absolute; left: max(12px, env(safe-area-inset-left)); top: 8px; display: grid; grid-template-columns: auto auto; gap: 0 8px; align-items: center; } #m1 .testa { left: 36px; } #hud2.piedi #m1 .testa { left: 12px; } #hud2 .pos { grid-row: 1 / span 2; font: 400 46px/1 "Jockey One", Impact, sans-serif; } #hud2 .chi { background: var(--c); color: var(--ct); text-shadow: none; padding: 0 8px; border: 2px solid var(--ink); border-radius: 4px; font-weight: 700; font-size: 15px; } #hud2 .gir { font-weight: 700; font-size: 15px; font-variant-numeric: tabular-nums; }
+#hud2 .msg { position: absolute; left: 8%; right: 8%; top: 24%; text-align: center; font: 400 clamp(20px, 3vw, 36px)/1.05 "Jockey One", Impact, sans-serif; text-wrap: balance; }
+#hud2 .lama { position: absolute; left: 22%; right: 22%; top: 42%; height: 22px; background: #c9584a; border: 2px solid var(--ink); } #hud2 .verde { position: absolute; top: 0; bottom: 0; background: #58a860; } #hud2 .ago { position: absolute; top: -7px; bottom: -7px; width: 6px; margin-left: -3px; background: #fff; border: 1.5px solid var(--ink); }
+#hud2 .mis { position: absolute; left: 50%; transform: translateX(-50%); bottom: 10px; display: grid; grid-template-columns: auto 90px; gap: 3px 8px; align-items: center; font-size: 13.5px; font-weight: 700; } #hud2 .mis div { height: 10px; background: #fffdf8; border: 2px solid var(--ink); } #hud2 .mis i { display: block; height: 100%; transform-origin: 0 0; transform: scaleX(0); } #hud2 .bil { background: #d2352b; } #hud2 .scat { background: #e2a02c; }
+#hud2 .zone { display: none; } @media (pointer: coarse) { #hud2 .zone { position: absolute; inset: auto 8px 8px; display: flex; justify-content: space-between; } #hud2 .zone i { width: 54px; height: 54px; border: 3px solid #fffdf8cc; border-radius: 50%; } }
+#mappa2 { position: absolute; left: 50%; transform: translateX(-50%); top: 58px; width: 46px; height: 110px; } #hud2 .tasto { left: 50%; right: auto; transform: translateX(-50%); } #hud2.piedi #mappa2 { left: auto; right: 10px; transform: none; top: 62px; } #hud2.piedi .tasto { left: auto; right: 10px; transform: none; }
+.fazioni.basse button { min-height: 46px; flex-direction: row; justify-content: center; align-items: center; gap: 4px; } .fazioni.basse button::before { width: 15px; height: 15px; margin: 0; } .fazioni.basse button:not([aria-pressed="true"])::before { display: none; } .fazioni button[disabled] { opacity: .35; cursor: default; } .bt.piccolo[aria-pressed="true"] { background: var(--ink); color: var(--carta); }
 </style>
-<link rel="stylesheet" href="../etichetta.css"><script src="../etichetta.js"></script>
 </head>
 <body>
 <canvas id="scena" aria-label="La pista del circo"></canvas>
@@ -189,6 +200,7 @@ tr.tu td { background: var(--velo); font-weight: 700; }
   <div class="redine dx" id="r-dx" aria-hidden="true"><svg viewBox="0 0 120 170"><path class="c1" d="M108-6C92 40 84 66 62 92"/><path class="c2" d="M62 92c-26 4-42 24-38 44 4 18 26 24 42 12 18-13 18-42-4-56z"/></svg></div>
   <div class="strumento" aria-hidden="true"><svg viewBox="-70 -62 140 84"><path class="arco" d="M-52-14A54 54 0 0 1 52-14"/><path class="arco giallo" d="M-52-14A54 54 0 0 1-33-43M33-43A54 54 0 0 1 52-14"/><path class="arco rosso" d="M-52-14A54 54 0 0 1-46-29M46-29A54 54 0 0 1 52-14"/><g id="s-carro"><path d="M-17-28q17-9 34 0l-3 22h-28z"/><path class="asse" d="M-30 0h60"/><path class="r" d="M-30-12v24M30-12v24"/></g></svg><div class="scatto"><i id="s-scatto"></i></div><span id="s-testo">Scatto</span></div>
 </div>
+<div id="hud2" hidden><div class="meta" id="m0"><p class="testa"><b class="pos"></b><span class="chi"></span><span class="gir"></span></p><p class="msg" role="status"></p><div class="lama" hidden><i class="verde"></i><i class="ago"></i></div><div class="mis" aria-hidden="true"><span>Equilibrio</span><div><i class="bil"></i></div><span>Scatto</span><div><i class="scat"></i></div></div><div class="zone" aria-hidden="true"><i></i><i></i></div></div><div class="meta" id="m1"><p class="testa"><b class="pos"></b><span class="chi"></span><span class="gir"></span></p><p class="msg" role="status"></p><div class="lama" hidden><i class="verde"></i><i class="ago"></i></div><div class="mis" aria-hidden="true"><span>Equilibrio</span><div><i class="bil"></i></div><span>Scatto</span><div><i class="scat"></i></div></div><div class="zone" aria-hidden="true"><i></i><i></i></div></div><canvas id="mappa2" aria-hidden="true"></canvas><button class="tasto pausa" data-a="pausa" aria-label="Pausa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14M17 5v14"/></svg></button></div>
 <main id="foglio" hidden></main>
 <script>
 {
@@ -241,12 +253,12 @@ const Motore = (() => {
    * bravo 0..1 per gli avversari; elastico = quanto si adattano a chi gioca.
    */
   function gara(o) {
-    const P = o.pista, rnd = caso(o.seme || 1), n = o.carri.length, G = { P, giri: o.giri || GIRI, carri: [], relitti: [], t: 0, ora: 0, stato: 'attesa', via: 1.5 + rnd() * 1.4, eventi: [], tu: null, elastico: o.elastico ?? 1, aiuto: o.aiuto || 0, maxNaufragi: o.maxNaufragi ?? 2, arrivati: 0 };
+    const P = o.pista, rnd = caso(o.seme || 1), n = o.carri.length, G = { P, giri: o.giri || GIRI, carri: [], umani: [], relitti: [], t: 0, ora: 0, stato: 'attesa', via: 1.5 + rnd() * 1.4, eventi: [], tu: null, elastico: o.elastico ?? 1, aiuto: o.aiuto || 0, maxNaufragi: o.maxNaufragi ?? 2, arrivati: 0 };
     const sorte = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [sorte[i], sorte[j]] = [sorte[j], sorte[i]]; }
     o.carri.forEach((q, i) => {
       const c = carro(i, q), g = P.cancello(sorte[i], n); c.x = g.x; c.y = g.y; c.cancello = g.k; const m = { x: mix(P.r + 4, P.R - 3, (sorte[i] + 0.5) / n), y: -P.S }; c.t = c.dir = -Math.atan2(m.x - c.x, m.y - c.y);
       if (!c.tu) { const b = q.bravo ?? 0.5; c.ai = { bravo: b, stretto: P.r + mix(8.2, 5.0, b) + rnd() * 1.4, largo: P.r + 6 + rnd() * 6, cor: 0, corT: 0, reaz: mix(0.55, 0.16, b) + rnd() * 0.15, nervi: rnd(), sbaglio: 0, prossimo: 0, giroMale: rnd() < mix(0.3, 0.1, b) ? 1 + Math.floor(rnd() * 5) : -1, quale: rnd() < 0.5 ? 0 : 1 }; }
-      if (c.tu) G.tu = c; G.carri.push(c);
+      if (c.tu) { G.tu = G.tu || c; G.umani.push(c); } G.carri.push(c);
     });
     const ev = (k, c, x) => G.eventi.push({ k, c, x });
 
@@ -312,7 +324,7 @@ const Motore = (() => {
       c.scatto = Math.max(0, c.scatto - dt);
       let sc = 0; for (const q of G.carri) if (q !== c && q.stato === 'corre') { const dx = q.x - c.x, dy = q.y - c.y, av = -dx * Math.sin(c.t) + dy * Math.cos(c.t), la = dx * Math.cos(c.t) + dy * Math.sin(c.t); if (av > 4 && av < 17 && Math.abs(la) < 1.9 && Math.cos(q.t - c.t) > 0.9) sc = 1; }
       c.scia = lim(c.scia + (sc ? dt * 1.1 : -dt * 0.9), 0, 1);
-      let k = 1; if (c.ai && G.tu && G.elastico && !c.fine && !G.tu.fine) { const gap = c.tot - G.tu.tot; k = 1 - lim(gap / 60, -1, 1) * (gap > 0 ? 0.075 : 0.045) * G.elastico; }
+      let k = 1; if (c.ai && G.tu && G.elastico && !c.fine && !G.tu.fine) { const gap = c.tot - G.umani.reduce((s, q) => s + q.tot, 0) / G.umani.length; k = 1 - lim(gap / 60, -1, 1) * (gap > 0 ? 0.075 : 0.045) * G.elastico; }
       if (c.fine) k *= 0.72;
       const vt = d.vel * k * (c.ai ? mix(0.92, 1.0, c.ai.bravo) : 1) * (1 - 0.28 * Math.abs(st)) * (1 + 0.075 * c.scia + (c.scatto > 0 ? 0.22 : 0));
       if (fr > 0.15) c.v = Math.max(Math.min(c.v, 5.5), c.v - 11.5 * fr * dt); else if (c.v < vt) c.v = Math.min(vt, c.v + d.acc * (c.scatto > 0 ? 2.4 : 1) * lim((vt - c.v) / 3.5, 0.12, 1) * dt); else c.v = Math.max(vt, c.v - 3.2 * dt);
@@ -356,12 +368,12 @@ const Motore = (() => {
     G.passo = (dt = PASSO) => {
       G.ora += dt;
       if (G.stato === 'attesa') {
-        const c = G.tu; if (c) { const su = c.L > 0.5 && c.R > 0.5; if (su) c.teso = G.ora; else if (c.teso && G.ora - c.teso < 0.05 && !c.falsa && G.ora < G.via) { c.falsa = true; ev('falsa', c); } c.rl += lim(c.L - c.rl, -9 * dt, 5.5 * dt); c.rr += lim(c.R - c.rr, -9 * dt, 5.5 * dt); }
+        for (const c of G.umani) { const su = c.L > 0.5 && c.R > 0.5; if (su) c.teso = G.ora; else if (c.teso && G.ora - c.teso < 0.05 && !c.falsa && G.ora < G.via) { c.falsa = true; ev('falsa', c); } c.rl += lim(c.L - c.rl, -9 * dt, 5.5 * dt); c.rr += lim(c.R - c.rr, -9 * dt, 5.5 * dt); }
         if (G.ora >= G.via) { G.stato = 'corsa'; ev('via', null); for (const c of G.carri) c.prep = c.tu ? (c.falsa ? 0.55 : 0.12) : c.ai.reaz * 0.75; }
         return;
       }
-      G.t += dt; const c = G.tu;
-      if (c && c.giri < 0 && !c.partito && G.t < 1.6 && !c.falsa) { const su = c.L > 0.5 && c.R > 0.5; if (su) { c.prep = Math.max(c.prep, 0.02); c.teso = G.ora; } else if (c.teso) { c.partito = true; const r = G.t; c.scatto = r < 0.32 ? 1.35 : r < 0.6 ? 0.9 : 0.4; c.v = r < 0.32 ? 7 : r < 0.6 ? 5 : 3; c.stato = 'corre'; ev('partenza', c, r); } }
+      G.t += dt;
+      for (const c of G.umani) if (c.giri < 0 && !c.partito && G.t < 1.6 && !c.falsa) { const su = c.L > 0.5 && c.R > 0.5; if (su) { c.prep = Math.max(c.prep, 0.02); c.teso = G.ora; } else if (c.teso) { c.partito = true; const r = G.t; c.scatto = r < 0.32 ? 1.35 : r < 0.6 ? 0.9 : 0.4; c.v = r < 0.32 ? 7 : r < 0.6 ? 5 : 3; c.stato = 'corre'; ev('partenza', c, r); } }
       for (const q of G.carri) muovi(q, dt); urti(dt);
     };
     /** Classifica in questo momento: prima chi è arrivato, poi chi è avanti, in fondo chi è fuori. */
@@ -692,8 +704,8 @@ precision highp float;in vec3 vC;out vec4 o;void main(){o=vec4(vC,1.);}`;
 
     /** Telecamera: v = {x,y,z, tx,ty,tz, fov, roll} */
     function disegna(G, v, dt, o = {}) {
-      tempo += dt; const dpr = Math.min(window.devicePixelRatio || 1, 2) * scala, w = Math.round(canvas.clientWidth * dpr), h = Math.round(canvas.clientHeight * dpr); if (!w || !h) return; if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; } W = w; H = h; gl.viewport(0, 0, W, H);
-      const e = [v.x, v.y, v.z], gd = guarda(e, [v.tx, v.ty, v.tz], v.roll || 0), pr = prosp(v.fov * PI / 180, W / H, 0.25, 420); if (o.spX) { pr[8] = o.spX; } if (o.spY) pr[9] = o.spY; const vp = per(pr, gd.m); cam = { e, vp, gd }; L._pol = L._pol || rgb(L.sabbia).map((x) => Math.min(1, x * 1.06 + 0.02));
+      tempo += dt; const dpr = Math.min(window.devicePixelRatio || 1, 2) * scala, w = Math.round(canvas.clientWidth * dpr), h = Math.round(canvas.clientHeight * dpr); if (!w || !h) return; if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; } W = w; H = h; const bx = o.box; if (bx) { const X = Math.round(w * bx[0]), Y = Math.round(h * bx[1]); W = Math.round(w * bx[2]); H = Math.round(h * bx[3]); gl.viewport(X, Y, W, H); gl.scissor(X, Y, W, H); gl.enable(gl.SCISSOR_TEST); } else { gl.viewport(0, 0, W, H); gl.disable(gl.SCISSOR_TEST); }
+      const e = [v.x, v.y, v.z], gd = guarda(e, [v.tx, v.ty, v.tz], v.roll || 0), pr = prosp(v.fov * PI / 180, W / H, 0.25, 420); if (o.spX) { pr[8] = o.spX; } if (o.spY) pr[9] = o.spY; const vp = per(pr, gd.m); cam = { e, vp, gd, bx }; L._pol = L._pol || rgb(L.sabbia).map((x) => Math.min(1, x * 1.06 + 0.02));
       for (const f of [fCav, fCavL, fCar, fRuo, fAur, fUovo, fDel]) f.k = 0; nL = 0;
       const lista = G.carri.map((c) => ({ c, d: Math.hypot(c.x - e[0], -c.y - e[2]) })).sort((a, b) => a.d - b.d); let vic = 0; for (const { c, d } of lista) { quadriga(c, dt, d < 24 * Math.max(0.6, scala) ? 2 : d < 38 ? 1 : 0); if (d < 60) vic++; } for (const q of G.relitti) { q.eta = G.ora - q.nato; relitto(q); }
       const giri = Math.max(0, Math.min(7, o.giri ?? 0)); for (const q of info.conta) { if (q.k === 'uova') { if (q.i >= giri) metti(fUovo, q.x, q.y, q.z, 0); } else metti(fDel, q.x, q.y + (q.i < giri ? 0.42 : 0), q.z, 0, { roll: q.i < giri ? PI : 0 }); }
@@ -715,7 +727,7 @@ precision highp float;in vec3 vC;out vec4 o;void main(){o=vec4(vC,1.);}`;
       gl.bindVertexArray(null);
     }
     /** Dove cade sullo schermo un punto della pista (in pixel della pagina), o null se è dietro. */
-    const proietta = (x, y, z) => { const m = cam && cam.vp; if (!m) return null; const w = m[3] * x + m[7] * y + m[11] * z + m[15]; if (w < 0.5) return null; return { x: ((m[0] * x + m[4] * y + m[8] * z + m[12]) / w * 0.5 + 0.5) * canvas.clientWidth, y: (0.5 - (m[1] * x + m[5] * y + m[9] * z + m[13]) / w * 0.5) * canvas.clientHeight, d: w }; };
+    const proietta = (x, y, z) => { const m = cam && cam.vp; if (!m) return null; const w = m[3] * x + m[7] * y + m[11] * z + m[15]; if (w < 0.5) return null; const [bx, by, bw, bh] = cam.bx || [0, 0, 1, 1]; return { x: (((m[0] * x + m[4] * y + m[8] * z + m[12]) / w * 0.5 + 0.5) * bw + bx) * canvas.clientWidth, y: (1 - by - ((m[1] * x + m[5] * y + m[9] * z + m[13]) / w * 0.5 + 0.5) * bh) * canvas.clientHeight, d: w }; };
     return { allestisci, disegna, sbuffo, proietta, get scala() { return scala; }, set scala(x) { scala = x; }, get P() { return P; }, coriandoli(x, y, z, f) { for (let i = 0; i < 40; i++) sbuffo(x + (Math.random() - 0.5) * 3, y + Math.random() * 2, z + (Math.random() - 0.5) * 3, (Math.random() - 0.5) * 4, 2 + Math.random() * 3, (Math.random() - 0.5) * 4, 0.06, 1.6, Math.random() < 0.6 ? FAZ[f] : K.oro, 1); } };
   }
   return { crea, FAZ, FAZH, MANTI };
@@ -871,9 +883,9 @@ const pillola = (k) => { const p = Pillole[k]; if (!D.lette.includes(k)) { D.let
 const EXTRA = ['corace', 'mappa', 'code', 'rondini', 'panno', 'incitato', 'mete', 'victor', 'ovidio', 'felice', 'acqua', 'scorpo', 'nerone']; const extra = () => EXTRA.find((k) => !D.lette.includes(k)) || EXTRA[Math.floor(Math.random() * EXTRA.length)];
 const bottone = (a, t, c = '', x = '') => `<button class="bt ${c}" data-a="${a}" ${x}>${t}</button>`, gradi = (n, m = 3) => `<span class="gradi" role="img" aria-label="grado ${n} di ${m}">${[...Array(m).keys()].map((i) => `<i class="${i < n ? 'si' : ''}"></i>`).join('')}</span>`;
 let schermata = '', scheda = 'gara', ultimo = null;
-function mostra(html, { alto = false, id = '' } = {}) { modo = 'menu'; schermata = id; hud.hidden = true; $('sopra').hidden = true; foglio.hidden = false; foglio.className = (alto ? 'alto ' : '') + (D.fazione === 0 ? 'bianchi' : ''); foglio.innerHTML = html; foglio.scrollTop = 0; Suono.folla(0.18); Suono.vento(0); eta = 0; }
+function mostra(html, { alto = false, id = '' } = {}) { modo = 'menu'; schermata = id; hud.hidden = true; $('hud2').hidden = true; $('sopra').hidden = true; foglio.hidden = false; foglio.className = (alto ? 'alto ' : '') + (D.fazione === 0 ? 'bianchi' : ''); foglio.innerHTML = html; foglio.scrollTop = 0; Suono.folla(0.18); Suono.vento(0); eta = 0; }
 const V = {
-  titolo() { vesti(); sfondo('roma', 'pista'); mostra(`<h1>Sette giri</h1><p>Corse di quadrighe nell’anno 124. Due redini, una per mano, e sette giri per arrivare davanti.</p>${pillola('apre')}<div class="fissa"><div class="fila">${D.creato ? bottone('casa', D.finita ? 'Torna in stalla' : 'Continua', 'forte') : bottone('scegli', 'Comincia', 'forte')}</div><div class="fila tre">${bottone('giorno', 'Corsa del giorno')}${bottone('curiosita', 'Curiosità')}${bottone('suono', D.suono ? 'Suono: sì' : 'Suono: no')}</div></div>`, { id: 'titolo' }); },
+  titolo() { vesti(); sfondo('roma', 'pista'); mostra(`<h1>Sette giri</h1><p>Corse di quadrighe nell’anno 124. Due redini, una per mano, e sette giri per arrivare davanti.</p>${pillola('apre')}<div class="fissa"><div class="fila">${D.creato ? bottone('casa', D.finita ? 'Torna in stalla' : 'Continua', 'forte') : bottone('scegli', 'Comincia', 'forte')}</div><div class="fila tre">${bottone('giorno', 'Corsa del giorno')}${bottone('due', 'In due')}${bottone('curiosita', 'Curiosità')}${bottone('suono', D.suono ? 'Suono: sì' : 'Suono: no')}</div></div>`, { id: 'titolo' }); },
   scegli() { vesti(); sfondo('emerita', 'mostra'); const f = faz(); mostra(`<h2>La tua fazione</h2><div class="fazioni">${Dati.FAZIONI.map((q, i) => `<button data-a="fazione" data-v="${i}" aria-pressed="${i === D.fazione}" style="--c:${q.col};--t:${q.testo}">${q.nome}</button>`).join('')}</div><p class="quieto">Corri per i ${f.nome}, in latino <i>${f.lat}</i>. Il colore non cambia la difficoltà.</p><label>Come ti chiamano<input type="text" id="nome" maxlength="14" autocomplete="off" value="${esc(D.nome)}" placeholder="Per esempio: Fusco"></label><h3>Quanto dev’essere dura</h3><div class="scelte">${Dati.LIVELLI.map((q, i) => `<button data-a="livello" data-v="${i}" aria-pressed="${i === D.livello}"><b>${q.nome}</b>${q.a}</button>`).join('')}</div><div class="fila fissa">${bottone('titolo', 'Indietro')}${bottone('crea', 'Alla stalla', 'forte')}</div>`, { alto: true, id: 'scegli' }); },
   casa() {
     vesti(); const g = Dati.GARE[Math.min(D.tappa, Dati.GARE.length - 1)], l = Luoghi[g.citta]; sfondo(g.citta, 'mostra');
@@ -901,7 +913,7 @@ const V = {
     const giorno = u.tipo === 'giorno'; mostra(`<div><p class="quieto">${giorno ? 'Corsa del giorno' : Dati.GARE[u.i].nome}</p><h2 class="grande">${dove}</h2></div><p>${u.frase}</p>${u.battuta ? `<p class="battuta">${u.battuta}</p>` : ''}${tab}${giorno ? '' : `<p class="riga"><span>Premio: <b>${soldi(u.premio)}</b></span><span>In cassa: <b>${soldi(D.denaro)}</b></span></p>`}<div class="fila fissa">${giorno ? (u.fuori ? '' : bottone('copia', 'Copia il messaggio')) + bottone('titolo', 'Al titolo') + bottone('giorno', 'Riprova', 'forte') : u.fineCarriera ? bottone('lapide', 'La tua lapide', 'forte') : u.passa ? bottone('casa', 'Avanti', 'forte') : bottone('casa', 'In stalla') + bottone('scheda', 'Riprova', 'forte', `data-v="${u.i}"`)}</div><p id="copiato" class="quieto" role="status"></p>`, { alto: true, id: 'esito' }); Suono.folla(0.5);
   },
   lapide() { const s = D.stat, volte = (n) => (n === 1 ? 'una volta' : `${n} volte`); vesti(); sfondo('roma', 'mostra'); mostra(`<section class="lapide"><h2>${esc(D.nome)}</h2><p>auriga dei ${faz().nome}</p><p>partì con la quadriga ${volte(s.corse)}. Vinse ${s.posti[0]}, arrivò secondo ${s.posti[1]}, terzo ${s.posti[2]}.</p><p>Stando in testa dall’inizio vinse ${s.testa}, venendo da dietro ${s.rimonta}.</p><p>${s.naufragi ? `Fece naufragio ${volte(s.naufragi)}, tagliò le redini in tempo ${s.tagliate === s.naufragi ? 'sempre' : volte(s.tagliate)}.` : 'Non fece mai naufragio.'}</p><p>Guadagnò ${soldi(s.premi)}.</p></section><p class="lettera"><b>Fulvia</b>Il marmista voleva aggiungere una frase sul destino. Gli ho detto che bastavano i numeri. La mamma ha pianto sul 7, che secondo lei è venuto storto.</p><p class="quieto">È scritta come quella di Diocle: partenze, vittorie, come sono arrivate, quanto hanno reso.</p>${pillola('fine')}<div class="fila">${bottone('casa', 'In stalla', 'forte')}</div>`, { alto: true, id: 'lapide' }); },
-  pausa() { foglio.hidden = false; foglio.className = D.fazione === 0 ? 'bianchi' : ''; schermata = 'pausa'; foglio.innerHTML = `<h2>In pausa</h2><p>Telefono: metà sinistra e metà destra dello schermo sono le due redini. Tastiera: frecce sinistra e destra, giù per tutte e due.</p><div class="fila">${bottone('riprendi', 'Riprendi', 'forte')}</div><div class="fila">${bottone('ricomincia', 'Ricomincia')}${bottone('suono', D.suono ? 'Suono: sì' : 'Suono: no')}${bottone('esci', 'Lascia la gara')}</div>`; },
+  pausa() { foglio.hidden = false; foglio.className = D.fazione === 0 ? 'bianchi' : ''; schermata = 'pausa'; foglio.innerHTML = `<h2>In pausa</h2><p>${gara.tipo === 'due' ? AIUTO2 : 'Telefono: metà sinistra e metà destra dello schermo sono le due redini. Tastiera: frecce sinistra e destra, giù per tutte e due.'}</p><div class="fila">${bottone('riprendi', 'Riprendi', 'forte')}</div><div class="fila">${bottone('ricomincia', 'Ricomincia')}${bottone('suono', D.suono ? 'Suono: sì' : 'Suono: no')}${bottone('esci', 'Lascia la gara')}</div>`; },
 };
 
 // ---- la corsa del giorno: stesso seme per tutti, nessun aiuto dagli avversari
@@ -910,10 +922,10 @@ function messaggio() { const m = D.giorno, [a, b, c] = m.data.split('-'), n = m.
 
 // ---- la gara
 function corri() {
-  const g = gara; Suono.avvia(); if (scena) { luogo = g.citta; } const liv = g.tipo === 'giorno' ? { aiuto: 0.35, elastico: 0, vite: 2 } : liv_(), P = Motore.pista(Luoghi[g.citta].pista); if (scena) scena.allestisci(g.citta, P);
-  G = Motore.gara({ pista: P, seme: g.seme, carri: g.carri.map((c) => ({ ...c })), elastico: liv.elastico, aiuto: liv.aiuto, maxNaufragi: liv.vite }); G.via += 0.9; Object.assign(G, { testa: 0, sorpassi: 0, prima: 0, giriVisti: -1, fineT: 0, cons: '' });
+  const g = gara; Suono.avvia(); if (scena) { luogo = g.citta; } const liv = g.tipo === 'due' ? { aiuto: 0.6, elastico: 0.7, vite: 9 } : g.tipo === 'giorno' ? { aiuto: 0.35, elastico: 0, vite: 2 } : liv_(), P = Motore.pista(Luoghi[g.citta].pista); if (scena) scena.allestisci(g.citta, P);
+  G = Motore.gara({ pista: P, seme: g.seme, giri: g.giri, carri: g.carri.map((c) => ({ ...c })), elastico: liv.elastico, aiuto: liv.aiuto, maxNaufragi: liv.vite }); G.via += 0.9; Object.assign(G, { testa: 0, sorpassi: 0, prima: 0, giriVisti: -1, fineT: 0, cons: '' });
   modo = 'gara'; schermata = ''; pausa = false; foglio.hidden = true; hud.hidden = false; $('sopra').hidden = false; premuti.clear(); tasti.l = tasti.r = 0; cam = { yaw: G.tu.dir, x: 0, z: 0, scossa: 0, fov: 0, pronta: false }; acc = 0; ecc = 0.35;
-  $('via').hidden = false; $('via').classList.remove('cade'); $('via-t').textContent = 'Tieni tirate tutte e due le redini'; $('taglio').hidden = true; $('consiglio').textContent = ''; $('h-su').textContent = `su ${G.carri.length}`; Suono.suona('pronti'); disegnaPista();
+  $('via').hidden = false; $('via').classList.remove('cade'); $('via-t').textContent = 'Tieni tirate tutte e due le redini'; $('taglio').hidden = true; $('consiglio').textContent = ''; $('h-su').textContent = `su ${G.carri.length}`; Suono.suona('pronti'); if (g.tipo === 'due') preparaDue(); else disegnaPista();
 }
 const detto = (t, s = 1.3, voce = 0) => { $('detto').textContent = t; $('detto').classList.toggle('voce', !!voce); $('detto').classList.add('su'); dettoT = s; };
 const consiglio = (t, mani = '') => { if (G.cons !== t) { G.cons = t; $('consiglio').textContent = t; $('r-sx').classList.toggle('ora', mani.includes('l')); $('r-dx').classList.toggle('ora', mani.includes('r')); } };
@@ -945,14 +957,20 @@ function finisci() {
 }
 
 // ---- telecamera
-function riprendi(dt) {
-  const W = innerWidth, H = innerHeight, vert = W / H < 0.9, basso = H < 560; let v, o = {};
-  if (modo === 'gara') {
-    const c = G.tu, att = G.stato === 'attesa', giu = c.stato === 'giù' || c.stato === 'via'; const dist = vert ? 11 : basso ? 9.8 : 8.8, alt = vert ? 6.4 : basso ? 5 : 4.3; let av = 6.5; if (!cam.pronta) { cam.yaw = c.dir; cam.pronta = true; cam.giro = calmo ? 0 : 2.5; }
+function inseguimento(c, cam, dt, W, H) {
+    const vert = W / H < 0.9, basso = H < 560;
+    const att = G.stato === 'attesa', giu = c.stato === 'giù' || c.stato === 'via'; const dist = vert ? 11 : basso ? 9.8 : 8.8, alt = vert ? 6.4 : basso ? 5 : 4.3; let av = 6.5, v; const o = {}; if (!cam.pronta) { cam.yaw = c.dir; cam.pronta = true; cam.giro = calmo ? 0 : 2.5; }
     if (G.fineT) cam.giro = Math.min(2.6, (cam.giro || 0) + dt * 0.9); else cam.giro = att && G.ora < 0.9 && !calmo ? 2.5 - G.ora * 0.25 : (cam.giro || 0) * Math.exp(-dt * (att ? 3.6 : 7)); if (cam.giro < 0.004) cam.giro = 0;
     cam.yaw = giro(cam.yaw + giro(c.dir + c.om * 0.22 - cam.yaw) * Math.min(1, dt * (giu ? 2 : 5.2))); const y = cam.yaw + cam.giro, P = G.P; let x = c.x + Math.sin(y) * dist, yy = c.y - Math.cos(y) * dist, h = alt;
     const muro = -P.S - P.D + 0.9; if (yy < muro) { const k = lim((muro - yy) / dist, 0, 1); yy = muro; h = mix(alt, vert ? 7.4 : 6.2, k); av = mix(6.5, 3, k); } const fc = lim(yy, -P.S, P.S), dx = x, dy = yy - fc, d = Math.hypot(dx, dy); if (yy > -P.S && d > P.R - 1.4) { const k = (P.R - 1.4) / d; x = dx * k; yy = fc + dy * k; } if (yy <= -P.S) x = lim(x, -P.R + 1.4, P.R - 1.4);
     cam.fov += ((c.scatto > 0 && !calmo ? 7 : 0) - cam.fov) * Math.min(1, dt * 5); cam.scossa = Math.max(0, cam.scossa - dt * 1.7); const sc = calmo ? 0 : cam.scossa * cam.scossa * 0.35; av *= Math.cos(cam.giro); v = { x: x + (Math.random() - 0.5) * sc, y: h + (Math.random() - 0.5) * sc, z: -yy, tx: c.x - Math.sin(cam.yaw) * av, ty: 1.1, tz: -c.y - Math.cos(cam.yaw) * av, fov: (vert ? 70 : W / H > 1.9 ? 50 : 55) + cam.fov, roll: calmo ? 0 : -c.om * 0.022 }; o.spY = vert ? -0.04 : basso ? -0.26 : -0.1;
+    return { v, o };
+}
+function riprendi(dt) {
+  if (modo === 'gara' && gara.tipo === 'due') return riprendiDue(dt);
+  const W = innerWidth, H = innerHeight, vert = W / H < 0.9, basso = H < 560; let v, o = {};
+  if (modo === 'gara') {
+    ({ v, o } = inseguimento(G.tu, cam, dt, W, H));
   } else {
     eta += dt; const c = G.carri[0], P = G.P; const lato = !vert && (W >= 700 || basso);
     if (vistaMenu === 'mostra') { const a = 0.62 + (calmo ? 0 : Math.sin(eta * 0.22) * 0.35), d = vert ? 11.6 : 8.6; v = { x: c.x + Math.sin(a) * d, y: vert ? 3.4 : 2.6, z: -c.y - Math.cos(a) * d - 0.6, tx: c.x, ty: 1.15, tz: -c.y - 0.7, fov: vert ? 52 : 44 }; } else { const l = G.ordine()[2] || c; cam.mx = cam.mx == null || Math.abs(cam.mx - l.x) > 60 ? l.x : mix(cam.mx, l.x, Math.min(1, dt * 2.6)); cam.my = cam.my == null || Math.abs(cam.my - l.y) > 120 ? l.y : mix(cam.my, l.y, Math.min(1, dt * 2.6)); v = { x: P.R + 0.9, y: 7.4, z: -P.yl, tx: mix(P.R * 0.3, cam.mx, 0.8), ty: 1.2, tz: -cam.my, fov: vert ? 58 : 46 }; }
@@ -981,6 +999,54 @@ function quadro(dt) {
   if (c.stato === 'giù' && !c.taglio) $('t-lama').style.left = G.lancetta(c) * 100 + '%'; if (dettoT > 0) { dettoT -= dt; if (dettoT <= 0) $('detto').classList.remove('su'); } if (G.viaT && G.ora - G.viaT > 1.1) { $('via').hidden = true; G.viaT = 0; } mappa();
 }
 
+// ---- in due sullo stesso schermo
+const TASTI2 = { a: [0, 'l'], d: [0, 'r'], s: [0, 't'], ArrowLeft: [1, 'l'], ArrowRight: [1, 'r'], ArrowDown: [1, 't'] }, tasti2 = [{ l: 0, r: 0, t: 0 }, { l: 0, r: 0, t: 0 }], premuti2 = new Map(), cam2 = [{}, {}], Q2 = { citta: 'emerita', giri: 3, altri: 4, faz: [1, 2], punti: [0, 0] }, hud2 = $('hud2');
+const AIUTO2 = 'Tastiera: chi sta a sinistra usa A e D (S per tutte e due le redini), chi sta a destra le frecce (giù per tutte e due). Con le dita: ognuno ha il suo riquadro, metà sinistra e metà destra sono le redini.';
+const libera2 = () => { premuti2.clear(); for (const q of tasti2) q.l = q.r = q.t = 0; }, inPiedi = () => innerHeight > innerWidth;
+V.due = () => {
+  vesti(); sfondo(Q2.citta, 'pista'); const riga = (t, k, L, v) => `<h3>${t}</h3><div class="fila tre">${L.map(([a, b]) => `<button class="bt piccolo" data-a="due2" data-v="${k}:${a}" aria-pressed="${a === v}">${b}</button>`).join('')}</div>`, faz2 = (i, t) => `<h3>${t}</h3><div class="fazioni basse">${Dati.FAZIONI.map((q, k) => `<button data-a="due2" data-v="f${i}:${k}" aria-pressed="${k === Q2.faz[i]}" ${k === Q2.faz[1 - i] ? 'disabled' : ''} style="--c:${q.col};--t:${q.testo}">${q.nome}</button>`).join('')}</div>`;
+  mostra(`<h2>In due</h2><p>Stesso schermo, due quadrighe uguali. ${AIUTO2}</p>${Q2.punti[0] + Q2.punti[1] ? `<p><b>Finora: ${Q2.punti[0]} a ${Q2.punti[1]}.</b></p>` : ''}${faz2(0, inPiedi() ? 'Chi sta sotto' : 'Chi sta a sinistra')}${faz2(1, inPiedi() ? 'Chi sta sopra' : 'Chi sta a destra')}${riga('Pista', 'c', ['emerita', 'tarraco', 'roma'].map((k) => [k, Luoghi[k].nome.split(',')[0]]), Q2.citta)}${riga('Giri', 'g', [[3, '3'], [5, '5'], [7, '7']], Q2.giri)}${riga('Altri carri', 'n', [[0, 'Solo noi'], [4, '4'], [8, '8']], Q2.altri)}<div class="fila fissa">${bottone('titolo', 'Indietro')}${bottone('dueVia', 'Alla gara', 'forte')}</div>`, { alto: true, id: 'due' });
+};
+function dueVia() {
+  const nomi = Dati.FAZIONI.map((f) => f.nome), pari = Motore.doti({ vel: 1.5, acc: 1.5, gira: 1.5, regge: 1.5, taglio: 1.5 }), altri = [...Array(Q2.altri).keys()].map((i) => ({ nome: NOMI2[i], fazione: (i + 0) % 4, bravo: 0.3 + i / Math.max(1, Q2.altri) * 0.45 }));
+  gara = { tipo: 'due', citta: Q2.citta, giri: Q2.giri, seme: (Math.random() * 1e9) | 0, carri: [0, 1].map((i) => ({ nome: nomi[Q2.faz[i]], fazione: Q2.faz[i], tu: true, dote: { ...pari } })).concat(altri) }; corri();
+}
+const NOMI2 = ['Epafrodito', 'Musclo', 'Polinice', 'Tallo', 'Eutico', 'Fortunato', 'Aurelio', 'Venusto'];
+/** Riquadri: uno di fianco all'altro, oppure uno sopra l'altro se il telefono è in piedi. */
+const riquadro = (i) => (inPiedi() ? [0, i ? 0.5 : 0, 1, 0.5] : [i ? 0.5 : 0, 0, 0.5, 1]);
+let M2 = null; function misuraDue() { hud2.className = inPiedi() ? 'piedi' : ''; const c = $('mappa2'), r = Math.min(devicePixelRatio || 1, 2), w = c.clientWidth || 46, h = c.clientHeight || 110, P = G.P; c.width = w * r; c.height = h * r; const k = Math.min((w - 6) / (2 * P.R), (h - 6) / (2 * P.S + P.R + P.D)), Y0 = 3 + (P.S + P.R) * k; M2 = { r, w, h, k, X: (x) => w / 2 + x * k, Y: (y) => Y0 - y * k, c }; }
+function preparaDue() {
+  hud.hidden = true; $('via').hidden = true; libera2(); hud2.hidden = false; cam2[0] = { yaw: G.umani[0].dir, scossa: 0, fov: 0 }; cam2[1] = { yaw: G.umani[1].dir, scossa: 0, fov: 0 }; G.msg = [['', 0], ['', 0]];
+  for (const i of [0, 1]) { const c = G.umani[i], [a, b] = G.verde(c), e = $('m' + i); e.style.setProperty('--c', Dati.FAZIONI[c.fazione].col); e.style.setProperty('--ct', Dati.FAZIONI[c.fazione].testo); e.querySelector('.chi').textContent = c.nome; e.querySelector('.verde').style.cssText = `left:${a * 100}%;width:${(b - a) * 100}%`; } misuraDue(); scritte = {};
+}
+const dico = (i, t, s = 1.4) => { G.msg[i] = [t, G.ora + s]; };
+function passaDue(dt) {
+  while (acc >= Motore.PASSO) {
+    acc -= Motore.PASSO; G.umani.forEach((c, i) => { if (c.fine) return; const q = tasti2[i]; let l = q.l || q.t, r = q.r || q.t; for (const p of premuti2.values()) if (p[0] === i) { if (p[1] < 0) l = 1; else r = 1; } c.L = l ? 1 : 0; c.R = r ? 1 : 0; if (G.stato === 'attesa' && c.falsa) c.L = c.R = 0; }); G.passo();
+    for (const e of G.eventi) {
+      const i = G.umani.indexOf(e.c), c = e.c; if (e.k === 'via') { Suono.suona('via'); ecc = 1; G.umani.forEach((q, k) => dico(k, q.falsa ? 'Troppo presto!' : 'Molla!', 0.9)); continue; } if (i < 0) { if (e.k === 'naufragio') Suono.suona('boato'); continue; }
+      const k = cam2[i]; if (e.k === 'partenza') dico(i, e.x < 0.32 ? 'Partenza perfetta' : 'Si parte'); else if (e.k === 'scatto') Suono.suona('scatto'); else if (e.k === 'striscio' || e.k === 'urto') { k.scossa = Math.max(k.scossa, 0.45); Suono.suona(e.k); } else if (e.k === 'relitto') { k.scossa = 0.9; Suono.suona('urto'); } else if (e.k === 'naufragio') { k.scossa = 1; ecc = 1; Suono.suona('naufragio'); const q = tasti2[i]; q.l = q.r = q.t = 0; for (const [id, p] of premuti2) if (p[0] === i) premuti2.delete(id); } else if (e.k === 'tagliate') { Suono.suona('taglio'); dico(i, 'Tagliate! Su, un altro carro'); } else if (e.k === 'mancate') { Suono.suona('manca'); dico(i, 'Trascinato nella polvere', 2); } else if (e.k === 'giro' && c.giri > (c.visti || 0)) { c.visti = c.giri; if (c.giri === G.giri - 1) { dico(i, 'Ultimo giro'); Suono.suona('ultimo'); } else if (c.giri < G.giri) Suono.suona('giro'); } else if (e.k === 'arrivo') { const primo = !G.umani[1 - i].fine; dico(i, primo ? 'Hai vinto!' : 'Arrivato', 99); Suono.suona(primo ? 'vince' : 'arriva'); if (primo) { scena.coriandoli(c.x, 2.5, -c.y, c.fazione); G.attesa2 = G.ora + 25; } }
+      else if (e.k === 'ritiro') dico(i, 'Ritirato', 99);
+    } G.eventi.length = 0;
+  }
+  const U = G.umani, O = G.ordine(); ecc += ((Math.max(U[0].giri, U[1].giri) >= G.giri - 1 ? 0.55 : 0.25) - ecc) * dt * 0.5; Suono.folla(0.35 + ecc * 0.65); Suono.vento(Math.max(U[0].v, U[1].v) / 20); const passo = Math.floor(Math.max(U[0].passo, U[1].passo) / 1.35); if (passo !== zocc) { zocc = passo; if (passo % 4) Suono.suona('zoccolo'); }
+  U.forEach((c, i) => {
+    const m = $('m' + i), att = G.stato === 'attesa', giu = c.stato === 'giù' && !c.taglio, metti = (s, t) => { const k = i + s; if (scritte[k] !== t) { scritte[k] = t; m.querySelector(s).textContent = t; } }; metti('.pos', (c.fine ? c.posto : O.indexOf(c) + 1) + '°'); metti('.gir', c.fine ? tempo(c.fine) : `Giro ${lim(c.giri + 1, 1, G.giri)} di ${G.giri}`);
+    metti('.msg', att ? (c.falsa ? 'Troppo presto!' : c.L && c.R ? 'Fermo così…' : 'Tira tutte e due le redini') : giu ? 'Naufragio! Tutte e due le redini nel verde' : c.contro > 0.7 ? 'Sei contromano' : c.bil > 0.8 && c.stato === 'corre' ? 'Si ribalta: molla!' : G.ora < G.msg[i][1] ? G.msg[i][0] : ''); m.querySelector('.lama').hidden = !giu; if (giu) m.querySelector('.ago').style.left = G.lancetta(c) * 100 + '%';
+    m.querySelector('.bil').style.transform = `scaleX(${Math.min(1, c.bil).toFixed(2)})`; m.querySelector('.scat').style.transform = `scaleX(${(c.scatto > 0 ? lim(c.scatto / 1.9, 0, 1) : c.carica).toFixed(2)})`;
+  });
+  const { r, w, h, k, X, Y, c: cv } = M2, x = cv.getContext('2d'), P = G.P; x.setTransform(r, 0, 0, r, 0, 0); x.clearRect(0, 0, w, h); x.beginPath(); x.moveTo(X(-P.R), Y(-P.S - P.D)); x.lineTo(X(-P.R), Y(P.S)); x.arc(X(0), Y(P.S), P.R * k, Math.PI, 0); x.lineTo(X(P.R), Y(-P.S - P.D)); x.closePath(); x.fillStyle = '#f0c98a'; x.fill(); x.strokeStyle = '#3a1f30'; x.lineWidth = 2; x.stroke(); x.lineWidth = 4; x.beginPath(); x.moveTo(X(0), Y(P.S - P.r)); x.lineTo(X(0), Y(-P.S + P.r)); x.stroke();
+  for (const c of [...G.carri.filter((q) => !q.tu), ...U]) { if (c.stato === 'via') continue; x.beginPath(); x.arc(lim(X(c.x), 3, w - 3), lim(Y(c.y), 3, h - 3), c.tu ? 4.6 : 2.5, 0, 7); x.fillStyle = Dati.FAZIONI[c.fazione].col; x.fill(); x.strokeStyle = c.tu ? '#fff' : '#3a1f30'; x.lineWidth = c.tu ? 2 : 1; x.stroke(); }
+  if (U.every((c) => c.fine || c.fuori) || G.attesa2 && G.ora > G.attesa2) { G.fineT = G.fineT || G.ora; if (G.ora - G.fineT > 3) finisciDue(); }
+}
+function finisciDue() {
+  const [a, b] = G.umani, O = G.ordine(), vince = O.indexOf(a) < O.indexOf(b) ? 0 : 1; Q2.punti[vince]++; const r = [a, b].map((c) => `<tr><td><i class="pal" style="--c:${Dati.FAZIONI[c.fazione].col}"></i></td><td>${c.nome}</td><td>${c.fine ? tempo(c.fine) : c.fuori ? 'ritirato' : 'non arrivato'}${Q2.altri ? `, ${O.indexOf(c) + 1}° posto` : ''}</td></tr>`).join(''); G.esito = true;
+  mostra(`<h2 class="grande">Vincono i ${G.umani[vince].nome}</h2><table>${r}</table><p>Finora: <b>${Q2.punti[0]} a ${Q2.punti[1]}</b>.</p><div class="fila fissa">${bottone('titolo', 'Al titolo')}${bottone('due', 'Cambia')}${bottone('dueVia', 'Rivincita', 'forte')}</div>`, { id: 'esito2' }); Suono.folla(0.5);
+}
+function riprendiDue(dt) { const W = innerWidth, H = innerHeight, g = Math.max(0, ...G.carri.map((c) => c.giri)); xs.setTransform(1, 0, 0, 1, 0, 0); xs.clearRect(0, 0, cs.width, cs.height); G.umani.forEach((c, i) => { const box = riquadro(i), { v, o } = inseguimento(c, cam2[i], dt, W * box[2], H * box[3]); o.ecc = ecc; o.giri = g; o.box = box; scena.disegna(G, v, i ? 0 : dt, o); }); }
+const posto2 = (e) => { const i = inPiedi() ? (e.clientY < innerHeight / 2 ? 1 : 0) : e.clientX < innerWidth / 2 ? 0 : 1, x = inPiedi() ? e.clientX / innerWidth : (e.clientX / innerWidth * 2) % 1; return [i, x < 0.5 ? -1 : 1]; };
+hud2.addEventListener('pointerdown', (e) => { if (e.target.closest('[data-a]')) return; e.preventDefault(); premuti2.set(e.pointerId, posto2(e)); }); hud2.addEventListener('pointermove', (e) => { const p = premuti2.get(e.pointerId); if (p) { const n = posto2(e); if (n[0] === p[0]) premuti2.set(e.pointerId, n); } }); for (const k of ['pointerup', 'pointercancel']) window.addEventListener(k, (e) => premuti2.delete(e.pointerId)); hud2.addEventListener('contextmenu', (e) => e.preventDefault()); hud2.addEventListener('touchstart', (e) => { if (!e.target.closest('[data-a]')) e.preventDefault(); }, { passive: false });
+
 // ---- il battito del gioco
 let prima = 0, lenti = 0, conta = 0, zocc = 0;
 function battito(ora) {
@@ -989,16 +1055,17 @@ function battito(ora) {
   if (pausa) { riprendi(0); return; } passa(dt); riprendi(dt);
 }
 function passa(dt) {
-  acc += dt; if (modo === 'gara') {
+  acc += dt; if (modo === 'gara' && gara.tipo === 'due') passaDue(dt); else if (modo === 'gara') {
     const c = G.tu; while (acc >= Motore.PASSO) { acc -= Motore.PASSO; const su = comandi(c); if (G.stato === 'attesa' && c.falsa) c.L = c.R = 0; G.passo(); if (G.eventi.length) eventi(); if (G.stato === 'attesa') { const t = c.falsa ? 'Troppo presto!' : su ? 'Fermo così… guarda il panno' : 'Tieni tirate tutte e due le redini'; scrivi('via-t', t); } else scritte['via-t'] = null; }
     ecc += ((c.giri >= G.giri - 1 ? 0.55 : 0.25) - ecc) * dt * 0.5; insegna(c); quadro(dt); Suono.folla(0.35 + ecc * 0.65); Suono.vento(c.v / 20); const passo = Math.floor(c.passo / 1.35); if (passo !== zocc) { zocc = passo; if (c.stato === 'corre' && passo % 4) Suono.suona('zoccolo'); } if (G.fineT && G.ora - G.fineT > 3.4) finisci();
   } else if (G.finta) { while (acc >= Motore.PASSO) { acc -= Motore.PASSO; G.passo(); } G.eventi.length = 0; ecc = 0.35; if (G.carri.filter((c) => c.stato === 'corre' && !c.fine).length < 3) { const l = luogo; G = null; sfondo(l, 'pista'); } } else acc = 0;
 }
-const ferma = (v) => { if (modo !== 'gara' || G.fineT) return; pausa = v; premuti.clear(); tasti.l = tasti.r = tasti.t = 0; if (v) { V.pausa(); Suono.folla(0); Suono.vento(0); } else { foglio.hidden = true; schermata = ''; } };
+const ferma = (v) => { if (modo !== 'gara' || G.fineT) return; pausa = v; premuti.clear(); tasti.l = tasti.r = tasti.t = 0; libera2(); if (v) { V.pausa(); Suono.folla(0); Suono.vento(0); } else { foglio.hidden = true; schermata = ''; } };
 
 // ---- mani
 const AZ = {
-  titolo: V.titolo, scegli: V.scegli, casa: V.casa, gare: V.gare, giorno: V.giorno, curiosita: V.curiosita, lapide: V.lapide, scheda: (v) => V.scheda(+v), corri, tab: (v) => { scheda = v; V.casa(); }, riprendi: () => ferma(false), pausa: () => ferma(true), ricomincia: () => corri(), esci: () => { pausa = false; G = null; gara.tipo === 'giorno' ? V.giorno() : V.casa(); },
+  due: () => V.due(), dueVia, due2: (v) => { const [k, x] = v.split(':'), s = foglio.scrollTop; if (k === 'c') Q2.citta = x; else if (k === 'g') Q2.giri = +x; else if (k === 'n') Q2.altri = +x; else { Q2.faz[+k[1]] = +x; Q2.punti = [0, 0]; } V.due(); foglio.scrollTop = s; },
+  titolo: V.titolo, scegli: V.scegli, casa: V.casa, gare: V.gare, giorno: V.giorno, curiosita: V.curiosita, lapide: V.lapide, scheda: (v) => V.scheda(+v), corri, tab: (v) => { scheda = v; V.casa(); }, riprendi: () => ferma(false), pausa: () => ferma(true), ricomincia: () => corri(), esci: () => { pausa = false; G = null; gara.tipo === 'due' ? V.due() : gara.tipo === 'giorno' ? V.giorno() : V.casa(); },
   fazione: (v) => { D.nome = $('nome').value.trim(); D.fazione = +v; salva(); V.scegli(); }, livello: (v) => { D.nome = $('nome').value.trim(); D.livello = +v; salva(); const s = foglio.scrollTop; V.scegli(); foglio.scrollTop = s; }, crea: () => { D.nome = $('nome').value.trim() || 'Fusco'; D.creato = true; scheda = 'gara'; salva(); V.casa(); },
   suono: (v, b) => { D.suono = !D.suono; Suono.accendi(D.suono); salva(); b.textContent = D.suono ? 'Suono: sì' : 'Suono: no'; },
   compra: (v) => { const k = D.cavalli[v] + 1, p = Dati.PREZZI[k]; if (k > 3 || D.denaro < p) return; D.denaro -= p; D.cavalli[v] = k; salva(); Suono.suona('soldi'); const s = foglio.scrollTop; V.casa(); foglio.scrollTop = s; }, migliora: (v) => { const k = D.officina[v] + 1, p = Dati.PREZZI[k]; if (k > 3 || D.denaro < p) return; D.denaro -= p; D.officina[v] = k; salva(); Suono.suona('soldi'); const s = foglio.scrollTop; V.casa(); foglio.scrollTop = s; },
@@ -1009,7 +1076,7 @@ foglio.addEventListener('input', (e) => { if (e.target.id === 'nome') { D.nome =
 const lato = (e) => (e.clientX < innerWidth / 2 ? -1 : 1);
 hud.addEventListener('pointerdown', (e) => { if (e.target.closest('[data-a]')) return; e.preventDefault(); premuti.set(e.pointerId, lato(e)); }); hud.addEventListener('pointermove', (e) => { if (premuti.has(e.pointerId)) premuti.set(e.pointerId, lato(e)); }); for (const k of ['pointerup', 'pointercancel', 'lostpointercapture']) window.addEventListener(k, (e) => premuti.delete(e.pointerId)); hud.addEventListener('contextmenu', (e) => e.preventDefault()); hud.addEventListener('touchstart', (e) => { if (!e.target.closest('[data-a]')) e.preventDefault(); }, { passive: false });
 const TASTI = { ArrowLeft: 'l', a: 'l', A: 'l', ArrowRight: 'r', d: 'r', D: 'r', ArrowDown: 't', s: 't', S: 't', ' ': 't' };
-window.addEventListener('keydown', (e) => { if (modo !== 'gara') return; if (e.key === 'p' || e.key === 'P' || e.key === 'Escape') { if (!e.repeat) ferma(!pausa); e.preventDefault(); return; } const k = TASTI[e.key]; if (k && !pausa) { tasti[k] = 1; e.preventDefault(); } }); window.addEventListener('keyup', (e) => { const k = TASTI[e.key]; if (k) tasti[k] = 0; }); window.addEventListener('blur', () => { premuti.clear(); tasti.l = tasti.r = tasti.t = 0; }); document.addEventListener('visibilitychange', () => { if (document.hidden) ferma(true); }); window.addEventListener('resize', () => { if (modo === 'gara') disegnaPista(); });
+window.addEventListener('keydown', (e) => { if (modo !== 'gara') return; if (e.key === 'p' || e.key === 'P' || e.key === 'Escape') { if (!e.repeat) ferma(!pausa); e.preventDefault(); return; } if (gara.tipo === 'due') { const q = TASTI2[e.key.length === 1 ? e.key.toLowerCase() : e.key]; if (q && !pausa) { tasti2[q[0]][q[1]] = 1; e.preventDefault(); } return; } const k = TASTI[e.key]; if (k && !pausa) { tasti[k] = 1; e.preventDefault(); } }); window.addEventListener('keyup', (e) => { const q = TASTI2[e.key.length === 1 ? e.key.toLowerCase() : e.key]; if (q) tasti2[q[0]][q[1]] = 0; const k = TASTI[e.key]; if (k) tasti[k] = 0; }); window.addEventListener('blur', () => { libera2(); premuti.clear(); tasti.l = tasti.r = tasti.t = 0; }); document.addEventListener('visibilitychange', () => { if (document.hidden) ferma(true); }); window.addEventListener('resize', () => { if (modo !== 'gara') return; if (gara.tipo === 'due') misuraDue(); else disegnaPista(); });
 $('scena').addEventListener('webglcontextlost', (e) => { e.preventDefault(); setTimeout(() => location.reload(), 300); });
 
 Suono.accendi(D.suono);

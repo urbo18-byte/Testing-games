@@ -1,5 +1,0 @@
-/* Spazio per l'eventuale etichetta del servizio che ospita il sito (vedi etichetta.js). */
-:root { --sotto: 0px }
-.posto-etichetta { --sotto: 62px }
-#gioco { position: fixed; inset: 0 0 var(--sotto); transform: translateZ(0) }
-.centrato { display: grid; place-items: center }

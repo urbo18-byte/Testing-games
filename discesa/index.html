@@ -11,7 +11,7 @@
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:#2a0f12 linear-gradient(#04211f,#0b4a48 45%,#8f3a35 85%,#5a2020);color:#fff3d6;font:500 17px/1.35 "Chakra Petch","Pixelify Sans",ui-monospace,monospace;overflow:hidden;display:grid;place-items:center;user-select:none;-webkit-user-select:none}
-main{width:min(calc(100vw - 24px),calc((100dvh - var(--sotto) - 136px)*1.6),1240px);display:grid;gap:10px}
+main{width:min(calc(100vw - 24px),calc((100dvh - 136px)*1.6),1240px);display:grid;gap:10px}
 #box{position:relative;aspect-ratio:8/5;border:4px solid #ffcf5c;border-radius:12px;overflow:hidden;background:#04211f;box-shadow:0 0 0 4px #2a0f12,0 0 0 6px #ff7a59}
 #c{width:100%;height:100%;display:block;image-rendering:pixelated;touch-action:none;cursor:crosshair}
 #mm{position:absolute;right:8px;top:8px;width:22%;aspect-ratio:1;image-rendering:pixelated;background:#04211fa0;border-radius:6px;pointer-events:none}
@@ -39,12 +39,11 @@ footer{display:flex;justify-content:space-between;align-items:center;font-size:1
 #we{right:0;top:0;min-width:92px}#us{right:100px;top:0;background:#ffcf5c;color:#2a0d08;border-color:#fff3d6;font-weight:700}
 #fi{right:10px;bottom:10px;width:98px;height:98px;border-radius:50%!important;background:#ff7a59;color:#2a0d08;font-weight:700;border-color:#ffcf5c}
 @media(pointer:coarse){html,body{overscroll-behavior:none}main,#c{touch-action:none}#ov{font-size:15px;padding:8px;touch-action:pan-y}#ov button,#ov select{font-size:16px}#ov h1{font-size:clamp(26px,8vw,40px)}#pad{display:block;position:relative;min-height:0;pointer-events:none}body.m #pad{visibility:hidden}footer span{display:none}
- @media(orientation:portrait){#ov{position:fixed;z-index:5;background:#04211fe0;font-size:16px;gap:14px}#ov small{font-size:15px}main{width:100vw;height:calc(100dvh - var(--sotto));padding:8px 12px 10px;grid-template-rows:auto auto minmax(0,1fr);place-self:start}#pad,footer{grid-area:3/1}footer{align-self:start;justify-self:start;z-index:3}footer button{padding:6px 10px}}
+ @media(orientation:portrait){#ov{position:fixed;z-index:5;background:#04211fe0;font-size:16px;gap:14px}#ov small{font-size:15px}main{width:100vw;height:100dvh;padding:8px 12px 10px;grid-template-rows:auto auto minmax(0,1fr);place-self:start}#pad,footer{grid-area:3/1}footer{align-self:start;justify-self:start;z-index:3}footer button{padding:6px 10px}}
  @media(orientation:landscape){main{position:fixed;inset:0;width:auto;display:block}#box{position:absolute;inset:0;border:0;border-radius:0;box-shadow:none;aspect-ratio:auto!important}#mm{width:auto;height:27%}#hud{position:absolute;top:6px;left:50%;transform:translateX(-50%);gap:16px;padding:3px 12px;border-radius:8px;background:#04211fa8}body.m #hud{display:none}#hud b{font-size:18px}#say{top:62px}footer{position:absolute;left:10px;top:8px;z-index:3}footer button{padding:6px 10px;background:#04211fa8}
   #pad{position:absolute;inset:0;z-index:2}#stick{left:36px;bottom:26px}#look{left:auto;right:44px;bottom:36px}#we{right:10px;top:calc(27% + 18px)}#us{right:156px;top:auto;bottom:64px}#fi{right:22px;bottom:22px}}}
 .pil{display:block;width:min(100%,440px);flex:none;height:auto;padding:9px 14px 10px;border:2px dashed #ffcf5c99;border-radius:10px;background:#04211fd0;color:#fff3d6;text-align:left;font:500 15px/1.36 Oxanium,system-ui,sans-serif;white-space:normal;cursor:pointer}.pil b{display:block;color:#ffcf5c;font-size:14px;margin-bottom:2px}.pil i{display:block;font-style:normal;color:#ffb39f;margin-top:4px}
-</style><link rel="stylesheet" href="../etichetta.css"><script src="../etichetta.js"></script></head><body class="m">
-<div id="gioco" class="centrato">
+</style></head><body class="m">
 <main>
 <div id="box"><canvas id="c" width="320" height="200" aria-label="Vista in prima persona"></canvas><canvas id="mm" width="84" height="84" aria-hidden="true"></canvas>
 <div id="say" hidden></div><div id="hint" hidden></div>
@@ -55,9 +54,75 @@ footer{display:flex;justify-content:space-between;align-items:center;font-size:1
 <div id="pad"><div id="stick"><div id="nub">Muovi</div></div><div id="look">Mira</div><button id="we">Arma</button><button id="us" hidden>Usa</button><button id="fi">Fuoco</button></div>
 <footer><span>P pausa, M audio, N mappa</span><div class="r"><button id="pa">Pausa</button><button id="mu">Audio sì</button></div></footer>
 </main>
-</div>
+<script data-medaglie>// Bacheca comune ai sei giochi "Ultima". Quasi tutte le medaglie si ricavano dai salvataggi che i giochi
+// tengono già, quindi valgono anche per chi ha giocato prima. Le altre le segna il gioco con medaglia('id').
+(()=>{const QUI='discesa',K='medaglie_ultima',LS=k=>{try{return localStorage[k]}catch{}},J=k=>{try{return JSON.parse(LS(k))}catch{}};
+const conta=(a,f)=>(Array.isArray(a)?a:Object.values(a||{})).filter(f).length,fa=J(K)||{},piste=()=>J('fuga_record')||{},st=()=>J('difesa_stelle')||[],at=()=>J('atterraggio_stelle')||[],mu=()=>(J('muro_partita')||{}).lvl||0;
+const G={
+ orbita:{n:'Ultima orbita',c:'#58c4e0',i:['....#....','....#....','...###...','...###...','#.#####.#','#########','#########','##.###.##','...#.#...'],m:[
+  ['o4','Turno di notte','Arriva all\'ondata 4',()=>+LS('orbitaOndata')>=4],['ocap','Tre capsule','Prendi tutti e tre i potenziamenti in una partita'],
+  ['o6','Corona ammaccata','Batti la prima regina e arriva all\'ondata 6',()=>+LS('orbitaOndata')>=6],['o11','Cielo pulito','Arriva all\'ondata 11',()=>+LS('orbitaOndata')>=11]]},
+ discesa:{n:'Ultima discesa',c:'#ff8f5a',i:['..#####..','.#######.','.#.....#.','.#.###.#.','.#.....#.','.#######.','..##.##..','..#####..','.........'],m:[
+  ['d1','Primo ascensore','Supera il primo livello',()=>((J('discesa_cp')||{}).lvl||0)>=1],['dseg','Ficcanaso','Trova tutti i segreti di un livello'],
+  ['dfin','Sciame estinto','Batti la regina nel nido'],['ddur','Minatore capo','Batti la regina in difficoltà dura']]},
+ fuga:{n:'Ultima fuga',c:'#ffcf5c',i:['.........','...##....','....###..','.#####.#.','.#######.','##.###.##','#.#.#.#.#','##.....##','.........'],m:[
+  ['f1','Casco allacciato','Arriva in fondo a una pista',()=>conta(piste(),r=>r&&r.t!=null)>=1],['ftre','Tre su tre','Traguardo, tutti i cristalli e tempo buono sulla stessa pista'],
+  ['f5','Gioielliere','Prendi tutti i cristalli in cinque piste',()=>conta(piste(),r=>r&&r.g)>=5],['f13','Fuori dal pianeta','Arriva in fondo a tutte e tredici le piste',()=>conta(piste(),r=>r&&r.t!=null)>=13]]},
+ difesa:{n:'Ultima difesa',c:'#38e0d0',i:['#.#.#.#.#','#########','.#######.','..#####..','..##.##..','..#...#..','..#...#..','.#######.','#########'],m:[
+  ['t1','Nucleo acceso','Salva la prima mappa',()=>conta(st(),n=>n>0)>=1],['t3','Nemmeno un graffio','Prendi tre stelle su una mappa',()=>conta(st(),n=>n>=3)>=1],
+  ['t5','Undici a bordo','Salva tutte e cinque le mappe',()=>conta(st(),n=>n>0)>=5],['t15','Turno doppio','Arriva all\'ondata 15 senza fine',()=>conta(J('difesa_record'),n=>n>=15)>=1]]},
+ muro:{n:'Ultimo muro',c:'#ff8fa3',i:['###.#####','###.#####','.........','#####.###','#####.###','.........','....#....','.........','..#####..'],m:[
+  ['m4','Prima breccia','Arriva al livello 4',()=>mu()>=3],['mtre','Giocoliere','Tieni in aria tre palle insieme'],
+  ['m7','Muratore al contrario','Arriva al livello 7',()=>mu()>=6],['mfin','Cielo aperto','Butta giù l\'ultimo muro']]},
+ atterraggio:{n:'Ultimo atterraggio',c:'#b9e07a',i:['...###...','..#####..','.##.#.##.','.#######.','..#####..','.#..#..#.','#...#...#','.........','#########'],m:[
+  ['a1','A terra tutto intero','Completa un livello',()=>conta(at(),s=>s&&s[0])>=1],['a3','Impeccabile','Prendi tre stelle in un livello',()=>conta(at(),s=>s&&s[0]&&s[1]&&s[2])>=1],
+  ['a12','A casa','Completa tutti e dodici i livelli',()=>conta(at(),s=>s&&s[0])>=12],['a30','Mano leggera','Raccogli 30 stelle su 36',()=>at().flat().filter(Boolean).length>=30]]}};
+const VINTI=['o11','dfin','f13','t5','mfin','a12'],hai=n=>n.filter(k=>fa[k]).length,ids=Object.values(G).flatMap(g=>g.m.map(m=>m[0]));
+const S={n:'Tutta la serie',c:'#fff3d6',i:['....#....','....#....','...###...','#########','.#######.','..#####..','..#####..','.##...##.','.#.....#.'],m:[
+  ['s6','Sei biglietti','Una medaglia in ognuno dei sei giochi',()=>Object.values(G).every(g=>g.m.some(m=>fa[m[0]]))],['s12','Mezza bacheca','Dodici medaglie',()=>hai(ids)>=12],
+  ['sfin','Equipaggio al completo','Finisci tutti e sei i capitoli',()=>hai(VINTI)>=6],['s24','Bacheca piena','Tutte le ventiquattro medaglie dei giochi',()=>hai(ids)>=24]]};
+const TUTTI={...G,serie:S},TOT=28,METALLO=[['#c98a5a','#6b3d22'],['#cfd9dc','#55676e'],['#ffcf5c','#8a5a10'],['#ff6f7d','#7a1830']];
+const esc=t=>t.replace(/"/g,'&quot;');
+const icona=(g,l,si)=>{const[a,b]=si?METALLO[l]:['#2b4644','#1a302e'],f=si?'#1b0d0a':'#3c5c59';let r='';g.i.forEach((t,y)=>[...t].forEach((k,x)=>{if(k=='#')r+=`<rect x="${x+4}" y="${y+4}" width="1" height="1"/>`}));
+ return`<svg viewBox="0 0 17 22" aria-hidden="true" shape-rendering="crispEdges"><path fill="${si?g.c:'#203836'}" d="M4 14h3v8l-2-2-2 1zM10 14h3l1 7-2-1-2 2z"/><path fill="${b}" d="M5 0h7v1h2v1h1v2h1v2h1v5h-1v2h-1v2h-1v1h-2v1H5v-1H3v-1H2v-2H1v-2H0V6h1V4h1V2h1V1h2z"/><path fill="${a}" d="M5 1h7v1h2v2h1v2h1v5h-1v2h-1v2h-2v1H5v-1H3v-2H2v-2H1V6h1V4h1V2h2z"/><g fill="${f}">${r}</g></svg>`};
+const css=document.createElement('style');css.textContent=`
+.medp{display:inline-flex;align-items:center;gap:8px;flex:none}.medp svg{width:17px;height:22px}
+#bach{position:fixed;inset:0;z-index:60;overflow:hidden auto;touch-action:pan-y;background:#04211ff7;color:#fff3d6;padding:0 14px 24px;text-align:left;font:500 15px/1.3 Oxanium,system-ui,sans-serif;user-select:none;-webkit-user-select:none}#bach[hidden]{display:none}
+#bach .in{max-width:1000px;margin:auto}#bach .te{position:sticky;top:0;background:#04211f;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;margin-bottom:6px;border-bottom:2px solid #ffcf5c}
+#bach h2{margin:0;font:700 26px/1.1 "Pixelify Sans",ui-monospace,monospace;color:#ffcf5c}#bach h2 small{display:block;font:500 15px/1.2 Oxanium,system-ui,sans-serif;color:#9fd8cb}
+#bach h3{margin:16px 0 8px;font:700 19px/1.1 "Pixelify Sans",ui-monospace,monospace;color:#fff3d6}#bach h3 i{font-style:normal;color:#9fd8cb;font-size:15px;font-weight:500}
+#bach ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,225px),1fr));gap:8px}
+#bach li{position:relative;display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:9px;background:#0b3735}#bach li.no{background:#0a2927;color:#a9c9c2}#bach li svg{width:34px;height:44px;flex:none}#bach li b{display:block;color:#ffcf5c}#bach li.no b{color:#d8e8e2}
+#bach p{max-width:70ch;margin:14px 0 0;color:#9fd8cb;font-size:14px}
+#medt{position:fixed;z-index:70;left:50%;top:max(12px,env(safe-area-inset-top));transform:translateX(-50%);display:flex;gap:10px;align-items:center;width:max-content;max-width:calc(100vw - 24px);padding:8px 14px 8px 10px;border-radius:10px;border:2px solid #ffcf5c;background:#04211f;color:#fff3d6;text-align:left;font:500 15px/1.25 Oxanium,system-ui,sans-serif;pointer-events:none}
+#medt svg{width:28px;height:36px;flex:none}#medt b{display:block;color:#ffcf5c}#medt[hidden]{display:none}@media(prefers-reduced-motion:no-preference){#medt{animation:medg .35s ease-out}@keyframes medg{from{translate:0 -80px}}}`;
+document.head.append(css);
+const av=document.createElement('div');av.id='medt';av.hidden=true;av.setAttribute('role','status');const ba=document.createElement('div');ba.id='bach';ba.hidden=true;ba.setAttribute('role','dialog');ba.setAttribute('aria-modal','true');ba.setAttribute('aria-label','Medaglie');document.body.append(av,ba);
+let coda=[],tm=0;const trova=id=>{for(const g of Object.values(TUTTI))for(let l=0;l<4;l++)if(g.m[l][0]==id)return[g,l]};
+function mostra(){if(tm||!coda.length)return;const q=coda.splice(0,coda.length>2?99:1),[g,l]=trova(q[0]);av.innerHTML=icona(g,l,1)+(q.length>1?`<span><b>${q.length} medaglie</b>Le trovi in bacheca.</span>`:`<span><b>Medaglia: ${g.m[l][1]}</b>${g.m[l][2]}.</span>`);av.hidden=false;tm=setTimeout(()=>{tm=0;av.hidden=true;setTimeout(mostra,60)},3600)}
+function controlla(extra){const nu=[];if(extra&&!fa[extra]&&trova(extra)){fa[extra]=1;nu.push(extra)}
+ // un altro gioco aperto in un'altra scheda può averne aggiunte
+ Object.assign(fa,J(K)||{});
+ for(const g of Object.values(TUTTI))for(const m of g.m)if(!fa[m[0]]&&m[3]&&m[3]()){fa[m[0]]=1;nu.push(m[0])}
+ if(nu.length){try{localStorage[K]=JSON.stringify(fa)}catch{}coda.push(...nu);mostra();bott()}}
+window.medaglia=controlla;
+const tot=()=>Object.values(TUTTI).flatMap(g=>g.m).filter(m=>fa[m[0]]).length;
+let da=null;function apri(){av.hidden=true;da=document.activeElement;const ord=[QUI,...Object.keys(TUTTI).filter(k=>k!=QUI)],altri=Object.keys(G).some(k=>k!=QUI&&G[k].m.some(m=>fa[m[0]]));
+ ba.innerHTML=`<div class="in"><div class="te"><h2>Medaglie<small>${tot()} su ${TOT}</small></h2><button type="button">Chiudi</button></div>${ord.map(k=>{const g=TUTTI[k];return`<h3>${g.n} <i>${g.m.filter(m=>fa[m[0]]).length} su 4</i></h3><ul>${g.m.map((m,l)=>`<li class="${fa[m[0]]?'':'no'}" aria-label="${m[1]}${fa[m[0]]?', presa':', da prendere'}: ${esc(m[2])}">${icona(g,l,fa[m[0]])}<span><b>${m[1]}</b>${m[2]}</span></li>`).join('')}</ul>`}).join('')}<p>Le medaglie restano su questo dispositivo, in questo browser.${altri?'':' La bacheca è comune ai sei giochi quando li apri dallo stesso sito.'}</p></div>`;
+ ba.hidden=false;ba.scrollTop=0;const b=ba.querySelector('button');b.onclick=chiudi;b.focus()}
+function chiudi(){ba.hidden=true;da&&da.isConnected&&da.focus&&da.focus()}
+// con la bacheca aperta i tasti non arrivano al gioco
+for(const t of['keydown','keyup'])addEventListener(t,e=>{if(ba.hidden)return;e.stopImmediatePropagation();if(t=='keydown'&&e.key=='Escape'){e.preventDefault();chiudi()}if(e.key=='Tab'){e.preventDefault();ba.querySelector('button').focus()}},true);
+ba.addEventListener('pointerdown',e=>e.stopPropagation());
+const ov=document.getElementById('ov');
+function bott(){if(ov.hidden)return;let b=ov.querySelector('.medp');const t=`<svg viewBox="0 0 17 22" aria-hidden="true">${icona(TUTTI[QUI],2,1).replace(/^<svg[^>]*>|<\/svg>$/g,'')}</svg>Medaglie ${tot()} su ${TOT}`;
+ if(!b){const p=ov.querySelector('#pil,.pil');if(!p||p.hidden)return;b=document.createElement('button');b.type='button';b.className='medp';b.addEventListener('click',e=>{e.stopPropagation();apri()});p.before(b)}
+ const p=ov.querySelector('#pil,.pil');b.hidden=!p||p.hidden;if(b.dataset.t!=t){b.dataset.t=t;b.innerHTML=t}}
+new MutationObserver(()=>{if(!ov.hidden){controlla();bott()}}).observe(ov,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
+addEventListener('load',()=>{controlla();bott()})})();
+</script>
 <script>{
-// ---------- Pillole: una per volta, un tocco mostra la prossima.
+// ---------- Pillole: una per volta, un tocco mostra la prossima. Fonti in pillole_ultima/FONTI.md
 const PIL=[["Il nome di Doom viene da un film. Nel Colore dei soldi chiedono a Tom Cruise che cosa tenga nella custodia della stecca, e lui: \"Doom\", la rovina. Il titolo provvisorio era \"verde e incavolato\".", "Nella mia custodia ci sono chiodi. Tanti."], ["Il primo sparatutto in soggettiva è considerato Maze, 1973: lo iniziarono tre studenti delle superiori in uno stage alla NASA. Il labirinto era fatto di linee, gli avversari erano grandi occhi.", "Se mi fissa, sparo. Regola vecchia."], ["In Sudafrica la miniera d'oro di Mponeng scende quasi quattro chilometri. La roccia passa i 60 gradi, e per poterci lavorare si pompa giù poltiglia di ghiaccio.", "Buio, ghiaccio, compagnia pessima. Conosco il locale."], ["Il buco più profondo del mondo è in Russia: 12.262 metri, largo 23 centimetri. In fondo si aspettavano 100 gradi e ne trovarono 180. Oggi lo chiude un tappo di metallo arrugginito.", "Certi tappi hanno le loro ragioni."], ["Nelle miniere britanniche i canarini avvisavano del gas fino al 1986. Esisteva anche una gabbietta con la bombola d'ossigeno, per rianimarli dopo l'allarme.", "Un collega con le ali e l'assistenza medica. Invidia."], ["Una delle prime avventure per computer, a metà anni Settanta, descrive una grotta vera: l'autore, Will Crowther, esplorava la Mammoth Cave, in Kentucky, e ne mise un pezzo nel gioco.", "Io la mappa l'ho persa al primo piano."], ["Qualcuno ha fatto girare Doom dentro un test di gravidanza, cambiandogli però schermo e processore. Gira anche su un trattore e su un tosaerba robot.", "Congratulazioni, è un demone."]];
 let pn=0;try{pn=+localStorage.pil_discesa||0}catch{}
 const pilIn=()=>{const p=PIL[pn%PIL.length];pn=(pn+1)%PIL.length;try{localStorage.pil_discesa=pn}catch{}return `<b>Archivio di bordo</b>${p[0]}<i>"${p[1]}"</i>`};
@@ -194,7 +259,7 @@ function play(){st='play';$('ov').hidden=true;document.body.classList.remove('m'
 function menu(s,t,m,go,co,help){st=s;{const p=s!='pause';$('pil').hidden=!p;if(p)$('pil').innerHTML=pilIn()}$('ti').textContent=t;$('tx').textContent=m;$('go').textContent=go;$('co').hidden=!co;$('co').textContent=co||'';$('hp').hidden=!help;$('ov').hidden=false;$('say').hidden=$('hint').hidden=true;document.body.classList.add('m');for(const k in keys)keys[k]=false;letgo();if(document.pointerLockElement)document.exitPointerLock()}
 function pause(){if(st=='play'){menu('pause','In pausa',`Livello ${lvl+1}: ${levels[lvl].name}`,'Riprendi','Ricomincia il livello',true);$('pa').textContent='Riprendi'}else if(st=='pause'){wake();play();lock()}}
 function clock(){return(time/60|0)+':'+String(time%60|0).padStart(2,'0')}
-function done(){beep(330,990,.5,'square',.05);const s=`Nemici ${stats.k} su ${stats.n}, segreti ${stats.s} su ${stats.ns}, tempo ${clock()}.`;
+function done(){if(stats.ns&&stats.s>=stats.ns)medaglia('dseg');if(lvl==3){medaglia('dfin');if(hard>1)medaglia('ddur')}beep(330,990,.5,'square',.05);const s=`Nemici ${stats.k} su ${stats.n}, segreti ${stats.s} su ${stats.ns}, tempo ${clock()}.`;
  if(lvl==3){store.set('cp',null);cp=null;menu('win','Sciame estinto',`La regina è caduta e il pianeta corallo tace. "Qualcuno mi chiami un taxi." Niente taxi: in fondo alla rampa c'è solo una moto da miniera. Si continua in Ultima fuga. ${s}`,'Nuova partita','',false)}
  else{lvl++;save();menu('next',`Livello ${lvl} superato`,story[lvl-1]+' '+s+` Prossima fermata: ${levels[lvl].name}.`,'Scendi ancora','',false)}}
 
@@ -267,7 +332,7 @@ function step(d){if(st!='play')return;time+=d;music(d);cool-=d;swap-=d;flash-=d;
 // ---------- Rendering: raycasting su un buffer 320x200
 let img,buf,zb;
 // Su PC la vista è 320x200; sul telefono prende la forma dello schermo, in verticale o in orizzontale
-function fit(){if(tc){const w=innerWidth,h=altezza();if(h>w){W=250;H=Math.round(125*Math.max(.7,Math.min(1.12,(h-300)/(w-24))))*2;F=190}else{const a=Math.min(2.3,w/h);W=Math.round(95*a)*2;H=Math.round(W*h/w/2)*2;F=W*.6}}
+function fit(){if(tc){const w=innerWidth,h=innerHeight;if(h>w){W=250;H=Math.round(125*Math.max(.7,Math.min(1.12,(h-300)/(w-24))))*2;F=190}else{const a=Math.min(2.3,w/h);W=Math.round(95*a)*2;H=Math.round(W*h/w/2)*2;F=W*.6}}
  c.width=W;c.height=H;$('box').style.aspectRatio=W+'/'+H;img=x.createImageData(W,H);buf=new Uint32Array(img.data.buffer);zb=new Float32Array(W)}
 fit();addEventListener('resize',()=>tc&&fit());
 let hs=0,hu=0,hc=0,w=0,TR=1,TG=1,TB=1;const ao=Float32Array.from({length:64},(q,i)=>i<7?.66+i*.05:i>54?1-(i-54)*.045:1);

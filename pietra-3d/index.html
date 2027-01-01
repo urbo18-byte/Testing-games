@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Pietra e polvere</title>
-<meta name="description" content="Gioco di strategia in tempo reale da PC, contro il computer: Romani contro Egizi in quattro epoche, dalla Repubblica al Sacro Romano Impero e ai lanzichenecchi, dal Nuovo Regno a Mamelucchi e Ottomani. Edifici, risorse, pesca, allevamento, fucina, biblioteca, comandanti storici, modalità Crociata, tre difficoltà, pausa e salvataggio.">
+<meta name="description" content="Gioco di strategia in tempo reale da PC e tablet, contro il computer: Romani contro Egizi in quattro epoche, dalla Repubblica al Sacro Romano Impero e ai lanzichenecchi, dal Nuovo Regno a Mamelucchi e Ottomani. Edifici, risorse, pesca, allevamento, fucina, biblioteca, comandanti storici, modalità Crociata, tre difficoltà, pausa e salvataggio.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700;800&family=Marcellus&display=swap" rel="stylesheet">
@@ -52,10 +52,11 @@ h1,h2,h3{font-family:Marcellus,"Palatino Linotype",serif;font-weight:400;line-he
 #all{position:absolute;top:54px;right:10px;width:190px;padding:9px 13px 10px;background:#a11f16;color:#fff;border:3px solid #ffd766;text-align:left;border-radius:5px;animation:al .7s steps(2) infinite;z-index:3}#all b,#all span,#all small{display:block}#all b{font-size:26px;line-height:1}@keyframes al{50%{background:#d8382a}}.inall #msg{top:162px!important}.inall #mini{animation:al2 .7s steps(2) infinite}@keyframes al2{0%{background:#a11f16}50%{background:#e8604a}}
 #pac,#off{position:absolute;top:54px;left:50%;transform:translateX(-50%);padding:8px 14px;display:flex;gap:12px;align-items:center;z-index:3;font-size:17px}#off{top:106px;flex-direction:column;width:min(400px,40vw);text-align:center}#off div{display:flex;gap:10px;justify-content:center}#off .tb,#pac .tb{border:1px solid #6d5638}
 #side{flex-wrap:nowrap}#cp{width:52px;height:52px;display:grid;place-items:center;flex:none}#cp img,#cp svg{width:36px;height:36px}#cp kbd{position:absolute;left:3px;top:1px;font:inherit;font-size:16px;line-height:1}#cp.su{background:#c8362a!important}#gr{display:flex;gap:4px}#gr button{min-width:38px;height:40px;padding:2px 7px;position:relative;background:#241910;color:#ffd766;border:2px solid #6d5638;text-align:left;font-size:20px;line-height:1}#gr em{font-style:normal;font-size:15px;color:#fff;margin-left:5px}
+#g{touch-action:none}#mini canvas{touch-action:none}#ann,#eser{display:none}.dita #ann:not([hidden]),.dita #eser{display:block;padding:10px 14px;font-weight:800;min-height:48px}.dita #gr:empty,.dita #cp kbd{display:none}.dita #eco button{width:40px;height:40px}.dita #eco>div{grid-template-columns:62px 1fr 42px auto 42px}.dita .tb{height:38px;min-width:42px}.dita #bot{padding-bottom:env(safe-area-inset-bottom)}
 #hud:has(#eco:not([hidden])) :is(#adv,#obi){visibility:hidden}#hud:has(#off:not([hidden])) #pz{top:52%}
 @media(prefers-reduced-motion:reduce){#all,.inall #mini{animation:none}.inall #mini{background:#c8362a}}
 </style>
-<link rel="stylesheet" href="../etichetta.css"><script src="../etichetta.js"></script><style>.posto-etichetta body{position:fixed;inset:0 0 var(--sotto);width:auto;height:auto}</style></head>
+</head>
 <body>
 <div id="ld">Pietra e polvere</div>
 <div id="g"></div><canvas id="ov"></canvas>
@@ -63,20 +64,20 @@ h1,h2,h3{font-family:Marcellus,"Palatino Linotype",serif;font-weight:400;line-he
  <div id="top" class="p"><div class="res" title="Cibo"><i></i><span id="r0"></span><small></small></div><div class="res" title="Legna"><i></i><span id="r1"></span><small></small></div><div class="res" title="Pietra"><i></i><span id="r2"></span><small></small></div><div class="res" title="Oro"><i></i><span id="r3"></span><small></small></div><div class="res" title="Popolazione"><i></i><span id="rp"></span></div>
  <span id="ep"></span><span id="clk"></span><button class="tb" data-sp="1">1×</button><button class="tb" data-sp="1.5">1,5×</button><button class="tb" data-sp="2">2×</button><button class="tb" id="bp">Pausa</button><button class="tb" id="bm">Menù</button></div>
  <div id="adv" class="p" role="status"></div><div id="eco" class="p" hidden><button data-m="x" aria-label="Chiudi">×</button><h2>Economia</h2><div><b>Cibo</b><span id="eq0"></span><button data-m="0,-1" aria-label="Meno lavoratori: Cibo">−</button><i id="ew0"></i><button data-m="0,1" aria-label="Più lavoratori: Cibo">+</button></div><div><b>Legna</b><span id="eq1"></span><button data-m="1,-1" aria-label="Meno lavoratori: Legna">−</button><i id="ew1"></i><button data-m="1,1" aria-label="Più lavoratori: Legna">+</button></div><div><b>Pietra</b><span id="eq2"></span><button data-m="2,-1" aria-label="Meno lavoratori: Pietra">−</button><i id="ew2"></i><button data-m="2,1" aria-label="Più lavoratori: Pietra">+</button></div><div><b>Oro</b><span id="eq3"></span><button data-m="3,-1" aria-label="Meno lavoratori: Oro">−</button><i id="ew3"></i><button data-m="3,1" aria-label="Più lavoratori: Oro">+</button></div><p class="d" id="ef"></p></div>
- <button id="all" hidden><b>Attacco!</b><span></span><small>Clic o L: guarda</small></button>
+ <button id="all" hidden><b>Attacco!</b><span></span><small>Guarda dove</small></button>
  <div id="pac" class="p" hidden><span></span><button class="tb">Rompi</button></div><div id="off" class="p" hidden><span></span><div><button class="tb" data-r="1">Accetta</button><button class="tb" data-r="0">Rifiuta</button></div></div>
  <div id="msg" role="log"></div>
  <div id="city" class="p" hidden><span></span><div><i></i><i></i></div></div>
- <div id="side"><button id="cb" class="p" title="Comandante (K)"></button><button id="cp" class="p" hidden></button><button id="ib" class="p" hidden></button><div id="gr"></div></div>
+ <div id="side"><button id="cb" class="p" title="Comandante (K)"></button><button id="cp" class="p" hidden></button><button id="ib" class="p" hidden></button><div id="gr"></div><button id="ann" class="p" hidden></button><button id="eser" class="p">Esercito</button></div>
  <div id="tip" class="p" hidden></div>
  <div id="pz" class="p" hidden><h2>In pausa</h2><p class="d">Puoi guardare la mappa e dare ordini.<br>Spazio per riprendere.</p></div>
  <div id="bot" class="p"><div id="mini"><canvas width="216" height="216"></canvas></div><div id="sel"></div><div id="cmd"></div></div>
 </div>
 <div id="menu" class="scr" hidden></div>
-<div id="sm">Pietra e polvere è pensato per il PC: allarga la finestra per giocare.</div>
+<div id="sm">Pietra e polvere è pensato per PC e tablet: allarga la finestra, o gira lo schermo, per giocare.</div>
 <script src="three.min.js" onerror="document.getElementById('ld').textContent='La grafica 3D non si è caricata. Controlla la connessione e ricarica la pagina.'"></script><script src="Water.js"></script><script src="sim.js"></script><script src="cotte.js"></script>
 <script src="corpi.js"></script>
-<script src="models.js"></script><script src="view.js"></script><script src="ui.js"></script>
+<script src="models.js"></script><script src="view.js"></script><script>window.SUONI_BASE='../suoni-pietra/'</script><script src="suono.js"></script><script src="ui.js"></script>
 <script>
 /** La riga che dice la prossima mossa si toglie toccandola: resta un "?" per riaverla. La scelta vale anche la volta dopo.
  sel: la riga; nome: chiave della memoria; o.pausa: dove mettere anche il pulsante; o.via: sparisce del tutto, torna solo dalla pausa. */

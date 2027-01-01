@@ -33,16 +33,81 @@ i.d{display:inline-block;width:10px;height:10px;transform:rotate(45deg);border:2
 .r{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 #hp{font-size:14px;color:#9fd8cb}
 .pil{display:block;width:min(100%,440px);flex:none;height:auto;padding:9px 14px 10px;border:2px dashed #ffcf5c99;border-radius:10px;background:#04211fd0;color:#fff3d6;text-align:left;font:500 15px/1.36 Oxanium,system-ui,sans-serif;white-space:normal;cursor:pointer}.pil b{display:block;color:#ffcf5c;font-size:14px;margin-bottom:2px}.pil i{display:block;font-style:normal;color:#ffb39f;margin-top:4px}
-</style><link rel="stylesheet" href="../etichetta.css"><script src="../etichetta.js"></script></head><body>
-<div id="gioco">
+</style></head><body>
 <canvas id="c" aria-label="Pista"></canvas>
 <div id="top"><div><b id="tm">0.0</b><small id="nm"></small></div><div><button id="re">Riprova</button><button id="pa">Pausa</button><button id="mu">Audio sì</button></div></div>
 <div id="say" hidden></div><div class="pad" id="pl">Indietro</div><div id="pb">Insieme: freno</div><div class="pad" id="pr">Avanti</div>
 <div id="ov"><h1 id="ti">Ultima fuga</h1><p id="tx"></p><div class="r" id="bt"></div><button type="button" class="pil" id="pil" title="Un'altra" hidden></button><div id="mo"></div><div id="li"></div>
 <p id="hp">Il gas è automatico. Lato sinistro dello schermo (o freccia sinistra): peso indietro. Lato destro (o freccia destra): peso avanti. Tutti e due insieme (o freccia giù): freno. Non battere la testa. Dalla pista 3 lo sciame ti insegue: frena poco. Ogni capriola toglie un secondo.</p></div>
-</div>
+<script data-medaglie>// Bacheca comune ai sei giochi "Ultima". Quasi tutte le medaglie si ricavano dai salvataggi che i giochi
+// tengono già, quindi valgono anche per chi ha giocato prima. Le altre le segna il gioco con medaglia('id').
+(()=>{const QUI='fuga',K='medaglie_ultima',LS=k=>{try{return localStorage[k]}catch{}},J=k=>{try{return JSON.parse(LS(k))}catch{}};
+const conta=(a,f)=>(Array.isArray(a)?a:Object.values(a||{})).filter(f).length,fa=J(K)||{},piste=()=>J('fuga_record')||{},st=()=>J('difesa_stelle')||[],at=()=>J('atterraggio_stelle')||[],mu=()=>(J('muro_partita')||{}).lvl||0;
+const G={
+ orbita:{n:'Ultima orbita',c:'#58c4e0',i:['....#....','....#....','...###...','...###...','#.#####.#','#########','#########','##.###.##','...#.#...'],m:[
+  ['o4','Turno di notte','Arriva all\'ondata 4',()=>+LS('orbitaOndata')>=4],['ocap','Tre capsule','Prendi tutti e tre i potenziamenti in una partita'],
+  ['o6','Corona ammaccata','Batti la prima regina e arriva all\'ondata 6',()=>+LS('orbitaOndata')>=6],['o11','Cielo pulito','Arriva all\'ondata 11',()=>+LS('orbitaOndata')>=11]]},
+ discesa:{n:'Ultima discesa',c:'#ff8f5a',i:['..#####..','.#######.','.#.....#.','.#.###.#.','.#.....#.','.#######.','..##.##..','..#####..','.........'],m:[
+  ['d1','Primo ascensore','Supera il primo livello',()=>((J('discesa_cp')||{}).lvl||0)>=1],['dseg','Ficcanaso','Trova tutti i segreti di un livello'],
+  ['dfin','Sciame estinto','Batti la regina nel nido'],['ddur','Minatore capo','Batti la regina in difficoltà dura']]},
+ fuga:{n:'Ultima fuga',c:'#ffcf5c',i:['.........','...##....','....###..','.#####.#.','.#######.','##.###.##','#.#.#.#.#','##.....##','.........'],m:[
+  ['f1','Casco allacciato','Arriva in fondo a una pista',()=>conta(piste(),r=>r&&r.t!=null)>=1],['ftre','Tre su tre','Traguardo, tutti i cristalli e tempo buono sulla stessa pista'],
+  ['f5','Gioielliere','Prendi tutti i cristalli in cinque piste',()=>conta(piste(),r=>r&&r.g)>=5],['f13','Fuori dal pianeta','Arriva in fondo a tutte e tredici le piste',()=>conta(piste(),r=>r&&r.t!=null)>=13]]},
+ difesa:{n:'Ultima difesa',c:'#38e0d0',i:['#.#.#.#.#','#########','.#######.','..#####..','..##.##..','..#...#..','..#...#..','.#######.','#########'],m:[
+  ['t1','Nucleo acceso','Salva la prima mappa',()=>conta(st(),n=>n>0)>=1],['t3','Nemmeno un graffio','Prendi tre stelle su una mappa',()=>conta(st(),n=>n>=3)>=1],
+  ['t5','Undici a bordo','Salva tutte e cinque le mappe',()=>conta(st(),n=>n>0)>=5],['t15','Turno doppio','Arriva all\'ondata 15 senza fine',()=>conta(J('difesa_record'),n=>n>=15)>=1]]},
+ muro:{n:'Ultimo muro',c:'#ff8fa3',i:['###.#####','###.#####','.........','#####.###','#####.###','.........','....#....','.........','..#####..'],m:[
+  ['m4','Prima breccia','Arriva al livello 4',()=>mu()>=3],['mtre','Giocoliere','Tieni in aria tre palle insieme'],
+  ['m7','Muratore al contrario','Arriva al livello 7',()=>mu()>=6],['mfin','Cielo aperto','Butta giù l\'ultimo muro']]},
+ atterraggio:{n:'Ultimo atterraggio',c:'#b9e07a',i:['...###...','..#####..','.##.#.##.','.#######.','..#####..','.#..#..#.','#...#...#','.........','#########'],m:[
+  ['a1','A terra tutto intero','Completa un livello',()=>conta(at(),s=>s&&s[0])>=1],['a3','Impeccabile','Prendi tre stelle in un livello',()=>conta(at(),s=>s&&s[0]&&s[1]&&s[2])>=1],
+  ['a12','A casa','Completa tutti e dodici i livelli',()=>conta(at(),s=>s&&s[0])>=12],['a30','Mano leggera','Raccogli 30 stelle su 36',()=>at().flat().filter(Boolean).length>=30]]}};
+const VINTI=['o11','dfin','f13','t5','mfin','a12'],hai=n=>n.filter(k=>fa[k]).length,ids=Object.values(G).flatMap(g=>g.m.map(m=>m[0]));
+const S={n:'Tutta la serie',c:'#fff3d6',i:['....#....','....#....','...###...','#########','.#######.','..#####..','..#####..','.##...##.','.#.....#.'],m:[
+  ['s6','Sei biglietti','Una medaglia in ognuno dei sei giochi',()=>Object.values(G).every(g=>g.m.some(m=>fa[m[0]]))],['s12','Mezza bacheca','Dodici medaglie',()=>hai(ids)>=12],
+  ['sfin','Equipaggio al completo','Finisci tutti e sei i capitoli',()=>hai(VINTI)>=6],['s24','Bacheca piena','Tutte le ventiquattro medaglie dei giochi',()=>hai(ids)>=24]]};
+const TUTTI={...G,serie:S},TOT=28,METALLO=[['#c98a5a','#6b3d22'],['#cfd9dc','#55676e'],['#ffcf5c','#8a5a10'],['#ff6f7d','#7a1830']];
+const esc=t=>t.replace(/"/g,'&quot;');
+const icona=(g,l,si)=>{const[a,b]=si?METALLO[l]:['#2b4644','#1a302e'],f=si?'#1b0d0a':'#3c5c59';let r='';g.i.forEach((t,y)=>[...t].forEach((k,x)=>{if(k=='#')r+=`<rect x="${x+4}" y="${y+4}" width="1" height="1"/>`}));
+ return`<svg viewBox="0 0 17 22" aria-hidden="true" shape-rendering="crispEdges"><path fill="${si?g.c:'#203836'}" d="M4 14h3v8l-2-2-2 1zM10 14h3l1 7-2-1-2 2z"/><path fill="${b}" d="M5 0h7v1h2v1h1v2h1v2h1v5h-1v2h-1v2h-1v1h-2v1H5v-1H3v-1H2v-2H1v-2H0V6h1V4h1V2h1V1h2z"/><path fill="${a}" d="M5 1h7v1h2v2h1v2h1v5h-1v2h-1v2h-2v1H5v-1H3v-2H2v-2H1V6h1V4h1V2h2z"/><g fill="${f}">${r}</g></svg>`};
+const css=document.createElement('style');css.textContent=`
+.medp{display:inline-flex;align-items:center;gap:8px;flex:none}.medp svg{width:17px;height:22px}
+#bach{position:fixed;inset:0;z-index:60;overflow:hidden auto;touch-action:pan-y;background:#04211ff7;color:#fff3d6;padding:0 14px 24px;text-align:left;font:500 15px/1.3 Oxanium,system-ui,sans-serif;user-select:none;-webkit-user-select:none}#bach[hidden]{display:none}
+#bach .in{max-width:1000px;margin:auto}#bach .te{position:sticky;top:0;background:#04211f;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;margin-bottom:6px;border-bottom:2px solid #ffcf5c}
+#bach h2{margin:0;font:700 26px/1.1 "Pixelify Sans",ui-monospace,monospace;color:#ffcf5c}#bach h2 small{display:block;font:500 15px/1.2 Oxanium,system-ui,sans-serif;color:#9fd8cb}
+#bach h3{margin:16px 0 8px;font:700 19px/1.1 "Pixelify Sans",ui-monospace,monospace;color:#fff3d6}#bach h3 i{font-style:normal;color:#9fd8cb;font-size:15px;font-weight:500}
+#bach ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,225px),1fr));gap:8px}
+#bach li{position:relative;display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:9px;background:#0b3735}#bach li.no{background:#0a2927;color:#a9c9c2}#bach li svg{width:34px;height:44px;flex:none}#bach li b{display:block;color:#ffcf5c}#bach li.no b{color:#d8e8e2}
+#bach p{max-width:70ch;margin:14px 0 0;color:#9fd8cb;font-size:14px}
+#medt{position:fixed;z-index:70;left:50%;top:max(12px,env(safe-area-inset-top));transform:translateX(-50%);display:flex;gap:10px;align-items:center;width:max-content;max-width:calc(100vw - 24px);padding:8px 14px 8px 10px;border-radius:10px;border:2px solid #ffcf5c;background:#04211f;color:#fff3d6;text-align:left;font:500 15px/1.25 Oxanium,system-ui,sans-serif;pointer-events:none}
+#medt svg{width:28px;height:36px;flex:none}#medt b{display:block;color:#ffcf5c}#medt[hidden]{display:none}@media(prefers-reduced-motion:no-preference){#medt{animation:medg .35s ease-out}@keyframes medg{from{translate:0 -80px}}}`;
+document.head.append(css);
+const av=document.createElement('div');av.id='medt';av.hidden=true;av.setAttribute('role','status');const ba=document.createElement('div');ba.id='bach';ba.hidden=true;ba.setAttribute('role','dialog');ba.setAttribute('aria-modal','true');ba.setAttribute('aria-label','Medaglie');document.body.append(av,ba);
+let coda=[],tm=0;const trova=id=>{for(const g of Object.values(TUTTI))for(let l=0;l<4;l++)if(g.m[l][0]==id)return[g,l]};
+function mostra(){if(tm||!coda.length)return;const q=coda.splice(0,coda.length>2?99:1),[g,l]=trova(q[0]);av.innerHTML=icona(g,l,1)+(q.length>1?`<span><b>${q.length} medaglie</b>Le trovi in bacheca.</span>`:`<span><b>Medaglia: ${g.m[l][1]}</b>${g.m[l][2]}.</span>`);av.hidden=false;tm=setTimeout(()=>{tm=0;av.hidden=true;setTimeout(mostra,60)},3600)}
+function controlla(extra){const nu=[];if(extra&&!fa[extra]&&trova(extra)){fa[extra]=1;nu.push(extra)}
+ // un altro gioco aperto in un'altra scheda può averne aggiunte
+ Object.assign(fa,J(K)||{});
+ for(const g of Object.values(TUTTI))for(const m of g.m)if(!fa[m[0]]&&m[3]&&m[3]()){fa[m[0]]=1;nu.push(m[0])}
+ if(nu.length){try{localStorage[K]=JSON.stringify(fa)}catch{}coda.push(...nu);mostra();bott()}}
+window.medaglia=controlla;
+const tot=()=>Object.values(TUTTI).flatMap(g=>g.m).filter(m=>fa[m[0]]).length;
+let da=null;function apri(){av.hidden=true;da=document.activeElement;const ord=[QUI,...Object.keys(TUTTI).filter(k=>k!=QUI)],altri=Object.keys(G).some(k=>k!=QUI&&G[k].m.some(m=>fa[m[0]]));
+ ba.innerHTML=`<div class="in"><div class="te"><h2>Medaglie<small>${tot()} su ${TOT}</small></h2><button type="button">Chiudi</button></div>${ord.map(k=>{const g=TUTTI[k];return`<h3>${g.n} <i>${g.m.filter(m=>fa[m[0]]).length} su 4</i></h3><ul>${g.m.map((m,l)=>`<li class="${fa[m[0]]?'':'no'}" aria-label="${m[1]}${fa[m[0]]?', presa':', da prendere'}: ${esc(m[2])}">${icona(g,l,fa[m[0]])}<span><b>${m[1]}</b>${m[2]}</span></li>`).join('')}</ul>`}).join('')}<p>Le medaglie restano su questo dispositivo, in questo browser.${altri?'':' La bacheca è comune ai sei giochi quando li apri dallo stesso sito.'}</p></div>`;
+ ba.hidden=false;ba.scrollTop=0;const b=ba.querySelector('button');b.onclick=chiudi;b.focus()}
+function chiudi(){ba.hidden=true;da&&da.isConnected&&da.focus&&da.focus()}
+// con la bacheca aperta i tasti non arrivano al gioco
+for(const t of['keydown','keyup'])addEventListener(t,e=>{if(ba.hidden)return;e.stopImmediatePropagation();if(t=='keydown'&&e.key=='Escape'){e.preventDefault();chiudi()}if(e.key=='Tab'){e.preventDefault();ba.querySelector('button').focus()}},true);
+ba.addEventListener('pointerdown',e=>e.stopPropagation());
+const ov=document.getElementById('ov');
+function bott(){if(ov.hidden)return;let b=ov.querySelector('.medp');const t=`<svg viewBox="0 0 17 22" aria-hidden="true">${icona(TUTTI[QUI],2,1).replace(/^<svg[^>]*>|<\/svg>$/g,'')}</svg>Medaglie ${tot()} su ${TOT}`;
+ if(!b){const p=ov.querySelector('#pil,.pil');if(!p||p.hidden)return;b=document.createElement('button');b.type='button';b.className='medp';b.addEventListener('click',e=>{e.stopPropagation();apri()});p.before(b)}
+ const p=ov.querySelector('#pil,.pil');b.hidden=!p||p.hidden;if(b.dataset.t!=t){b.dataset.t=t;b.innerHTML=t}}
+new MutationObserver(()=>{if(!ov.hidden){controlla();bott()}}).observe(ov,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
+addEventListener('load',()=>{controlla();bott()})})();
+</script>
 <script>{
-// ---------- Pillole: una per volta, un tocco mostra la prossima.
+// ---------- Pillole: una per volta, un tocco mostra la prossima. Fonti in pillole_ultima/FONTI.md
 const PIL=[["La prima gara di motocross si corse il 29 marzo 1924 nella brughiera di Camberley, in Inghilterra. La vinse Arthur Sparks. Il nome arrivò dopo, dai francesi: moto più cross-country.", "Cent'anni di fango. E si vedono tutti."], ["Moto a benzina, 1885: telaio di legno, undici chilometri all'ora. La provò Paul Daimler, diciassette anni, e si racconta che il sellino prese fuoco.", "Fuoco sotto la sella: oggi lo chiamano stile."], ["Negli anni Dieci e Venti, in America, si correva in moto su piste di assi di legno inclinate anche oltre 60 gradi, a più di 160 all'ora. Senza freni: per rallentare si spegneva il motore.", "Freni? Ah, quelli."], ["La prima capriola all'indietro in moto si attribuisce di solito a José Yanez, 1991, su una rampa costruita da solo. La prima doppia in gara è di Travis Pastrana, X Games 2006.", "Io ne faccio tre. Una volontaria."], ["Sulla Luna il record è di Eugene Cernan: 18 all'ora con la jeep dell'Apollo 17, nel 1972. Perse un parafango e lo rifece con quattro mappe e nastro adesivo.", "Nastro adesivo: il mio meccanico di fiducia."], ["Lo scorrimento di Super Mario Bros. arriva da un gioco di moto: Nintendo lo aveva messo a punto per Excitebike, 1984.", "Prego, idraulico."], ["Balázs Rózsa fece Elasto Mania nel 2000, seguito del suo Action SuperCross del 1997: una moto, la fisica e tante cadute. Parecchi giochi di equilibrio su due ruote gli devono qualcosa.", "Grazie, Balázs. Ti mando il casco. A pezzi."]];
 let pn=0;try{pn=+localStorage.pil_fuga||0}catch{}
 const pilIn=()=>{const p=PIL[pn%PIL.length];pn=(pn+1)%PIL.length;try{localStorage.pil_fuga=pn}catch{}return `<b>Archivio di bordo</b>${p[0]}<i>"${p[1]}"</i>`};
@@ -143,7 +208,7 @@ $('mo').onclick=e=>{const q=e.target.closest('button');if(!q)return;if(q.id=='gh
 $('li').onclick=e=>{const q=e.target.closest('button');if(q)begin(+q.dataset.i)};
 function menu(){st='menu';let n=tracks.findIndex((q,i)=>rec[i]?.t==null&&unlocked(i));if(n<0)n=0;panel('Ultima fuga','Capitolo 3 di 6. La regina del nido è caduta, ma lo sciame no. La navetta è un rottame: resta una moto da miniera e tredici piste per lasciare il pianeta corallo.',[['Corri: '+tracks[n].n,()=>begin(n)]],true,true)}
 function pause(){if(st=='play'){st='pause';panel('In pausa',tracks[cur].n,[['Riprendi',()=>{wake();st='play';$('ov').hidden=true}],['Riprova',()=>reset()],['Piste',menu]],false,true)}else if(st=='pause'){wake();st='play';$('ov').hidden=true}}
-function finish(){st='end';const t=Math.max(.1,time-b.flips),o=rec[cur]||{},best=o.t==null||t<o.t,all=got==T.gem.length;const had=bikes.map((q,i)=>owned(i));rec[cur]={t:best?+t.toFixed(2):o.t,g:o.g||all,c:Math.max(o.c||0,got)};keep();saveGhost(cur,t);const nu=bikes.filter((q,i)=>!had[i]&&owned(i)).map(q=>` Nuova moto sbloccata: ${q.n}! La scegli in Piste.`).join('');beep(392,784,.3,'square',.05);setTimeout(()=>beep(587,1175,.4,'square',.05),160);
+function finish(){st='end';const t=Math.max(.1,time-b.flips),o=rec[cur]||{},best=o.t==null||t<o.t,all=got==T.gem.length;const had=bikes.map((q,i)=>owned(i));rec[cur]={t:best?+t.toFixed(2):o.t,g:o.g||all,c:Math.max(o.c||0,got)};keep();if(stars(cur).every(Boolean))medaglia('ftre');saveGhost(cur,t);const nu=bikes.filter((q,i)=>!had[i]&&owned(i)).map(q=>` Nuova moto sbloccata: ${q.n}! La scegli in Piste.`).join('');beep(392,784,.3,'square',.05);setTimeout(()=>beep(587,1175,.4,'square',.05),160);
  const lastOne=cur==tracks.length-1,m=`Tempo ${fmt(t)} s${b.flips?` (capriole: −${b.flips} s)`:''}${best?', è il tuo record':', record '+fmt(o.t)+' s'}. Cristalli ${got} su ${T.gem.length}. ${t<=par[cur]?'Tempo d\'oro battuto!':`Tempo d'oro: ${par[cur]} s.`}${nu}`;
  if(lastOne)panel('Fuga riuscita','La nave cargo abbassa la rampa senza fermarsi, e la moto ci entra in volo. "Finestrino, grazie. E niente falene." Ma la radio insiste: al nucleo della base sono rimasti in undici. Si continua in Ultima difesa. '+m,[['Piste',menu],['Riprova',reset]],false);
  else{const l=lines.fine[R()*lines.fine.length|0];panel(tracks[cur].n+': fatta',story[cur]+' "'+l+'" '+m,[['Prossima: '+tracks[cur+1].n,()=>begin(cur+1)],['Riprova',reset],['Piste',menu]],false)}}
@@ -170,7 +235,7 @@ const pals=[{sky:['#0b4a48','#2f7f78','#f0a27a'],moon:'#fff3d6',far:'#4f7f78',mi
  {sky:['#04211f','#0d504c','#4fa08f'],moon:'#9fd8cb',far:'#176460',mid:'#0f4a49',g:'#1f6b68',g2:'#175250',g3:'#0f3b3b',top:'#7fe0cf',dust:'#9fd8cb'},
  {sky:['#58c4e0','#a8e4e0','#fff3d6'],moon:'#ffffff',far:'#8fc9c0',mid:'#e8906a',g:'#d9683f',g2:'#bd5233',g3:'#963d29',top:'#fff3d6',dust:'#fff3d6'},
  {sky:['#050a1e','#1a2350','#6b4a86'],moon:'#dfe8ff',far:'#2b3260',mid:'#1f2347',g:'#3b3a72',g2:'#2c2b58',g3:'#1d1c3f',top:'#8fb4ff',dust:'#9fb0e0'}],pal=()=>pals[tracks[cur].p];
-let W=0,H=0,Z=40;const fit=()=>{const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=altezza();c.width=W*d;c.height=H*d;g.setTransform(d,0,0,d,0,0);Z=Math.min(W/(W<H?9.5:12),H/7.6,74)};addEventListener('resize',fit);fit();
+let W=0,H=0,Z=40;const fit=()=>{const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c.width=W*d;c.height=H*d;g.setTransform(d,0,0,d,0,0);Z=Math.min(W/(W<H?9.5:12),H/7.6,74)};addEventListener('resize',fit);fit();
 const hill=(k,a,h,base,q)=>{g.fillStyle=q;g.beginPath();g.moveTo(0,H);for(let X=0;X<=W+12;X+=12){const u=(X+cam.x*Z*k)/a;g.lineTo(X,base-(Math.sin(u)+Math.sin(u*2.3+1)*.45+Math.abs(Math.sin(u*.7+k*9))*1.1)*h)}g.lineTo(W,H);g.fill()};
 const poly=(q,...v)=>{g.fillStyle=q;g.beginPath();for(let i=0;i<v.length;i+=2)g.lineTo(v[i],v[i+1]);g.closePath();g.fill()},disc=(X,Y,r,q)=>{g.fillStyle=q;g.beginPath();g.arc(X,Y,r,0,7);g.fill()},line=(q,w,...v)=>{g.strokeStyle=q;g.lineWidth=w;g.lineCap=g.lineJoin='round';g.beginPath();for(let i=0;i<v.length;i+=2)g.lineTo(v[i],v[i+1]);g.stroke()};
 function man(l,seat){ // pilota in coordinate moto; l inclinazione del peso

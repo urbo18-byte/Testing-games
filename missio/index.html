@@ -67,7 +67,6 @@ dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; margin: 0; }
 @media (max-width: 359px) { html, body { font-size: 16px; } nav { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
-<link rel="stylesheet" href="../etichetta.css"><script src="../etichetta.js"></script>
 </head>
 <body>
 <main id="gioco">
@@ -1075,7 +1074,7 @@ const PILLOLE = [
   // ---------- Schermate
   function titolo() {
     const T = Object.keys(M.TIPI), a = scegli(T), b = scegli(M.TIPI[a].contro), I = new M.Incontro({ ...nuovo(a, 3), ia: true, liv: 0.6 }, { ...nuovo(b, 3), ia: true, liv: 0.6 }, { seme: (Math.random() * 1e6) | 0 });
-    mostra('titolo', `<h1 class="logo">MISSIO</h1><p class="sotto">Porta una scuola di gladiatori da Verona al Colosseo.</p><nav>${P ? B('ludus', `Continua<small>${citta().nome}, giorno ${P.giorno}</small>`, 'm') : ''}${B('nuova', 'Nuova scuola', P ? '' : 'm')}${B('sfida', `Sfida del giorno<small>${romana(new Date())}</small>`)}${B('veloce', 'Duello veloce')}${B('tutorial', 'Allenamento al palo<small>Impara i comandi in due minuti</small>')}</nav><div class="seg" role="group" aria-label="Difficoltà">${DIFF.map(([n], i) => `<button data-diff="${i}" aria-pressed="${opt.diff === i}">${n}</button>`).join('')}</div><p class="nota">${DIFF[opt.diff][1]}.</p><div class="lnks">${B('raccolta', 'Curiosità lette', 'lnk')}${B('audio', opt.audio ? 'Audio acceso' : 'Audio spento', 'lnk')}</div>`, { luogo: 'roma', demo: { I, corpi: [F.nuovoCorpo(), F.nuovoCorpo()] }, ecc: 0.5 });
+    mostra('titolo', `<h1 class="logo">MISSIO</h1><p class="sotto">Porta una scuola di gladiatori da Verona al Colosseo.</p><nav>${P ? B('ludus', `Continua<small>${citta().nome}, giorno ${P.giorno}</small>`, 'm') : ''}${B('nuova', 'Nuova scuola', P ? '' : 'm')}${B('sfida', `Sfida del giorno<small>${romana(new Date())}</small>`)}${B('torneo', `Torneo senza fine<small>${LS.get('torneo', null) ? `Da riprendere: ${LS.get('torneo').n} vittorie` : LS.get('torneoR', 0) ? `Il tuo record: ${LS.get('torneoR')} vittorie` : 'Un uomo solo, finché regge'}</small>`)}${B('veloce', 'Duello veloce')}${B('tutorial', 'Allenamento al palo<small>Impara i comandi in due minuti</small>')}</nav><div class="seg" role="group" aria-label="Difficoltà">${DIFF.map(([n], i) => `<button data-diff="${i}" aria-pressed="${opt.diff === i}">${n}</button>`).join('')}</div><p class="nota">${DIFF[opt.diff][1]}.</p><div class="lnks">${B('raccolta', 'Curiosità lette', 'lnk')}${B('audio', opt.audio ? 'Audio acceso' : 'Audio spento', 'lnk')}</div>`, { luogo: 'roma', demo: { I, corpi: [F.nuovoCorpo(), F.nuovoCorpo()] }, ecc: 0.5 });
   }
   function scuola() {
     const usati = ['mirmillone', 'trace', 'reziario', 'secutor', 'oplomaco', 'provocator']; if (!usati.includes(scuola.t)) scuola.t = 'mirmillone'; const T = M.TIPI[scuola.t];
@@ -1218,6 +1217,49 @@ const PILLOLE = [
   }
   function viaSfida() { const [g, b, k] = sfida.d; comincia({ ...g }, { ...b }, { luogo: 'puteoli', seme: k, finito(I) { const f = I.f[0], w = I.fine.vince, p = Math.max(0, Math.round((w === 0 ? 1000 + (100 - I.t) * 4 : w < 0 ? 400 : 0) + (f.vita / f.vitaMax) * 500 + f.favore * 5 + f.conta.perfette * 25)), s = LS.get('sfida', null), prima = !(s && s.k === k); if (prima) LS.set('sfida', { k, p, w, v: Math.round((f.vita / f.vitaMax) * 100), pf: f.conta.perfette, d: romana(new Date()) }); duello.pose = w === 0 ? ['vittoria', 'resa'] : w === 1 ? ['resa', 'vittoria'] : ['vittoria', 'vittoria']; duello.palma = w; zoomV = 1; sopra(`<h1>${w === 0 ? 'Vittoria' : w === 1 ? 'Sconfitta' : 'Pari'}</h1><p class="punti">${nf(p)}<small>punti${prima ? '' : ', fuori classifica'}</small></p>${righe([['Salute rimasta', Math.round((f.vita / f.vitaMax) * 100) + '%'], ['Favore del pubblico', Math.round(f.favore)], ['Parate perfette', f.conta.perfette]])}<div class="fila">${B('copia', 'Copia il risultato', 'm')}${B('titolo', 'Menù')}</div>`); } }); }
   function copia(b) { const s = LS.get('sfida', null); if (!s) return; const q = `MISSIO, ${s.d}\n${s.w === 0 ? 'Vittoria' : s.w === 1 ? 'Sconfitta' : 'Pari'}: ${nf(s.p)} punti\nSalute ${s.v}%, parate perfette ${s.pf}`, no = () => { let e = $('#testo'); if (!e) { e = document.createElement('textarea'); e.id = 'testo'; e.readOnly = true; e.rows = 3; b.after(e); } e.value = q; e.select(); b.textContent = 'Copia da qui sotto'; }; try { navigator.clipboard.writeText(q).then(() => { b.textContent = 'Copiato'; }, no); } catch (e) { no(); } }
+  // ---------- Torneo senza fine: un solo uomo, avversari sempre più forti, un dono a scelta dopo ogni vittoria
+  const vitt = (n) => `${n} ${n === 1 ? 'vittoria' : 'vittorie'}`;
+  function torneo() {
+    const s = LS.get('torneo', null); if (s) return bivio(s); const T = Object.keys(M.TIPI); torneo.t = torneo.t || 'trace'; const q = M.TIPI[torneo.t], r = LS.get('torneoR', 0), g = nuovo(torneo.t, 3);
+    mostra('torneo', `<h1>Torneo senza fine</h1><p>Un uomo solo e un avversario dopo l’altro. Le ferite restano, ma dopo ogni vittoria scegli un dono. Ogni cinque combattimenti arriva un campione.</p><div class="tipi">${T.map((k) => `<button data-to="${k}" aria-pressed="${k === torneo.t}">${M.TIPI[k].nome}</button>`).join('')}</div><p>${q.testo}</p><p class="nota">${r ? `Il tuo record: ${vitt(r)}. ` : ''}Il torneo è una regola del gioco: un gladiatore vero combatteva poche volte l’anno.</p>${B('torneoVia', 'Scendi nell’arena', 'm grande')}${B('titolo', 'Menù')}`, { luogo: 'verona', ecc: 0.3, figure: [aspetto(g, 'calmo', 0)] });
+  }
+  const cura = (q) => (g) => { g.vita = Math.min(M.vitaDi(g), g.vita + M.vitaDi(g) * q); }, ferito = (g) => g.vita < M.vitaDi(g) * 0.95;
+  const DONI = {
+    medico: ['Il medico', 'Recuperi metà della salute', cura(0.5), ferito], pane: ['Orzo e fagioli', 'Recuperi un quarto della salute', cura(0.25), ferito],
+    ...Object.fromEntries(Object.keys(M.FABBRO).map((k) => [k, [0, 0, (g) => g[k]++, (g) => g[k] < 3]])),
+    forza: ['Allenamento di forza', 'Colpi più duri', (g) => g.forza++, (g) => g.forza < 6], destr: ['Allenamento di destrezza', 'Più svelto, parate perfette più facili', (g) => g.destr++, (g) => g.destr < 6], res: ['Allenamento di resistenza', 'Più vita e più fiato', (g) => { g.res++; g.vita += 9; }, (g) => g.res < 9],
+  };
+  const dono = (k, g) => { const q = M.migliorie(g.tipo)[k]; return q ? [q.nome, `${q.passi[g[k] + 1]}. ${q.effetto}`] : DONI[k]; };
+  /** Chi si incontra dopo n vittorie: dal principiante al campione, poi sempre un po' più duro. */
+  function rivale(n, tipo, seme) {
+    const r = M.caso(seme), camp = n % 5 === 4, st = Math.min(4, 1 + Math.floor(n / 5)), b = nuovo(scegli(M.TIPI[tipo].contro, r), st, r), a = Math.min(3, Math.floor((n + 1) / 6));
+    return Object.assign(b, { arma: a, armatura: a, elmo: camp ? 3 : a, ia: true, indole: scegli(Object.keys(M.INDOLI), r), liv: lim(n * 0.032 + (camp ? 0.06 : 0) + [-0.12, 0, 0.14][opt.diff], 0.02, 1), lento: [1.18, 1, 0.9][opt.diff], mult: n < 12 ? 0.62 + n * 0.032 : 1 + (n - 12) * 0.05, camp });
+  }
+  function torneoVia() { const g = nuovo(torneo.t || 'trace', 3), s = { g, n: 0, r: LS.get('torneoR', 0), seme: (Math.random() * 1e9) | 0, doni: null }; LS.set('torneo', s); bivio(s); }
+  function bivio(s) {
+    const g = s.g, vm = M.vitaDi(g), b = rivale(s.n, g.tipo, s.seme + s.n * 101), luogo = D.CITTA[Math.min(3, Math.floor(s.n / 5))].id; if (b.nome === g.nome) b.nome = 'Massimo'; Object.assign(bivio, { s, b, l: luogo });
+    const fig = { luogo, ecc: 0.3, figure: [aspetto(g, 'calmo', -98), aspetto(b, 'calmo', 98, { verso: -1 })] };
+    if (s.doni) return mostra('torneo', `<h1>Scegli un dono</h1><p>${g.nome}: ${vitt(s.n)}, salute ${Math.round(g.vita)} su ${vm}.</p>${s.doni.map((k) => { const d = dono(k, g); return `<button data-dono="${k}">${d[0]}<small>${d[1]}</small></button>`; }).join('')}`, fig);
+    mostra('torneo', `<h1>${b.camp ? 'Arriva un campione' : `Combattimento ${s.n + 1}`}</h1><section class="scheda"><h2>${b.nome}<small>${M.TIPI[b.tipo].nome}, ${M.INDOLI[b.indole].nome.toLowerCase()}</small></h2><p>${M.INDOLI[b.indole].testo}</p></section><p>${g.nome}, ${M.TIPI[g.tipo].nome.toLowerCase()}: salute ${Math.round(g.vita)} su ${vm}.</p>${B('torneoLotta', 'Combatti', 'm grande')}<div class="fila">${B('titolo', 'Menù')}${B('torneoBasta', 'Ritirati')}</div>`, fig);
+  }
+  function torneoChiude(s) { LS.del('torneo'); if (s.n > s.r) LS.set('torneoR', s.n); return s.n > s.r ? 'È il tuo nuovo record.' : s.r ? `Il record resta di ${vitt(s.r)}.` : ''; }
+  function torneoBasta() { const s = bivio.s, m = torneoChiude(s); mostra('torneo', `<h1>${s.g.nome} si ritira</h1><p class="punti">${s.n}<small>${s.n === 1 ? 'vittoria' : 'vittorie'}</small></p><p>${m}</p>${B('torneo', 'Un altro torneo', 'm grande')}${B('titolo', 'Menù')}`, { luogo: bivio.l, figure: [aspetto(s.g, 'vittoria', 0)] }); }
+  function torneoDono(k) { const s = bivio.s; DONI[k][2](s.g); s.doni = null; LS.set('torneo', s); bivio(s); }
+  function torneoEsito(s, I) {
+    const g = s.g, f = I.f[0], w = I.fine.vince; if (w === 1) return torneoChiude(s);
+    g.vita = Math.min(M.vitaDi(g), f.vita + M.vitaDi(g) * 0.35);
+    if (w === 0) { s.n++; const r = M.caso(s.seme + s.n * 77), L = Object.keys(DONI).filter((k) => DONI[k][3](g)).map((k) => [r(), k]).sort((a, b) => a[0] - b[0]).map((q) => q[1]); s.doni = L.slice(0, 3); if (g.vita < M.vitaDi(g) * 0.5 && !s.doni.some((k) => k === 'medico' || k === 'pane')) s.doni[0] = 'pane'; if (!s.doni.length) s.doni = null; } else s.seme++;
+    LS.set('torneo', s); if (s.n > LS.get('torneoR', 0)) LS.set('torneoR', s.n); return '';
+  }
+  function torneoLotta() {
+    const s = bivio.s, g = s.g;
+    comincia({ ...g }, bivio.b, { luogo: bivio.l, torneo: s, finito(I) {
+      const f = I.f[0], w = I.fine.vince, m = torneoEsito(s, I); duello.pose = w === 0 ? ['vittoria', 'resa'] : w === 1 ? ['resa', 'vittoria'] : ['vittoria', 'vittoria']; duello.palma = w; zoomV = 1;
+      if (w === 1) return sopra(`<h1>Fine del torneo</h1><p class="punti">${s.n}<small>${s.n === 1 ? 'vittoria' : 'vittorie'}</small></p><p>${m} La folla sventola i fazzoletti: ${g.nome} esce sulle sue gambe.</p><div class="fila">${B('torneo', 'Ancora', 'm')}${B('titolo', 'Menù')}</div>`);
+      sopra(`<h1>${w === 0 ? 'Vittoria' : 'Pari'}</h1>${w === 0 ? '' : '<p>Nessuno ha ceduto. Arriva un altro avversario.</p>'}${righe([['Vittorie nel torneo', s.n], ['Salute rimasta', Math.round(f.vita)], ['Parate perfette', f.conta.perfette], ['Schivate', f.conta.schivate]])}${B('torneo', s.doni ? 'Scegli il dono' : 'Avanti', 'm grande')}`);
+    } });
+  }
+
   function veloce() {
     const v = veloce, T = Object.keys(M.TIPI); v.t = v.t || 'trace'; v.l = v.l ?? 1; const C = M.TIPI[v.t].contro; if (!C.includes(v.c)) v.c = C[0];
     mostra('veloce', `<h1>Duello veloce</h1><h3>Tu</h3><div class="tipi">${T.map((k) => `<button data-vt="${k}" aria-pressed="${k === v.t}">${M.TIPI[k].nome}</button>`).join('')}</div><p>${M.TIPI[v.t].testo}</p>${C.length > 1 ? `<h3>Contro</h3><div class="tipi">${C.map((k) => `<button data-vc="${k}" aria-pressed="${k === v.c}">${M.TIPI[k].nome}</button>`).join('')}</div>` : ''}<h3>Avversario</h3><div class="tipi">${['Esordiente', 'Esperto', 'Campione'].map((k, i) => `<button data-vl="${i}" aria-pressed="${i === v.l}">${k}</button>`).join('')}</div>${B('viaVeloce', 'Combatti', 'm grande')}${B('titolo', 'Menù')}`, { luogo: scegli(['verona', 'nemausus', 'puteoli', 'roma'], M.caso(T.indexOf(v.t) * 7 + v.l)), ecc: 0.3, figure: [aspetto(nuovo(v.t, 3), 'calmo', -98), aspetto(nuovo(v.c, 3), 'calmo', 98, { verso: -1 })] });
@@ -1252,15 +1294,15 @@ const PILLOLE = [
   function audio() { opt.audio = !opt.audio; salvaOpt(); Suono.accendi(opt.audio); for (const b of $$('[data-a=audio]')) b.textContent = opt.audio ? 'Audio acceso' : 'Audio spento'; }
   function metti(v) { if (!duello || !['lotta', 'pronti'].includes(duello.fase)) return; pausa = v; molla(); if (v) sopra(`<h1>In pausa</h1><p class="nota">Schiva A o freccia sinistra, para S o freccia giù, colpisci D o freccia destra, arte spazio.</p>${B('riprendi', 'Riprendi', 'm grande')}${B('audio', opt.audio ? 'Audio acceso' : 'Audio spento')}${B('esci', duello.o.missio ? 'Ritirati dal duello' : 'Esci')}`); else { pan.hidden = true; delete pan.dataset.sopra; comandi(); } }
   $('#pausa').onclick = () => metti(!pausa);
-  const AZ = { titolo, ludus, raccolta, avanti: () => intermezzo(ludus, 'Torna al ludus'), prosegui: () => (prosegue || titolo)(), fabbro: () => fabbro(), allena: () => allena(), mercato: () => negozio(0), offerte: () => { programma.i = 0; programma(); }, sfida, viaSfida, veloce, viaVeloce, tutorial, audio, riprendi: () => metti(false), combatti: duelloCampagna, copia,
+  const AZ = { torneo, torneoVia, torneoBasta, torneoLotta, titolo, ludus, raccolta, avanti: () => intermezzo(ludus, 'Torna al ludus'), prosegui: () => (prosegue || titolo)(), fabbro: () => fabbro(), allena: () => allena(), mercato: () => negozio(0), offerte: () => { programma.i = 0; programma(); }, sfida, viaSfida, veloce, viaVeloce, tutorial, audio, riprendi: () => metti(false), combatti: duelloCampagna, copia,
     nuova() { if (P && !nuova.ok) { nuova.ok = 1; mostra('conferma', `<h1>Nuova scuola?</h1><p>Quella di ${citta().nome}, al giorno ${P.giorno}, andrà persa.</p>${B('nuova', 'Ricomincia da capo', 'm grande')}${B('titolo', 'Tieni la mia scuola')}`, { luogo: 'ludus', figure: P.glad.length ? [aspetto(G(), 'calmo', 0)] : [] }); return; } nuova.ok = 0; scuola(); },
     prendi() { inizia(); P.glad = [nuovo(scuola.t)]; salva(); ludus(); }, medico() { const g = G(), m = M.vitaDi(g) - g.vita, q = Math.min(m, P.soldi / 8); if (q < 1) return; g.vita += q; P.soldi = Math.max(0, Math.round(P.soldi - q * 8)); salva(); Suono.suona('soldi'); ludus(); },
     compra() { const g = P.mercato[negozio.i]; if (!g || P.soldi < g.prezzo || P.glad.length >= 4) return; P.soldi -= g.prezzo; P.mercato.splice(negozio.i, 1); delete g.prezzo; g.vita = M.vitaDi(g); P.glad.push(g); scelto = P.glad.length - 1; salva(); Suono.suona('soldi'); ludus(); }, vendi() { const g = G(); P.soldi += Math.round(valore(g) * 0.4); P.glad = P.glad.filter((x) => x !== g); scelto = 0; salva(); Suono.suona('soldi'); ludus(); },
-    grazia: () => duello.scelta(true), folla: () => duello.scelta(false), sentenza: () => duello.sentenza(), esci() { const o = duello.o; pausa = false; if (o.missio) { const g = G(); g.vita = Math.max(1, duello.I.f[0].vita); g.perse++; prossimo(); salva(); duello = null; AZ.avanti(); } else { duello = null; titolo(); } },
+    grazia: () => duello.scelta(true), folla: () => duello.scelta(false), sentenza: () => duello.sentenza(), esci() { const o = duello.o; pausa = false; if (o.missio) { const g = G(); g.vita = Math.max(1, duello.I.f[0].vita); g.perse++; prossimo(); salva(); duello = null; AZ.avanti(); } else if (o.torneo) { const s = o.torneo; s.g.vita = Math.max(1, duello.I.f[0].vita); LS.set('torneo', s); duello = null; titolo(); } else { duello = null; titolo(); } },
     libero() { const g = P.glad.find((x) => x.id === P.finita); if (g) { P.glad = P.glad.filter((x) => x !== g); const A = LS.get('albo', []); A.push({ nome: g.nome, tipo: g.tipo, vinte: g.vinte }); LS.set('albo', A); } delete P.finita; P.libera = true; P.vinte = 0; scelto = 0; salva(); ludus(); } };
   const nuova = {};
   pan.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b || b.disabled || performance.now() < protetto) return; Suono.avvia(); const d = b.dataset; if (d.a !== 'nuova') nuova.ok = 0; if (!['compra', 'medico', 'vendi'].includes(d.a) && !d.mig && !d.stat) Suono.suona('tocco');
-    if (d.a) { if (!['audio', 'riprendi', 'copia', 'grazia', 'folla', 'sentenza', 'esci'].includes(d.a) && !['combatti', 'viaSfida', 'viaVeloce', 'tutorial'].includes(d.a)) duello = null; AZ[d.a](b); } else if (d.diff) { opt.diff = +d.diff; salvaOpt(); titolo(); } else if (d.tipo) { scuola.t = d.tipo; scuola(); } else if (d.glad) { scelto = +d.glad; ludus(); } else if (d.off) { programma.i = +d.off; programma(); } else if (d.merc) negozio(+d.merc); else if (d.vt) { veloce.t = d.vt; veloce(); } else if (d.vc) { veloce.c = d.vc; veloce(); } else if (d.vl) { veloce.l = +d.vl; veloce(); }
+    if (d.a) { if (!['audio', 'riprendi', 'copia', 'grazia', 'folla', 'sentenza', 'esci'].includes(d.a) && !['combatti', 'torneoLotta', 'viaSfida', 'viaVeloce', 'tutorial'].includes(d.a)) duello = null; AZ[d.a](b); } else if (d.to) { torneo.t = d.to; torneo(); } else if (d.dono) torneoDono(d.dono); else if (d.diff) { opt.diff = +d.diff; salvaOpt(); titolo(); } else if (d.tipo) { scuola.t = d.tipo; scuola(); } else if (d.glad) { scelto = +d.glad; ludus(); } else if (d.off) { programma.i = +d.off; programma(); } else if (d.merc) negozio(+d.merc); else if (d.vt) { veloce.t = d.vt; veloce(); } else if (d.vc) { veloce.c = d.vc; veloce(); } else if (d.vl) { veloce.l = +d.vl; veloce(); }
     else if (d.mig) { const g = G(), c = COSTI[g[d.mig]]; if (P.soldi < c) return; P.soldi -= c; g[d.mig]++; salva(); fabbro(d.mig); Suono.suona('incudine'); scena.scintille(40, -100, 26, '#ffd766'); scena.lampo(40, -100, 60, '#fff3c4'); } else if (d.stat) { const g = G(), c = 400 * g[d.stat]; if (P.soldi < c || P.fatto === P.giorno) return; P.soldi -= c; const v0 = M.vitaDi(g); g[d.stat]++; g.vita += M.vitaDi(g) - v0; P.fatto = P.giorno; salva(); allena(d.stat); Suono.suona('scudo'); } });
 
   // ---------- Ciclo
@@ -1272,7 +1314,7 @@ const PILLOLE = [
     Suono.folla(scena.id === 'ludus' || document.hidden ? 0 : pausa ? 0.1 : 0.15 + ecc * 0.85); scena.disegna(pausa ? 0 : dt, { figure: fig, ecc, modo, mano, zoom, dopo, buio, spX: sp[0], spY: sp[1] });
   }
   let att_; addEventListener('resize', () => { clearTimeout(att_); att_ = setTimeout(impagina, 60); }); if (document.fonts) document.fonts.ready.then(impagina);
-  Suono.accendi(opt.audio); window.MISSIO = { get P() { return P; }, set P(v) { P = v; }, get duello() { return duello; }, get schermo() { return schermo; }, AZ, COM, opt, inizia, nuovo, salva, scena, comincia, programma, metti };
+  Suono.accendi(opt.audio); window.MISSIO = { rivale, torneoEsito, DONI, bivio, get P() { return P; }, set P(v) { P = v; }, get duello() { return duello; }, get schermo() { return schermo; }, AZ, COM, opt, inizia, nuovo, salva, scena, comincia, programma, metti };
   intermezzo(titolo, 'Entra', true); requestAnimationFrame(giro);
 })();
 </script>

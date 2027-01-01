@@ -4,13 +4,23 @@ Venticinque giochi da browser, per telefono e PC (i due Pietra e polvere chiedon
 
 | Cartella | Gioco |
 |---|---|
-| `circo` | Sette giri, corse di quadrighe; fatti storici e parti inventate in `circo/FONTI.md` |
-| `uncinetto` | Ancora un giro, uncinetto rilassante |
-| `asia` | Un anno in Asia, governare una provincia romana |
-| `pietra` | Pietra e polvere: la storia, strategia in pixel; fonti in `pietra/FONTI.md` |
-| `pietra-3d` | Pietra e polvere 3D, partita libera |
 | `missio` | MISSIO, gladiatori |
+| `limes` | LIMES CXVII, conquista a dadi da 2 a 6 sullo stesso dispositivo |
+| `circo` | Sette giri, corse di quadrighe; fatti storici e parti inventate in `circo/FONTI.md` |
+| `asia` | Un anno in Asia, governare una provincia romana |
 | `acquedotto` | Acquedotto, rompicapo rilassante |
+| `corvo` | Corvo, battaglie navali a 16 bit della prima guerra punica |
+| `reno` | Ritorno al Reno, avventura a 16 bit in quattro livelli |
+| `pompei` | L’ultima notte di Pompei, avventura a 16 bit con dieci finali |
+| `seta` | Il segreto della seta, furtivo a 16 bit in cinque livelli |
+| `milione` | Il Milione, viaggio a 16 bit con Marco Polo in nove tappe |
+| `macchine-leonardo` | Le macchine di Leonardo, azione a 16 bit, cinque livelli con le macchine di Leonardo |
+| `bottega-leonardo` | La bottega di Leonardo, rompicapo di meccanica, dieci macchine in due difficoltà |
+| `nassau` | Vento su Nassau, pirati a 16 bit in cinque capitoli |
+| `endurance` | Endurance: riportarli a casa, sopravvivenza in Antartide, quattro capitoli |
+| `nassau-3d` | Vento su Nassau 3D, la stessa storia con cannoni e duelli in 3D |
+| `pietra-3d` | Pietra e polvere 3D, partita libera |
+| `pietra` | Pietra e polvere: la storia, strategia in pixel; fonti in `pietra/FONTI.md` |
 | `orbita` | Ultima orbita, sparatutto arcade |
 | `discesa` | Ultima discesa, prima persona |
 | `fuga` | Ultima fuga, moto ed equilibrio |
@@ -18,16 +28,6 @@ Venticinque giochi da browser, per telefono e PC (i due Pietra e polvere chiedon
 | `muro` | Ultimo muro, palla e mattoni |
 | `atterraggio` | Ultimo atterraggio, due motori |
 | `maia` | Maia e le uova perse, primi passi di programmazione dai 4 anni |
-| `reno` | Ritorno al Reno, avventura a 16 bit in quattro livelli |
-| `pompei` | L’ultima notte di Pompei, avventura a 16 bit con dieci finali |
-| `corvo` | Corvo, battaglie navali a 16 bit della prima guerra punica |
-| `seta` | Il segreto della seta, furtivo a 16 bit in cinque livelli |
-| `milione` | Il Milione, viaggio a 16 bit con Marco Polo in nove tappe |
-| `nassau` | Vento su Nassau, pirati a 16 bit in cinque capitoli |
-| `nassau-3d` | Vento su Nassau 3D, la stessa storia con cannoni e duelli in 3D |
-| `macchine-leonardo` | Le macchine di Leonardo, azione a 16 bit, cinque livelli con le macchine di Leonardo |
-| `bottega-leonardo` | La bottega di Leonardo, rompicapo di meccanica, dieci macchine in due difficoltà |
-| `endurance` | Endurance: riportarli a casa, sopravvivenza in Antartide, quattro capitoli |
-| `limes` | LIMES CXVII, conquista a dadi da 2 a 6 sullo stesso dispositivo |
+| `uncinetto` | Ancora un giro, uncinetto rilassante |
 
 Record e partite restano nel browser di chi gioca. Le licenze dei caratteri usati da LIMES sono in `limes/licenze`. Pietra e polvere 3D e Vento su Nassau 3D usano Three.js, licenza MIT.

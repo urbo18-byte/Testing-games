@@ -1,6 +1,6 @@
 # Giochi
 
-Trenta giochi da browser, per telefono e PC (Pietra e polvere: la storia chiede un PC o un tablet). Non serve installare nulla.
+Ventinove giochi da browser, per telefono e PC (Pietra e polvere: la storia chiede un PC o un tablet). Non serve installare nulla.
 
 | Cartella | Gioco |
 |---|---|
@@ -23,7 +23,6 @@ Trenta giochi da browser, per telefono e PC (Pietra e polvere: la storia chiede 
 | `guerra-bianca` | La guerra bianca, avventura a 16 bit nelle Dolomiti del 1916, sette missioni e tre extra |
 | `vigiles` | Vigiles: Roma brucia, l'incendio del 64 in 3D, sei notti e pattuglie senza fine |
 | `costantinopoli` | Costantinopoli 1453, assedio in 3D da PC e tablet, otto capitoli e tre finali |
-| `nassau-3d` | Vento su Nassau 3D, la stessa storia con cannoni e duelli in 3D |
 | `pietra-3d` | Pietra e polvere 3D, partita libera |
 | `pietra` | Pietra e polvere: la storia, strategia in pixel; fonti in `pietra/FONTI.md` |
 | `orbita` | Ultima orbita, sparatutto arcade |
@@ -35,7 +34,7 @@ Trenta giochi da browser, per telefono e PC (Pietra e polvere: la storia chiede 
 | `maia` | Maia e le uova perse, primi passi di programmazione dai 4 anni |
 | `uncinetto` | Ancora un giro, uncinetto rilassante |
 
-Record e partite restano nel browser di chi gioca. Le licenze dei caratteri usati da LIMES sono in `limes/licenze`. Vigiles, Costantinopoli 1453, Pietra e polvere 3D e Vento su Nassau 3D usano Three.js, licenza MIT.
+Record e partite restano nel browser di chi gioca. Le licenze dei caratteri usati da LIMES sono in `limes/licenze`. Vigiles, Costantinopoli 1453 e Pietra e polvere 3D usano Three.js, licenza MIT.
 
 Materiali fotografati (muri, legni, terreni, stoffe, metalli): [Poly Haven](https://polyhaven.com), CC0. Camminata e corsa in Costantinopoli 1453: [CMU Graphics Lab Motion Capture Database](https://mocap.cs.cmu.edu).
 

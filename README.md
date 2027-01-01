@@ -1,6 +1,6 @@
 # Giochi
 
-Venticinque giochi da browser, per telefono e PC (i due Pietra e polvere chiedono mouse e tastiera). Non serve installare nulla.
+Ventisei giochi da browser, per telefono e PC (i due Pietra e polvere chiedono mouse e tastiera). Non serve installare nulla.
 
 | Cartella | Gioco |
 |---|---|
@@ -9,6 +9,7 @@ Venticinque giochi da browser, per telefono e PC (i due Pietra e polvere chiedon
 | `circo` | Sette giri, corse di quadrighe; fatti storici e parti inventate in `circo/FONTI.md` |
 | `asia` | Un anno in Asia, governare una provincia romana |
 | `acquedotto` | Acquedotto, rompicapo rilassante |
+| `ladri-di-tombe` | I ladri di tombe, indagine a 16 bit nell'antico Egitto, sei capitoli e quattro finali |
 | `corvo` | Corvo, battaglie navali a 16 bit della prima guerra punica |
 | `reno` | Ritorno al Reno, avventura a 16 bit in quattro livelli |
 | `pompei` | L’ultima notte di Pompei, avventura a 16 bit con dieci finali |

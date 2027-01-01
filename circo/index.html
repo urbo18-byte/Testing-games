@@ -833,6 +833,15 @@ const Suono = (() => {
   return { avvia, suona(k) { if (A && acceso && S[k]) try { S[k](); } catch (e) { /* un suono in meno */ } }, folla(v) { if (!A || Math.abs(v - livello) < 0.01) return; livello = v; folla.gain.setTargetAtTime(v * 0.2, A.currentTime, 0.35); }, vento(v) { if (A) vento.gain.setTargetAtTime(v * 0.14, A.currentTime, 0.2); }, accendi(v) { acceso = v; if (A) uscita.gain.setTargetAtTime(v ? 0.5 : 0, A.currentTime, 0.02); } };
 })();
 
+/** La riga che dice la prossima mossa si toglie toccandola: resta un "?" per riaverla. La scelta vale anche la volta dopo.
+ sel: la riga; nome: chiave della memoria; o.pausa: dove mettere anche il pulsante; o.via: sparisce del tutto, torna solo dalla pausa. */
+function rigaVia(sel,nome,o={}){const e=document.querySelector(sel);if(!e)return;const K='riga_'+nome,S=document.createElement('style'),v=o.voce||'Riga dei consigli';let b,via=false;try{via=localStorage.getItem(K)=='1'}catch(_){}
+ S.textContent=`${sel}{pointer-events:auto!important;cursor:pointer;z-index:3}${sel}[style*="opacity: 0"]{pointer-events:none!important}${sel}:not(:empty)::after{content:"✕";font:700 15px/1 sans-serif;opacity:.75;margin-left:.6em;display:inline-block;vertical-align:middle}${sel}:has(small:not(:empty)){padding-right:30px}${sel}:has(small:not(:empty))::after{position:absolute;right:9px;top:9px}${sel}.chiusa{${o.via?'display:none!important':'font-size:0!important;min-width:44px!important;width:44px!important;height:44px!important;min-height:44px!important;padding:0!important;opacity:.9;background:#1a1426b8;text-align:center;box-sizing:border-box'}}${sel}.chiusa>*{display:none!important}${sel}.chiusa:not(:empty)::before{content:"?";font-size:26px;line-height:42px;display:block;text-align:center}${sel}.chiusa::after{display:none!important}`;
+ document.head.append(S);e.setAttribute('role','button');
+ const f=()=>{e.classList.toggle('chiusa',via);e.title=via?'Mostra il consiglio':'Togli il consiglio';if(b)b.textContent=v+': '+(via?'no':'sì')},g=()=>{via=!via;try{localStorage.setItem(K,via?'1':'0')}catch(_){}f()};
+ for(const t of['pointerdown','touchstart','mousedown'])e.addEventListener(t,x=>x.stopPropagation(),{passive:true});e.addEventListener('click',x=>{x.stopPropagation();g()});
+ const p=o.pausa&&document.querySelector(o.pausa);if(p){b=document.createElement('button');b.type='button';b.className=o.classe??'due';b.onclick=()=>{g();b.blur()};const u=o.prima&&p.querySelector(o.prima);u?u.before(b):p.append(b)}f()}
+
 /** Il gioco: schermate, comandi, telecamera, carriera, corsa del giorno. */
 const $ = (id) => document.getElementById(id), { lim, mix, giro } = Motore, foglio = $('foglio'), hud = $('hud');
 const calmo = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches, COMMA = (n, d = 1) => n.toFixed(d).replace('.', ',');
@@ -1005,6 +1014,7 @@ $('scena').addEventListener('webglcontextlost', (e) => { e.preventDefault(); set
 
 Suono.accendi(D.suono);
 if (!scena) { foglio.hidden = false; foglio.innerHTML = '<h1>Sette giri</h1><p>Questo gioco ha bisogno della grafica 3D (WebGL 2) e qui non è disponibile. Prova con un altro browser o aggiorna quello che usi.</p>'; } else { V.titolo(); requestAnimationFrame(battito); }
+rigaVia('#consiglio', 'circo');
 /*T*/}
 </script>
 </body>

@@ -21,7 +21,7 @@ const lines=['lancia','spada','tiro','cavallo','assedio'];
 // Disposizioni: 0 in linea, 1 serrata, 2 aperta. I nomi cambiano con il popolo e l'epoca (fonti in FONTI.md)
 const forme=[
  {n:[['Linea di manipoli','Linea di coorti','In schiera','In schiera'],['In schiera','Falange','In schiera','In schiera']],c:'In linea',d:['Fanti davanti, tiratori dietro, cavalli alle ali. Nessun vantaggio, nessun difetto.','Fianco a fianco. Nessun vantaggio, nessun difetto.']},
- {n:[['Testuggine','Testuggine','Muro di scudi','Quadrato di picche'],['Scudi accostati','Sinaspismo','Ranghi serrati','Ranghi serrati']],c:['Carica serrata','Carica serrata','Cuneo','Squadrone serrato','Carri affiancati','Cuneo','Carica serrata','Carica serrata'],d:['Metà danni da frecce e giavellotti, più saldi in mischia, lance micidiali contro i cavalli. Ma si marcia piano, le spade hanno poco spazio, e palle e massi fanno strage.','Stretti, ginocchio contro ginocchio: dopo una rincorsa il primo colpo fa molto più male.']},
+ {n:[['Testuggine','Testuggine','Muro di scudi','Quadrato di picche'],['Scudi accostati','Sinaspismo','Ranghi serrati','Ranghi serrati']],c:['Carica serrata','Carica serrata','Cuneo','Squadrone serrato','Carri affiancati','Cuneo','Carica serrata','Carica serrata'],d:['Metà danni da frecce e giavellotti, fortissimi davanti, lance micidiali contro i cavalli. Ma di fianco e alle spalle sono fragili, si marcia piano, le spade hanno poco spazio, e palle e massi fanno strage.','Stretti, ginocchio contro ginocchio: dopo una rincorsa il primo colpo fa molto più male.']},
  {n:[['Ordine aperto','Ordine aperto','Ordine sparso','Ordine sparso'],['Ordine aperto','Ordine aperto','Ordine sparso','Ordine sparso']],c:'Ordine aperto',d:['Danni quasi dimezzati da ballista, trabucco, cannone ed elefanti, e si cammina più svelti. In mischia va peggio, soprattutto contro i cavalli.','Danni quasi dimezzati da ballista, trabucco e cannone. In mischia va un po\' peggio.']}];
 const fname=(f,s,cav)=>{const c=S.civ[s],a=S.age[s],q=forme[f];return cav?f==1?q.c[c*4+a]:q.c:q.n[c][a]};
 const B={
@@ -167,13 +167,18 @@ function go(u,x,y,rect,dt){ // true se arrivato
 // ---------- Disposizioni: effetti in battaglia
 const inf_=u=>units[u.k].cls=='inf',salda=u=>u.fz==1&&u.sr&&inf_(u);
 const forzaF=(u,e)=>{const c=units[u.k].cls;let a=1;if(u.fz==1&&c=='cav'&&u.car>2.6)a*=1.6;if(salda(u)&&u.k=='lancia'&&units[e.k].cls=='cav')a*=1.25;if(u.fz==2&&(c=='inf'||c=='cav'))a*=.86;if(salda(u)&&u.k=='spada')a*=.9;return a};
-const paraM=(u,e)=>salda(e)?.82:e.fz==2&&units[u.k].cls=='cav'?1.2:1;
-const paraT=(kind,e)=>{if(B[e.k])return 1;const g=kind=='masso'||kind=='palla';if(g)return e.fz==2?.55:salda(e)?1.4:1;return salda(e)?(kind=='piombo'?1:.5):e.fz==2?.85:1};
+/** Da che parte arriva il colpo: 0 davanti, 1 sul fianco, 2 alle spalle. Macchine ed elefanti non hanno un fronte. */
+const lato=(e,x,y)=>{if(B[e.k]||!units[e.k].cls||e.k=='assedio'||e.k=='elefante')return 0;const dx=x-e.x,dy=y-e.y,d=hyp(dx,dy);if(d<.05)return 0;const c=(dx*Math.sin(e.f)+dy*Math.cos(e.f))/d;return c>.35?0:c>-.5?1:2};
+// Nella storia gli aggiramenti del computer pesano la metà: le battaglie sono già in salita
+const paraM=(u,e,l=lato(e,u.x,u.y))=>{const m=l&&S.sc!=null&&u.s?.5:1;return salda(e)?[.72,1+.3*m,1+.65*m][l]:(1+[0,.25,.5][l]*m)*(e.fz==2&&units[u.k].cls=='cav'?1.2:1)};
+/** La testuggine romana copre anche lati e testa: dalle frecce ripara tutt'intorno. Gli altri ranghi serrati solo davanti. */
+const testug=e=>civU(e)==0&&S.age[e.s]<2;
+const paraT=(kind,e,x,y)=>{if(B[e.k])return 1;const g=kind=='masso'||kind=='palla';if(g)return e.fz==2?.55:salda(e)?1.4:1;return salda(e)?(kind=='piombo'?1:x==null||testug(e)?.5:[.5,.75,1][lato(e,x,y)]):e.fz==2?.85:1};
 /** Chi è in ordine chiuso ha bisogno di compagni accanto: da solo non è una testuggine. */
 function ranghi(){const g=new Map();for(const u of S.u)if(u.fz==1&&inf_(u)){const k=(u.y|0)*M+(u.x|0);(g.get(k)||g.set(k,[]).get(k)).push(u)}
  for(const l of g.values())for(const u of l){let n=0,d=0;for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const m=g.get(((u.y|0)+j)*M+(u.x|0)+i);if(m)for(const v of m)if(v!=u&&v.s==u.s){const x=v.x-u.x,y=v.y-u.y,q=hyp(x,y);if(q<1.35){n++;if((x*Math.sin(u.f)+y*Math.cos(u.f))>.35*q+.08)d=1}}}u.sr=n>=3?1:0;u.dt=d}}
 /** Posti in schiera: fanti davanti, tiratori dietro, macchine in fondo, cavalli alle ali, comandante dietro il centro. */
-function schiera(us,x,y){const n=us.length,cx=us.reduce((a,u)=>a+u.x,0)/n,cy=us.reduce((a,u)=>a+u.y,0)/n,D=hyp(x-cx,y-cy);let f=Math.atan2(x-cx,y-cy);if(D<1.5)f=Math.atan2(us.reduce((a,u)=>a+Math.sin(u.f),0),us.reduce((a,u)=>a+Math.cos(u.f),0));
+function schiera(us,x,y,fr){const n=us.length,cx=us.reduce((a,u)=>a+u.x,0)/n,cy=us.reduce((a,u)=>a+u.y,0)/n,D=hyp(x-cx,y-cy);let f=Math.atan2(x-cx,y-cy);if(D<1.5)f=Math.atan2(us.reduce((a,u)=>a+Math.sin(u.f),0),us.reduce((a,u)=>a+Math.cos(u.f),0));if(fr!=null)f=fr;
  const fx=Math.sin(f),fy=Math.cos(f),rx=-fy,ry=fx,av=u=>(u.x-cx)*fx+(u.y-cy)*fy,la=u=>(u.x-cx)*rx+(u.y-cy)*ry,fz=us.filter(u=>u.fz==1).length*2>n?1:us.filter(u=>u.fz==2).length*2>n?2:0,p=[.76,.58,1.35][fz],P=new Map(),di=(...k)=>us.filter(u=>k.includes(u.k));
  let d=0,larg=0;const file=(L,w,q)=>{L.sort((a,b)=>av(b)-av(a));for(let i=0;i<L.length;i+=w){const r=L.slice(i,i+w).sort((a,b)=>la(a)-la(b));r.forEach((u,j)=>P.set(u,[(j-(r.length-1)/2)*q,d]));larg=max(larg,(r.length-1)/2*q);d+=q}};
  const I=[...di('lancia'),...di('spada')],A=di('tiro'),w=max(3,Math.ceil(Math.sqrt((I.length||A.length)*[2.3,1.3,2.6][fz])));if(fz==1&&S.civ[us[0].s]==0||!di('lancia').length||!di('spada').length)file(I,w,p);else{file(di('lancia'),w,p);file(di('spada'),w,p)}
@@ -194,7 +199,7 @@ function shotKind(u){if(u.k=='assedio')return{n:['','masso','masso','palla'][u.l
 function nearest(u,r,noB){if(pace())return null;let b=null,bd=r;for(const e of S.u)if(e.s!=u.s){if(e.cv>S.t&&e.cvs==u.s)continue;if(units[e.k].water&&units[u.k]?.r<2)continue;if(e.k=='elefante'&&(e.paz||e.o&&e.o.k=='m')&&units[u.k]?.cls!='tiro')continue;const d=hyp(e.x-u.x,e.y-u.y)-(units[e.k].cls?0:-1.5);if(d<bd){bd=d;b=e}}if(!b&&!noB)for(const e of S.b)if(e.s!=u.s){const d=reach(u,e)+(B[e.k].wall?3:B[e.k].shoot?0:1);if(d<bd){bd=d;b=e}}return b}
 function fight(u,e,dt){const d=units[u.k],r=rangeOf(u),q=reach(u,e);if(u.br){const w=ids.get(u.br);if(!w)u.br=0;else if(w!=e){if(reach(u,w)<=max(r,.8))return strike(u,w);}}
  if(q<=r&&!(d.min&&q<d.min&&!B[e.k])){u.p=null;strike(u,e)}else{const[x,y]=mid(e);if(go(u,x,y,B[e.k]?rectOf(e):null,dt)&&reach(u,e)>r+.4&&!u.br){u.tg=0;u.o=u.o&&u.o.k=='t'?null:u.o}}}
-function strike(u,e){if(pace()){u.tg=0;return}const d=units[u.k],[x,y]=mid(e);u.f=Math.atan2(x-u.x,y-u.y);u.mv=0;if(u.cd>0)return;u.cd=d.cd*(u.k=='tiro'&&u.l==3?1.35:1);u.at=S.t;const a=dmgTo(u,e)*(u.k=='tiro'&&u.l==3?1.35:1);if(rangeOf(u)>2){const k=shotKind(u);shot(u,u.x,u.y,u.k=='assedio'?1:.75,e,a,u.s,k,k.n=='piombo'?40:k.n=='palla'?17:k.n=='masso'?7.5:13)}else{if(u.car>2.6&&u.fz==1&&!B[e.k])emit('carica',{x:u.x,y:u.y});emit('clash',{x:u.x,y:u.y});hurt(e,a*(B[e.k]?1:paraM(u,e)),u.s,u.x,u.y)}u.car=0}
+function strike(u,e){if(pace()){u.tg=0;return}const d=units[u.k],[x,y]=mid(e);u.f=Math.atan2(x-u.x,y-u.y);u.mv=0;if(u.cd>0)return;u.cd=d.cd*(u.k=='tiro'&&u.l==3?1.35:1);u.at=S.t;const a=dmgTo(u,e)*(u.k=='tiro'&&u.l==3?1.35:1);if(rangeOf(u)>2){const k=shotKind(u);shot(u,u.x,u.y,u.k=='assedio'?1:.75,e,a,u.s,k,k.n=='piombo'?40:k.n=='palla'?17:k.n=='masso'?7.5:13)}else{if(u.car>2.6&&u.fz==1&&!B[e.k])emit('carica',{x:u.x,y:u.y});emit('clash',{x:u.x,y:u.y});const l=lato(e,u.x,u.y);if(l&&e.tg&&e.tg!=u.i)emit('fianco',{x:e.x,y:e.y,l,s:u.s,c:salda(e)});hurt(e,a*(B[e.k]?1:paraM(u,e,l)),u.s,u.x,u.y)}u.car=0}
 
 // ---------- Lavoro: vai, lavora, riporta
 const perim=(b,u)=>{const r=rectOf(b);return[max(r[0]-.3,min(r[2]+.3,u.x)),max(r[1]-.3,min(r[3]+.3,u.y))]};
@@ -230,11 +235,13 @@ function unit(u,dt){u.px=u.x;u.py=u.y;u.mv=0;u.wk=0;u.cd-=dt;const d=units[u.k];
   else if(o.k=='t'){const e=ids.get(o.e);if(!e)u.o=null;else fight(u,e,dt)}return}
  let e=u.tg&&ids.get(u.tg);if(u.tg&&!e){u.tg=0;u.br=0;u.p=null}
  if(o&&o.k=='t'){const q=ids.get(o.e);if(q)return fight(u,q,dt);u.o=o.then||null;u.p=null;return}
- if(o&&o.k=='m'){u.tg=0;if(go(u,o.x,o.y,null,dt)){if(o.f!=null)u.f=o.f;u.o=null;u.hx=u.x;u.hy=u.y}return}
+ if(o&&o.k=='m'){u.tg=0;if(go(u,o.x,o.y,null,dt)){if(o.f!=null)u.f=o.f;u.ff=o.fr!=null?o.f:null;u.o=null;u.hx=u.x;u.hy=u.y}return}
  u.sc=(u.sc||0)-dt;if(u.sc<=0){u.sc=.5+(u.i%5)*.05;if(u.br&&!ids.get(u.br)){u.br=0;u.p=null}if(!e||B[e.k]){const n=nearest(u,o?max(7,d.r+1.5):max(6.5,d.r+1),!o);if(n&&(!e||!B[n.k])){if(n!=e)u.p=null;u.tg=n.i;e=n}}}
  if(u.fo&&!o){const c=comOf(u.s);if(!c)u.fo=0;else{const a=u.i*2.4,r=1.1+(u.i%9)*.28,X=c.x+Math.cos(a)*r,Y=c.y+Math.sin(a)*r,D=hyp(c.x-u.x,c.y-u.y);u.hx=u.x;u.hy=u.y;if((!e||D>9)&&D>r+1){u.tg=0;const ok=pc((Y|0)*M+(X|0),u.s,0,0);if(go(u,ok?X:c.x,ok?Y:c.y,null,dt))u.p=null;return}}}
  if(e){if(!o&&u.hx!=null&&hyp(u.x-u.hx,u.y-u.hy)>10){u.tg=0;u.o={k:'m',x:u.hx,y:u.hy};u.p=null;return}return fight(u,e,dt)}
- if(o&&o.k=='a'){if(u.br){const w=ids.get(u.br);if(w&&reach(u,w)<max(.8,rangeOf(u)))return strike(u,w);u.br=0;u.p=null}if(go(u,o.x,o.y,null,dt)){if(o.f!=null)u.f=o.f;u.o=null;u.hx=u.x;u.hy=u.y}}else if(u.hx==null){u.hx=u.x;u.hy=u.y}}
+ if(o&&o.k=='a'){if(u.br){const w=ids.get(u.br);if(w&&reach(u,w)<max(.8,rangeOf(u)))return strike(u,w);u.br=0;u.p=null}if(go(u,o.x,o.y,null,dt)){if(o.f!=null)u.f=o.f;u.ff=o.fr!=null?o.f:null;u.o=null;u.hx=u.x;u.hy=u.y}}else if(u.hx==null){u.hx=u.x;u.hy=u.y}
+ // chi ha un fronte assegnato, finito lo scontro, torna al suo posto e guarda di nuovo da quella parte
+ else if(!o&&u.ff!=null&&!(S.t-u.at<2)){if(hyp(u.x-u.hx,u.y-u.hy)>.6){u.o={k:'a',x:u.hx,y:u.hy,f:u.ff,fr:u.ff};u.p=null}else u.f=u.ff}}
 // ---------- Guaritori: seguono, curano, e possono convincere un nemico a cambiare bandiera
 const CONV={r:5.5,t:7,pausa:60},puoCambiare=e=>!B[e.k]&&!['com','elefante','assedio','barca'].includes(e.k),feribile=v=>v.k!='assedio'&&v.k!='barca';
 function prete(u,dt){const q=S.tech[u.s];u.rc=max(0,(u.rc||0)-dt);if((u.sc=(u.sc||0)-dt)<=0){u.sc=.4+(u.i%5)*.03;let b=0,bd=10;for(const v of S.u)if(v.s==u.s&&v!=u&&feribile(v)&&v.hp<mh(v)-.5){const d=hyp(v.x-u.x,v.y-u.y)+2.5*v.hp/mh(v);if(d<bd){bd=d;b=v.i}}u.he=b}
@@ -289,7 +296,7 @@ const cmd={
  evo(s,b,k){if(!b.done||units[k].at!=b.k||cmd.evoWhy(s,k)||b.q.length>=7)return false;const c=evCost[S.ev[s][k]+1];if(!can(s,c))return false;pay(s,c);const t=25+S.ev[s][k]*10;b.q.push({k:'v',id:k,t,T:t,c});return true},
  ageWhy(s){const a=S.age[s]+1;if(S.sc!=null)return'fatto';if(a>3)return'fatto';if(S.b.some(b=>b.s==s&&b.q.some(q=>q.k=='e')))return'in corso';return ageReq[a].f(S,s)?'':'Serve: '+ageReq[a].n},
  age(s,b){const a=S.age[s]+1;if(cmd.ageWhy(s)||b.k!='centro'||!can(s,ageCost[a]))return false;pay(s,ageCost[a]);b.q.push({k:'e',id:'epoca',t:ageTime[a],T:ageTime[a],c:ageCost[a]});return true},
- follow(us,s){const c=comOf(s);for(const u of us)if(u.k=='prete'&&u.s==s&&c){u.o={k:'s',e:c.i};u.p=null}else if(units[u.k].cls&&u.k!='com'&&u.s==s){u.fo=1;u.o=null;u.p=null;u.tg=0}},
+ follow(us,s){const c=comOf(s);for(const u of us)if(u.k=='prete'&&u.s==s&&c){u.o={k:'s',e:c.i};u.p=null}else if(units[u.k].cls&&u.k!='com'&&u.s==s){u.fo=1;u.ff=null;u.o=null;u.p=null;u.tg=0}},
  skill(s,k){const c=S.com[s];if(c.pt<1||c[k]>=4)return false;c.pt--;const u=comOf(s),r=u?u.hp/mh(u):1;c[k]++;if(u)u.hp=r*mh(u);return true},
  cancel(s,b,i){const q=b.q[i];if(!q)return;pay(s,q.c,-1);b.q.splice(i,1)},
  trade(s,r,buy){const p=S.price[r];if(buy){const c=Math.round(115*p);if(S.res[s][3]<c)return false;S.res[s][3]-=c;S.res[s][r]+=100;S.price[r]=min(3,p*1.06)}else{if(S.res[s][r]<100)return false;S.res[s][r]-=100;S.res[s][3]+=Math.round(75*p);S.price[r]=max(.3,p*.94)}return true},
@@ -316,9 +323,9 @@ const cmd={
   const posto=(q,u)=>S.b.filter(b=>b.s==s&&b.done&&B[b.k].res===q&&jobs(b)<B[b.k].slots&&!(B[b.k].node&&node(b,u)<0)).sort((a,b)=>reach(u,a)-reach(u,b))[0];
   if(v>0){const da=[0,1,2,3].filter(q=>q!=r&&n[q]).sort((a,b)=>n[b]-n[a])[0],C=L.filter(u=>!u.o),U=C.length?C:L.filter(u=>ris(u)==da);if(!U.length)return 'nessuno';const u=U[0],b=posto(r,u);if(!b)return'posti';u.fo=0;assign(u,b);return''}
   const u=L.find(u=>ris(u)==r);if(!u)return'nessuno';for(const q of[0,1,2,3].filter(q=>q!=r).sort((a,b)=>n[a]-n[b])){const b=posto(q,u);if(b){assign(u,b);return''}}u.o=null;u.p=null;return''},
- order(us,o){if(o.k=='t'&&pace()&&ids.get(o.e)&&us[0]&&ids.get(o.e).s!=us[0].s)return;for(const u of us){u.fo=0;u.pre=null}const mv=o.k=='m'||o.k=='a',mil=mv?us.filter(u=>units[u.k].cls||u.k=='prete'):[],F=mil.length>3?new Map(schiera(mil,o.x,o.y).map((p,i)=>[mil[i],p])):null,pa=F?min(...mil.filter(u=>units[u.k].cls&&u.k!='assedio').map(u=>units[u.k].sp*(u.fz==1&&inf_(u)?.76:1)),9):0;us.forEach((u,i)=>{const r=i?.62*Math.sqrt(i):0,a=i*2.4,q=F&&F.get(u);u.pa=pa<9?pa:0;u.o=mv?{...o,x:min(M-1.2,max(1.2,q?q[0]:o.x+Math.cos(a)*r)),y:min(M-1.2,max(1.2,q?q[1]:o.y+Math.sin(a)*r))}:{...o};if(q)u.o.f=q[2];if(mv&&!pc((u.o.y|0)*M+(u.o.x|0),u.s,units[u.k].water,0)){u.o.x=o.x;u.o.y=o.y}u.p=null;u.tg=0;u.br=0;u.w=u.k=='barca'?0:u.w;if(o.k=='w'){const b=ids.get(o.b);jobs(b)<=B[b.k].slots?assign(u,b):u.o=null}if(u.k=='lav'&&o.k!='w')u.c=0})},
+ order(us,o){if(o.k=='t'&&pace()&&ids.get(o.e)&&us[0]&&ids.get(o.e).s!=us[0].s)return;for(const u of us){u.fo=0;u.pre=null;u.ff=null}const mv=o.k=='m'||o.k=='a',mil=mv?us.filter(u=>units[u.k].cls||u.k=='prete'):[],F=mil.length>3||o.fr!=null&&mil.length?new Map(schiera(mil,o.x,o.y,o.fr).map((p,i)=>[mil[i],p])):null,pa=F?min(...mil.filter(u=>units[u.k].cls&&u.k!='assedio').map(u=>units[u.k].sp*(u.fz==1&&inf_(u)?.76:1)),9):0;us.forEach((u,i)=>{const r=i?.62*Math.sqrt(i):0,a=i*2.4,q=F&&F.get(u);u.pa=pa<9?pa:0;u.o=mv?{...o,x:min(M-1.2,max(1.2,q?q[0]:o.x+Math.cos(a)*r)),y:min(M-1.2,max(1.2,q?q[1]:o.y+Math.sin(a)*r))}:{...o};if(q)u.o.f=q[2];if(mv&&!pc((u.o.y|0)*M+(u.o.x|0),u.s,units[u.k].water,0)){u.o.x=o.x;u.o.y=o.y}u.p=null;u.tg=0;u.br=0;u.w=u.k=='barca'?0:u.w;if(o.k=='w'){const b=ids.get(o.b);jobs(b)<=B[b.k].slots?assign(u,b):u.o=null}if(u.k=='lav'&&o.k!='w')u.c=0})},
  raze(s,b){if(b.s!=s||b.k=='centro')return false;for(const q of b.q)if(q.on||q.k!='u')pay(s,q.c,-1);pay(s,bCost(b.k,s),b.done?-.25:-(1-b.pr)*.9);ids.delete(b.i);stamp(b,0);esci(b);S.b=S.b.filter(e=>e!=b);emit('raze',{b});return true},
- stop(us){for(const u of us){u.o=null;u.p=null;u.tg=0;u.hx=u.x;u.hy=u.y}}};
+ stop(us){for(const u of us){u.ff=null;u.o=null;u.p=null;u.tg=0;u.hx=u.x;u.hy=u.y}}};
 
 // ---------- Avversario
 function ai(s,dt){const A=S.ai[s];if((A.t=(A.t||0)-dt)>0)return;A.t=1;const D=S.diff,mine=S.b.filter(b=>b.s==s),us=S.u.filter(u=>u.s==s),lav=us.filter(u=>u.k=='lav'),arm=us.filter(u=>units[u.k].cls&&u.k!='com'),c=mine.find(b=>b.k=='centro');if(!c)return;const age=S.age[s],R=S.res[s],cnt=k=>mine.filter(b=>b.k==k).length,[cx,cy]=mid(c),foe=S.b.find(b=>b.s!=s&&b.k=='centro');
@@ -373,7 +380,7 @@ function step(dt){if(S.over)return;S.t+=dt;passaTregua();budget=14;S.tk=(S.tk||0
  for(const u of S.u)unit(u,dt);if(S.mode)holdCity(dt);if(S.over)return;for(const b of S.b)building(b,dt);
  const g=new Map();for(const u of S.u){const k=(u.y|0)*M+(u.x|0);(g.get(k)||g.set(k,[]).get(k)).push(u)}
  for(const u of S.u)for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const l=g.get(((u.y|0)+j)*M+(u.x|0)+i);if(l)for(const v of l)if(v.i>u.i&&!(u.wk&&v.wk)){const big=k=>k=='cavallo'||k=='assedio'||k=='barca'?.42:.27,dx=v.x-u.x,dy=v.y-u.y,r=big(u.k)+big(v.k),d=hyp(dx,dy)||.01;if(d<r&&!units[u.k].water==!units[v.k].water){const p=(r-d)*.28;shove(u,-dx/d*p,-dy/d*p);shove(v,dx/d*p,dy/d*p)}}}
- S_shots=S_shots.filter(q=>{q.t+=dt;if(q.t<q.T)return true;const e=ids.get(q.e);if(q.spl){emit('boom',{x:q.tx,y:q.ty,kind:q.kind.n});for(const v of[...S.u])if(v.s!=q.s&&hyp(v.x-q.tx,v.y-q.ty)<q.spl)hurt(v,(q.b?q.a*.25:q.a)*paraT(q.kind.n,v),q.s,q.tx,q.ty);if(e&&B[e.k])hurt(e,q.a,q.s,q.tx,q.ty)}else if(e&&(B[e.k]||hyp(e.x-q.tx,e.y-q.ty)<1.4))hurt(e,q.a*paraT(q.kind.n,e),q.s,q.tx,q.ty);return false});
+ S_shots=S_shots.filter(q=>{q.t+=dt;if(q.t<q.T)return true;const e=ids.get(q.e);if(q.spl){emit('boom',{x:q.tx,y:q.ty,kind:q.kind.n});for(const v of[...S.u])if(v.s!=q.s&&hyp(v.x-q.tx,v.y-q.ty)<q.spl)hurt(v,(q.b?q.a*.25:q.a)*paraT(q.kind.n,v),q.s,q.tx,q.ty);if(e&&B[e.k])hurt(e,q.a,q.s,q.tx,q.ty)}else if(e&&(B[e.k]||hyp(e.x-q.tx,e.y-q.ty)<1.4))hurt(e,q.a*paraT(q.kind.n,e,q.x,q.y),q.s,q.tx,q.ty);return false});
  for(let i=0;i<map.ruins.length;i++)if(!S.ruin.includes(i)){const r=map.ruins[i],u=S.u.find(u=>hyp(u.x-r[0]-.5,u.y-r[1]-.5)<1.5);if(u){S.ruin.push(i);const k=(S.seed+i*7)%4,a=[150,150,120,120][k];S.res[u.s][k]+=a;if(u.k=='com')xp(u.s,30);emit('ruin',{i,s:u.s,r:k,a,x:r[0]+.5,y:r[1]+.5})}}
  if(S.sc!=null)regia(dt);else if(S.t>=LIMIT&&!S.over){const a=score(0),b=score(1);S.over={win:a>=b?0:1,t:S.t,pts:1};emit('over',S.over);return}
  for(let i=0;i<3;i++)S.price[i]+=(1-S.price[i])*dt*.004;for(const s of S.bots)if(!S.over)ai(s,dt)}
